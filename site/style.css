@@ -97,7 +97,3 @@ details summary{cursor:pointer;font-size:.82rem;color:var(--blue)}
 .alerts-form{grid-template-columns:1fr 1fr;margin:8px 0}
 .topic{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .topic code{font-size:1.1rem;padding:10px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;direction:ltr}
-.blocked{margin:26px 0}
-.blocked h2{font-size:1.1rem}
-.blocked ul{columns:4 160px;padding-inline-start:18px;margin:8px 0 0}
-.blocked li{margin:3px 0}

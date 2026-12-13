@@ -148,15 +148,6 @@ async function main() {
     jobs = j; companies = new Map(s.map(x => [x.id, x]));
     const ok = s.filter(x => x.state === 'ok' || x.state === 'partial').length;
     $('meta').textContent = `עודכן ${fmtTime.format(Date.parse(m.generatedAt))} · ${m.jobs.toLocaleString('he-IL')} משרות מ-${m.companies} חברות · ${ok} מתוך ${s.length} חיבורים פעילים`;
-    const blocked = s.filter(x => x.state === 'error' && /HTTP (?:403|429|492)|חוסם|CAPTCHA|קישור רשמי/.test(x.message) && x.url);
-    if (blocked.length) {
-      $('blocked').hidden = false;
-      $('blocked-list').replaceChildren(...blocked.sort((a, b) => a.name.localeCompare(b.name)).map(x => {
-        const li = document.createElement('li'); const a = document.createElement('a');
-        a.textContent = x.name; a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        li.append(a); return li;
-      }));
-    }
     const usedCats = new Set(jobs.flatMap(x => x.cat));
     fillSelect($('cat'), m.categories.filter(c => usedCats.has(c.id)).map(c => [c.id, c.label]));
     const counts = jobs.reduce((a, x) => (a[x.c] = (a[x.c] || 0) + 1, a), {});
