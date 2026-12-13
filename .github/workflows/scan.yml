@@ -2,7 +2,7 @@ name: scan-and-publish
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # GitHub may delay scheduled runs a few minutes under load
+    - cron: "3-59/10 * * * *"   # GitHub may delay scheduled runs a few minutes under load
   workflow_dispatch:
   push:
     branches: [main]
