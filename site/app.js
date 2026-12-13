@@ -24,13 +24,14 @@ function israelDay(t) {
 const jobTime = j => Date.parse(j.p || j.f) || 0;
 function relDays(t) {
   const days = israelDay(Date.now()) - israelDay(t);
-  return days <= 0 ? 'היום' : days === 1 ? 'אתמול' : days < 7 ? `לפני ${days} ימים` : fmt.format(t);
+  return days <= 0 ? 'היום' : days === 1 ? 'אתמול' : `לפני ${days} ימים`;
 }
 function dateLabel(j) {
   const t = jobTime(j);
   if (!t) return 'תאריך לא ידוע';
-  if (j.p) return (j.pp === 'relative-day' ? 'פורסמה בערך ' : 'פורסמה ') + relDays(t);
-  return 'נמצאה באתר ' + relDays(t);
+  const when = `${fmt.format(t)} (${relDays(t)})`;
+  if (j.p) return (j.pp === 'relative-day' ? 'פורסמה בערך ב-' : 'פורסמה ב-') + when;
+  return 'אין תאריך פרסום · נמצאה לראשונה ' + when;
 }
 const primaryGroup = j => j.g.includes('entry') ? 'entry' : j.g[0] || 'unknown';
 const norm = s => String(s || '').toLowerCase().replace(/[֑-ׇ]/g, '');
@@ -100,7 +101,7 @@ function card(j) {
   const loc = n.querySelector('.loc'); loc.textContent = j.l || 'ישראל'; loc.dir = 'auto';
   const seen = n.querySelector('.seen');
   if (j.st === 'stale') seen.classList.add('stale');
-  n.querySelector('.seen-label').textContent = j.st === 'stale' ? 'לא אומתה ביומיים האחרונים' : dateLabel(j);
+  n.querySelector('.seen-label').textContent = dateLabel(j) + (j.st === 'stale' ? ' · לא אומתה ביומיים האחרונים' : '');
   n.querySelector('.seen-date').textContent = 'נבדקה ' + fmtTime.format(Date.parse(j.s));
   const g = primaryGroup(j);
   const box = n.querySelector('.fitbox'); box.dataset.g = g;
