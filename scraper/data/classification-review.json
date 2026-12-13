@@ -1,0 +1,1769 @@
+{
+  "apple:200687166": {
+    "fingerprint": "c61885d9",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "אפשרות ללא ניסיון תעשייתי לבוגרי תואר שני בלבד; נדרשים רקע ויכולות התכנות המפורטים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "אפשרות ללא ניסיון תעשייתי לבוגרי תואר שני בלבד; נדרשים רקע ויכולות התכנות המפורטים.",
+        "Experience with programming (C++/C) and scripting skills (Python). (MSc graduates may be considered without prior industry experience)",
+        "Experience developing and debugging large, complex system software.",
+        "Experience with concurrent and parallel programming."
+      ]
+    }
+  },
+  "apple:200682904": {
+    "fingerprint": "2f634abd",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "נדרשת מומחיות מתקדמת ב-RCWA/FEM/FDTD ואופטימיזציה. 4+ שנים מופיעות כהעדפה, לא כחובה.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נדרשת מומחיות מתקדמת ב-RCWA/FEM/FDTD ואופטימיזציה. 4+ שנים מופיעות כהעדפה, לא כחובה.",
+        "Experience with metasurfaces and nano-photonics is an advantage.",
+        "Proficiency in Python is preferred. Experience with GenAI is an advantage.",
+        "Self-directed, collaborative and eager to learn and grow within an experienced team."
+      ]
+    }
+  },
+  "apple:200623639": {
+    "fingerprint": "b25a238b",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Bachelor's degree in CS/ CE/ EE"
+      ]
+    }
+  },
+  "apple:200666054": {
+    "fingerprint": "254a88d6",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "5+ שנות ניסיון הן תחת Preferred qualifications ולא דרישת חובה.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "5+ שנות ניסיון הן תחת Preferred qualifications ולא דרישת חובה.",
+        "Bachelor's degree in Electrical Engineering, Computer Engineering, or related field"
+      ]
+    }
+  },
+  "apple:200639181": {
+    "fingerprint": "f8088400",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": []
+    }
+  },
+  "amazon:93ca2c17-72fe-4371-b565-9a8c442d95af": {
+    "fingerprint": "210b2259",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "נדרש ניסיון בפתרון תקלות במערכות טכניות, ללא מספר שנים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נדרש ניסיון בפתרון תקלות במערכות טכניות, ללא מספר שנים.",
+        "- Education - Mechanical / Electrical engineer or practical Engineer with experience",
+        "- Experience troubleshooting and debugging technical systems"
+      ]
+    }
+  },
+  "amazon:a4459144-51d2-4c9d-b9e8-282d343e0e7e": {
+    "fingerprint": "72c7620f",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "- B.Sc. in Electrical or Computer Engineering. Please include your academic transcript with your CV in a single PDF"
+      ]
+    }
+  },
+  "amazon:b646c9fc-b122-4388-8565-d47933e489c3": {
+    "fingerprint": "4b79dd83",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "- B.Sc. in Electrical or Computer Engineering. Please include your academic transcript with your CV in a single PDF"
+      ]
+    }
+  },
+  "solaredge:A737B": {
+    "fingerprint": "a7772f61",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": []
+    }
+  },
+  "amazon:002d1631-9900-4809-b486-eb9aac17202d": {
+    "fingerprint": "802bd584",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "- • Bachelor's degree in Electrical / Mechanical Engineering."
+      ]
+    }
+  },
+  "wiliot:6A.D6D": {
+    "fingerprint": "f4e99eeb",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "As a Firmware Engineer at Wiliot, you will gain experience in system-level design and development of radio coexistence (e.g., WiFi and Bluetooth) in embedded devices. You will develop a deep understanding of data structures, object-oriented design, and system architecture in an embedded environment.",
+        "Experience with C/C++ – an advantage",
+        "Experience with Python – an advantage"
+      ]
+    }
+  },
+  "appliedmaterials:R2630330": {
+    "fingerprint": "63a9e6e0",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "הכשרה וליווי ניתנים; 1–2 שנות ניסיון מופיעות כהעדפה בלבד.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "הכשרה וליווי ניתנים; 1–2 שנות ניסיון מופיעות כהעדפה בלבד.",
+        "We are looking for a highly talented customer engineer to join our account team & integrate within our field support group in Migdal Haemek to provide a unique customer experience by demonstrating outstanding technical capabilities and inter-personal skills.",
+        "B.Sc. or Practical Engineer in Mechanical or Electrical Engineering , field service experience, or trade certification",
+        "Experience diagnosing and resolving basic technical challenges"
+      ]
+    }
+  },
+  "appliedmaterials:R2610055": {
+    "fingerprint": "923cf7b",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "הכשרה וליווי ניתנים; 1–2 שנות ניסיון מופיעות כהעדפה בלבד.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "הכשרה וליווי ניתנים; 1–2 שנות ניסיון מופיעות כהעדפה בלבד.",
+        "We are looking for a highly talented customer engineer to join our account team & integrate within our field support group in Kiryat Gat to provide a unique customer experience by demonstrating outstanding technical capabilities and inter-personal skills.",
+        "B.Sc. or Practical Engineer in Mechanical or Electrical Engineering , field service experience, or trade certification",
+        "Experience diagnosing and resolving basic technical challenges"
+      ]
+    }
+  },
+  "appliedmaterials:R2629302": {
+    "fingerprint": "4c44302e",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "לבעלי MSc/PhD הניסיון הנוסף הוא יתרון; לבעלי BSc נדרשות 5+ שנים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "לבעלי MSc/PhD הניסיון הנוסף הוא יתרון; לבעלי BSc נדרשות 5+ שנים.",
+        "We’re looking for experienced, talented, and creative System Engineers to join our team.",
+        "Technical background and experience:",
+        "or higher degree ( MSc & PhD) , and then additional experience in multidisciplinary systems R&D is an advantage."
+      ]
+    }
+  },
+  "appliedmaterials:R2627555": {
+    "fingerprint": "39c05561",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "נדרשת מומחיות מעשית עצמאית והנחיית עמיתים פחות מנוסים; לא צוין מספר שנים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נדרשת מומחיות מעשית עצמאית והנחיית עמיתים פחות מנוסים; לא צוין מספר שנים.",
+        "Acts as a resource for colleagues with less experience; may lead small projects with manageable risks and resource requirements"
+      ]
+    }
+  },
+  "kla:2640569": {
+    "fingerprint": "c019d74",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "To make electronics, you need chips, wafers, transistors, reticles, and... To make these, you must see, test and manufacture them at scale—faster and better than ever before. That's where KLA comes in. Whether you're early in your career or an experienced professional, you'll solve complex challenges, work alongside brilliant minds and help shape the future of technology.",
+        "Experience working in a manufacturing environment – an advantage",
+        "Previous experience in the semiconductor industry – a strong advantage"
+      ]
+    }
+  },
+  "kla:2640631-2": {
+    "fingerprint": "e1539e0",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Experience working in a manufacturing environment – an advantage",
+        "Previous experience in the semiconductor industry – a strong advantage"
+      ]
+    }
+  },
+  "kla:2640588": {
+    "fingerprint": "c8ec989b",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Experience working in a manufacturing environment – an advantage",
+        "Previous experience in the semiconductor industry – a strong advantage"
+      ]
+    }
+  },
+  "kla:2640646": {
+    "fingerprint": "ca0b8caf",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Experience working in a manufacturing environment – an advantage",
+        "Previous experience in the semiconductor industry – a strong advantage"
+      ]
+    }
+  },
+  "kla:2639921": {
+    "fingerprint": "c4471d99",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Strong proficiency in Excel; experience with JMP and Python – an advantage"
+      ]
+    }
+  },
+  "ceragon:C8.769": {
+    "fingerprint": "2335b727",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "נדרש תואר שני; הניסיון ב-DSP וב-PHY מצוין כיתרון בלבד.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נדרש תואר שני; הניסיון ב-DSP וב-PHY מצוין כיתרון בלבד.",
+        "Knowledge and experience in digital signal processing – an advantage",
+        "Experience with physical layers (PHY) of MODEMs – an advantage.",
+        "Managerial experience – an advantage"
+      ]
+    }
+  },
+  "flex:WD230276": {
+    "fingerprint": "47565b62",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Typically requires bachelor's degree in engineering or related field or equivalent experience and training.",
+        "One year of industry experience preferred."
+      ]
+    }
+  },
+  "flex:WD228816": {
+    "fingerprint": "2b837612",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Typically requires a Bachelor’s degree in related field or equivalent experience."
+      ]
+    }
+  },
+  "forsightrobotics:94.C64": {
+    "fingerprint": "c9f90edd",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "B.Sc. degree in Mechanical, Electronics, Mechatronics, Biomedical Engineering – a must."
+      ]
+    }
+  },
+  "noga:JB-56": {
+    "fingerprint": "6acf2e38",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "תואר ראשון בהנדסת חשמל, התמחות בזרם חזק-חובה.",
+        "זמינות הגעה לאתר בחיפה תוך 45 דקות – חובה"
+      ]
+    }
+  },
+  "samsung:AB.D6B": {
+    "fingerprint": "cbe08674",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "2+ שנות ניסיון מופיעות תחת Advantages בלבד.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "2+ שנות ניסיון מופיעות תחת Advantages בלבד.",
+        "2+ years of experience in embedded software or firmware testing, verification, or automation for real-time embedded systems",
+        "Experience in debugging integrated hardware-software systems during the hardware development stage",
+        "Experience in architecting and building test automation frameworks and solutions"
+      ]
+    }
+  },
+  "tower:https://careers.towersemi.com/job-description?job_id=9434": {
+    "fingerprint": "f629f13d",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "נדרש ניסיון כמהנדס תהליך; לא צוין מספר שנים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נדרש ניסיון כמהנדס תהליך; לא צוין מספר שנים.",
+        "• You have experience with sustaining and improving processes in a high volume manufacturing environment.",
+        "• You have experience installing and qualifying of new tools and process technologies.",
+        "• You have in depth experience supporting process and technology transfers."
+      ]
+    }
+  },
+  "tower:https://careers.towersemi.com/job-description?job_id=9425": {
+    "fingerprint": "155788dc",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "•    BSC degree in Electrical Engineering, Optical, advantage.",
+        "•    Experience in electro-optics component testing advantage.",
+        "\"*\" מסמן שדות חובה"
+      ]
+    }
+  },
+  "nova:https://www.novami.com/comeetitem/1436c/": {
+    "fingerprint": "91149be2",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Experience in semiconductors – an advantage."
+      ]
+    }
+  },
+  "roboteam:8": {
+    "fingerprint": "25f115f7",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "Junior; עד שנת ניסיון, כולל פרויקטים אקדמיים או אישיים.",
+      "minYears": 0,
+      "maxYears": 1,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Junior; עד שנת ניסיון, כולל פרויקטים אקדמיים או אישיים.",
+        "At Roboteam, we’re building real-world robotic solutions that blend software, sensors, and AI. We’re looking for a junior developer to join our cross‑functional team and help ship production‑grade features for autonomous systems used in defense, smart‑city, and industrial environments.",
+        "Up to 1 year of experience (industry, academic, or personal projects).",
+        "Experience with ROS/ROS2 and robotics middleware."
+      ]
+    }
+  },
+  "robotican:e-n-accordion-item-1700": {
+    "fingerprint": "100b255e",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "המודעה מקבלת במפורש ניסיון מפרויקטים אקדמיים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "המודעה מקבלת במפורש ניסיון מפרויקטים אקדמיים.",
+        "Solid coding skills in Python and C++ (academic projects count)",
+        "Experience with ROS2 – strong advantage"
+      ]
+    }
+  },
+  "vastdata:8F.946": {
+    "fingerprint": "df853282",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "Graduate בכותרת; ניסיון בתעשייה ובאוטומציה הוא יתרון.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Graduate בכותרת; ניסיון בתעשייה ובאוטומציה הוא יתרון.",
+        "Desired Skills & Experience",
+        "B.Sc./B.A. degree in computer science, engineering or related discipline",
+        "Experience with Python"
+      ]
+    }
+  },
+  "vastdata:A6.31F": {
+    "fingerprint": "7f1f6767",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "נדרשות לפחות שנתיים ניסיון באוטומציה/בדיקות; הדרישה אינה הופכת לאופציונלית בגלל כותרת הסעיף Desired Skills & Experience.",
+      "minYears": 2,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Desired Skills & Experience",
+        "At least 2 years’ experience in development of product testing, manufacturing, automation tools. Python is a big advantage.",
+        "Experience with Linux & shell scripting: python, bash. - an advantage",
+        "Experience in analyzing large and diverse systems, understanding of QA processes and procedures."
+      ]
+    }
+  },
+  "vastdata:96.619": {
+    "fingerprint": "7204d464",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "נדרשות לפחות שנתיים ניסיון באוטומציה/בדיקות; הדרישה אינה הופכת לאופציונלית בגלל כותרת הסעיף Desired Skills & Experience.",
+      "minYears": 2,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Desired Skills & Experience",
+        "At least 2 years’ experience in development of product testing, manufacturing, automation tools. Python is a big advantage.",
+        "Experience with Linux & shell scripting: python, bash. - an advantage",
+        "Experience in analyzing large and diverse systems, understanding of QA processes and procedures."
+      ]
+    }
+  },
+  "ness:43405": {
+    "fingerprint": "518e627a",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "תואר ראשון בהנדסת אלקטרוניקה/ חשמל מאוניברסיטאות- חובה.",
+        "יכולת למידה עצמית גבוהה מאוד של כלי תוכנה הנדסיים מורכבים וכלי AI  – חובה.",
+        "יכולת והבנת שרטוטים אלקטרונים- חובה.",
+        "אנגלית ברמת גבוהה- חובה."
+      ]
+    }
+  },
+  "ness:43221": {
+    "fingerprint": "f0cbfe11",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "לנס (NESS) דרוש/ה הנדסאי/ת אלקטרוניקה/ תוכנה.",
+        "הנדסאי/ת אלקטרוניקה/ תוכנה - חובה.",
+        "ידע במערכות הפעלה WIN/ LINUX- חובה.",
+        "ידע בתחום החומרה וארכיטקטורת מחשב- חובה."
+      ]
+    }
+  },
+  "elbit:17800": {
+    "fingerprint": "9e198d37",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "טכנאי.ת רנטגן/הנדסאי.ת מכונות/אלקטרוניקה/חשמל/חומרים/תעשייה",
+        "רקע וניסיון בתחום בדיקות ללא הרס - יתרון משמעותי"
+      ]
+    }
+  },
+  "elbit:20072": {
+    "fingerprint": "476bfaab",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "הנדסאי.ת / טכנאי.ת אלקטרוניקה / מכטרוניקה / מכונות",
+        "ניסיון בחקרי תקלה ברמת כרטיס - יתרון"
+      ]
+    }
+  },
+  "elbit:20073": {
+    "fingerprint": "c43cea37",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "הנדסאי.ת אלקטרוניקה",
+        "ניסיון בתחום תיקון מכלולים אלקטרוניים – יתרון משמעותי"
+      ]
+    }
+  },
+  "elbit:17156": {
+    "fingerprint": "65f1c205",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "הנדסאי.ת / טכנאי.ת מכונות או אלקטרוניקה – חובה",
+        "יתרון לבוגרי.ות חיל האוויר עם ניסיון בהרכבה וחימוש מערכות דרג ב'"
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "elbit:20808": {
+    "fingerprint": "508b2130",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "תואר ראשון בהנדסת תעשייה וניהול או לוגיסטיקה",
+        "לפחות 3 שנות ניסיון בעבודה במערכת ייצור ובתכנון תפ״י – יתרון"
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "elbit:20846": {
+    "fingerprint": "fa31e097",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "המודעה מבקשת ניסיון בטיפול במערכות אלקטרוניות; ללא מספר שנים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "המודעה מבקשת ניסיון בטיפול במערכות אלקטרוניות; ללא מספר שנים.",
+        "לאתר החברה בחיפה דרוש.ה הנדסאי.ת חשמל למערכות ימיות פורצות דרך.",
+        "אם את.ה אוהב.ת לשוט ויש לך חוש טכני מפותח וניסיון בטיפול במערכות אלקטרוניות,",
+        "תעודת הנדסאי.ת חשמל"
+      ]
+    }
+  },
+  "elbit:17250": {
+    "fingerprint": "80f50f6e",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "הנדסאי.ת/טכנאי.ת מכונות/אלקטרוניקה/מכטרוניקה/חשמל",
+        "ניסיון בייצור והרכבה של מערכות אלקטרומכניות- יתרון",
+        "ניסיון בהרכבת מערכות סרוו- יתרון",
+        "ניסיון בביצוע בדיקות אינטגרציה של מערכות אלקטרומכניות - יתרון"
+      ]
+    }
+  },
+  "elbit:19332": {
+    "fingerprint": "2b3f6693",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "לאתר החברה באלביט יוקנעם, דרוש.ה הנדסאי.ת או מהנדס.ת אלקטרוניקה מכונות לתפקיד בתחום הנדסת שדה ואינטגרציה",
+        "הנדסאי.ת/מהנדס.ת אלקטרוניקה/ חשמל/ מכניקה/ מכונות, מדופלם",
+        "ניסיון בטיפול במערכת בק\"ש (בקרת אש) או מערכות דומות- יתרון"
+      ]
+    }
+  },
+  "elbit:20786": {
+    "fingerprint": "2a4016b1",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Bachelor's degree in Aeronautical Engineering, Mechanical Engineering, or Physics",
+        "Master's degree in a relevant field such as Fluid Dynamics, CFD, Flight Sciences, Heat Transfer, Aeroelasticity, or Aero-Optics",
+        "Experience:",
+        "Around 3 years in a comparable role, or an advanced degree specializing in one of the fields listed above"
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "elbit:20729": {
+    "fingerprint": "a9533001",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "נדרש ניסיון בעבודה עם MATLAB/Python/C/C++; לא צוין מספר שנים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נדרש ניסיון בעבודה עם MATLAB/Python/C/C++; לא צוין מספר שנים.",
+        "בוגר.ת תואר ראשון לפחות בהנדסת חשמל / מכונות / אווירונאוטיקה / פיזיקה",
+        "תואר מתקדם – יתרון",
+        "ניסיון בעבודה עםMATLAB / Python / C / C++ . ניסיון בפיתוח קוד Real-Time / Embedded – יתרון"
+      ]
+    }
+  },
+  "elbit:20267": {
+    "fingerprint": "10d275dc",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "Junior; נדרשים תואר ראשון באווירונאוטיקה ותואר שני רלוונטי.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Junior; נדרשים תואר ראשון באווירונאוטיקה ותואר שני רלוונטי.",
+        "תואר ראשון בהנדסת אווירונאוטיקה",
+        "תואר שני רלוונטי (הנדסת אווירונאטיקה, מכונות או חשמל)",
+        "תואר שלישי רלוונטי ו/או רשימת פרסומים PEER REVIEWED בנושא GNC - יתרון"
+      ]
+    }
+  },
+  "elbit:13730": {
+    "fingerprint": "f92c245e",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נסיון כסמסו\"ל מסו'\"ל/ סמ\"פ מ\"פ תותחנים/ שריון/ מרגמות- יתרון",
+        "ידע/ ניסיון בניהול אש / ניסויי ירי – יתרון",
+        "טכנאי.ת / הנדסאי.ת - מכונות / מכשור ובקרה- יתרון"
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "elbit:19646": {
+    "fingerprint": "66278fd4",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "הנדסאי.ת אלקטרוניקה – חובה",
+        "קריאה והבנה של שרטוטים חשמליים – חובה",
+        "ניסיון בתחום תיקון מכלולים אלקטרוניים – יתרון משמעותי"
+      ]
+    }
+  },
+  "elbit:20779": {
+    "fingerprint": "680ce25b",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "טכנאי.ת / הנדסאי.ת מכונות / תעו\"נ או תחום טכני רלוונטי - יתרון",
+        "ניסיון קודם בביקורת איכות בסביבת ייצור - יתרון"
+      ]
+    }
+  },
+  "elbit:19905": {
+    "fingerprint": "e7214677",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "3 + שנות ניסיון בתחום התפ\"י / עיבוד שבבי – יתרון"
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "elbit:20403": {
+    "fingerprint": "e40b96f1",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "3 + שנות ניסיון בתחום התפ\"י. עיבוד שבבי – יתרון"
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "elbit:19960": {
+    "fingerprint": "163a10e9",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Background and experience in environmental testing according to MIL‑STD‑810 or DO‑160 — Advantage"
+      ]
+    }
+  },
+  "elbit:20515": {
+    "fingerprint": "20a0c0f5",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "לאתר חטיבת כלי טיס בכרמיאל דרוש.ה מהנדס.ת / הנדסאי.ת חומרה לתחום הצב\"דים",
+        "הנדסאי.ת/ מהנדס.ת אלקטרוניקה / חשמל",
+        "ניסיון קודם בפיתוח צב\"דים - יתרון משמעותי"
+      ]
+    }
+  },
+  "elbit:20453": {
+    "fingerprint": "eb14d53e",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "M.Sc. degree - advantage",
+        "Proven experience in the UAS domain (operational / technical / training / administrative) - advantage"
+      ]
+    }
+  },
+  "solaredge:74965": {
+    "fingerprint": "8eaee611",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "נדרשים הנדסאי חשמל ורישיון חשמלאי מוסמך; אין דרישת ניסיון תעסוקתי.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נדרשים הנדסאי חשמל ורישיון חשמלאי מוסמך; אין דרישת ניסיון תעסוקתי."
+      ]
+    }
+  },
+  "mobileye:746ceb7e-3448-4abb-bf89-b0f0cc952406": {
+    "fingerprint": "474f7fef",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "2+ שנים בתמיכה/מסירה טכנית/Pre-sales/אינטגרציה.",
+      "minYears": 2,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "2+ שנים בתמיכה/מסירה טכנית/Pre-sales/אינטגרציה.",
+        "Practical Linux experience.",
+        "Experience with version release methods and development processes.",
+        "Experience with Python."
+      ]
+    }
+  },
+  "kla:2639495": {
+    "fingerprint": "fb10e2b9",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Minimum 2 years of relevant industry experience preferred.",
+        "Fine motor skills required; optical assembly experience preferred"
+      ]
+    }
+  },
+  "siemens:525139": {
+    "fingerprint": "57270899",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "המעסיק מציין Experienced Professional; נדרש רישיון חשמלאי מוסמך.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "המעסיק מציין Experienced Professional; נדרש רישיון חשמלאי מוסמך.",
+        "Experienced Professional",
+        "חשמלאי מוסמך ומעלה (הנדסאי/ת חשמל- יתרון משמעותי).",
+        "ניסיון בסביבה ממחושבת - יתרון"
+      ]
+    }
+  },
+  "vastdata:99.A1F": {
+    "fingerprint": "ff386a00",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "נדרשות לפחות שנתיים ניסיון באוטומציה/בדיקות; הדרישה אינה הופכת לאופציונלית בגלל כותרת הסעיף Desired Skills & Experience.",
+      "minYears": 2,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Desired Skills & Experience",
+        "At least 2 years’ experience in development of product testing, manufacturing, automation tools. Python is a big advantage.",
+        "Experience with Linux & shell scripting: Python, bash. - an advantage",
+        "Experience in analyzing large and diverse systems, understanding of regression processes and procedures."
+      ]
+    }
+  },
+  "vastdata:99.A1F-17.10C": {
+    "fingerprint": "ff386a00",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "נדרשות לפחות שנתיים ניסיון באוטומציה/בדיקות; הדרישה אינה הופכת לאופציונלית בגלל כותרת הסעיף Desired Skills & Experience.",
+      "minYears": 2,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Desired Skills & Experience",
+        "At least 2 years’ experience in development of product testing, manufacturing, automation tools. Python is a big advantage.",
+        "Experience with Linux & shell scripting: Python, bash. - an advantage",
+        "Experience in analyzing large and diverse systems, understanding of regression processes and procedures."
+      ]
+    }
+  },
+  "qualitest:54229244": {
+    "fingerprint": "db95506a",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "Junior בכותרת; אין דרישת שנות ניסיון במודעה שנאספה.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "Junior בכותרת; אין דרישת שנות ניסיון במודעה שנאספה."
+      ]
+    }
+  },
+  "qualitest:60644944": {
+    "fingerprint": "57631353",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "עד שנת ניסיון; מתקבלת גם חשיפה אקדמית לבדיקות מערכות.",
+      "minYears": 0,
+      "maxYears": 1,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "עד שנת ניסיון; מתקבלת גם חשיפה אקדמית לבדיקות מערכות.",
+        "Up to 1 year of experience in manual testing.",
+        "Basic experience or academic exposure to system testing and support of complex systems, preferably in defense or precision-guided munition environments."
+      ]
+    }
+  },
+  "qualitest:60254344": {
+    "fingerprint": "c179ddf7",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "JR בכותרת; נדרש רקע צבאי בשריון, ניסיון בבדיקות הוא יתרון.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "JR בכותרת; נדרש רקע צבאי בשריון, ניסיון בבדיקות הוא יתרון.",
+        "Military background as an Armored Corps soldier or experience as an Armored Corps simulator/team trainer instructor.",
+        "Previous experience in Manual Software Testing. - Advantage.",
+        "QA/Software Testing course graduate. - Advantage."
+      ]
+    }
+  },
+  "qualitest:51866944": {
+    "fingerprint": "eff88bc7",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "המודעה מקבלת במפורש חשיפה אקדמית כחלופה לניסיון בבדיקות.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "המודעה מקבלת במפורש חשיפה אקדמית כחלופה לניסיון בבדיקות.",
+        "Basic experience or academic exposure to system testing and support of complex systems, preferably in defense or precision-guided munition environments"
+      ]
+    }
+  },
+  "elbit:21135": {
+    "fingerprint": "4594b186",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "תואר ראשון במדעי המחשב או הנדסאי.ת / מהנדס.ת בתחומי חשמל, אלקטרוניקה, בקרה, מכטרוניקה או מכשור ובקרה"
+      ]
+    }
+  },
+  "appliedmaterials:R2631001": {
+    "fingerprint": "c2a24c1",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "experienced",
+      "careerStage": "experienced",
+      "reason": "נדרש ניסיון כמבקר איכות והסמכות ביקורת. הביטוי 5+ experience חסר יחידת שנים ולכן לא הומצא טווח.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נדרש ניסיון כמבקר איכות והסמכות ביקורת. הביטוי 5+ experience חסר יחידת שנים ולכן לא הומצא טווח.",
+        "Technical education – BA / Practical degree in mechanics, electronics, optics, medical industry - must",
+        "5+ experience as quality assurance auditor - must"
+      ]
+    }
+  },
+  "amazon:f147777f-35db-4def-b759-7e24ca7f8a35": {
+    "fingerprint": "c308a64e",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית לבקשת מנהל האתר: תואר, לוגיקה דיגיטלית וארכיטקטורה וגיליון ציונים; אין ניסיון חובה.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "בדיקה פרטנית לבקשת מנהל האתר: תואר, לוגיקה דיגיטלית וארכיטקטורה וגיליון ציונים; אין ניסיון חובה."
+      ]
+    }
+  },
+  "iai:76049879": {
+    "fingerprint": "496f6a48",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "נדרש רישיון מהנדס במערכות הספק; שנתיים ניסיון הן יתרון בלבד.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נדרש רישיון מהנדס במערכות הספק; שנתיים ניסיון הן יתרון בלבד.",
+        "• תואר אקדמי בהנדסת חשמל במגמת מערכות הספק -חובה",
+        "• בעל/ת רישיון מהנדס/ת של משרד העבודה-חובה",
+        "• לפחות שנתיים ניסיון בתחום תשתיות חשמל ומערכות הספק- יתרון"
+      ]
+    }
+  },
+  "iai:76049684": {
+    "fingerprint": "b6be3a03",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• מהנדס.ת/ הנדסאי.ת / טכנאי.ת תעשייה וניהול- חובה.",
+        "• ניסיון של שנתיים לפחות כ- PMO- יתרון משמעותי.",
+        "• היכרות טובה עם יישומי OFFICE - חובה.",
+        "• אנגלית ברמה טובה - חובה."
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76049533": {
+    "fingerprint": "bd946df8",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• תואר ראשון בהנדסת אווירונאוטיקה/ מכונות/חשמל - חובה",
+        "• ניסיון בפיתוח אלגוריתמים – יתרון משמעותי",
+        "• ניסיון בתחום הבקרה/רובוטיקה/רחפנים/מל\"טים – יתרון",
+        "• ניסיון בעבודה מולטידיסציפלינרית - יתרון"
+      ]
+    }
+  },
+  "iai:76049399": {
+    "fingerprint": "1ea57603",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "•מהנדס/ת אווירונאוטיקה או מכונות עם התמחות בזרימה- חובה.",
+        "•תואר שני הנדסי – יתרון.",
+        "•לפחות שנתיים ניסיון בתחום הזרימה או בתחום הניסויים-יתרון.",
+        "•ניסיון בניסוי זרימה – יתרון."
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76049380": {
+    "fingerprint": "e4011a19",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• תואר ראשון בפיסיקה/ חומרים/ מכונות – חובה.",
+        "• תואר שני - יתרון משמעותי.",
+        "• שליטה בשפה האנגלית (קריאה, דיבור וכתיבה) – חובה.",
+        "תחום הבדיקות הלא-הורסות משמש כמוביל בתעשייה האווירית להכנסת טכנולוגיות חדישות והגדרת תהליכי בדיקות, ואנו מזמינים אותך לצבור ניסיון בתחום ולמנף את הקריירה שלך."
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76049370": {
+    "fingerprint": "4dd902f0",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "•תואר ראשון בהנדסת תעשייה וניהול – חובה.",
+        "•ניסיון של כשנתיים בתכנון ובקרת פרויקטים (PMO) – יתרון.",
+        "•בעל יכולת ניתוח ועיבוד נתונים ועבודה עם מערכות מידע- חובה.",
+        "•שליטה מלאה ביישומי OFFICE בדגש על EXCEL- חובה."
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76049362": {
+    "fingerprint": "588838e3",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• בעל/ת תואר ראשון בהנדסת מכונות – חובה.",
+        "• יכולת עבודה בתוכנת תיב\"מ - חובה.",
+        "• ניסיון של כ - 3 שנים וידע בתכן אוטומוטיבי ומכלולי רכבים - יתרון."
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76049237": {
+    "fingerprint": "e18d9eac",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• קריאת שרטוטים חשמליים - חובה",
+        "• ניסיון כתיבת מערכי עבודה ונהלי בדיקה במטוסים - יתרון",
+        "• ניסיון בבדיקת כבילת RF וסיבים אופטיים- יתרון",
+        "• ניסיון בעבודה על פלטפורמות מוטסות - יתרון"
+      ]
+    }
+  },
+  "iai:76049228": {
+    "fingerprint": "5edcc2a5",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• תואר ראשון בהנדסת חשמל/ אלקטרוניקה עם התמחות בזרם חזק- חובה.",
+        "• ניסיון בפיתוח מערכות משולבות – יתרון.",
+        "• ניסיון בתכנון מערכות חשמל- יתרון."
+      ]
+    }
+  },
+  "iai:76049226": {
+    "fingerprint": "494a24be",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• תואר ראשון בפיזיקה/ הנדסת חומרים/ כימיה פיזיקאלית עם זיקה לאלקטרוניקה – חובה",
+        "• ידע בהכנת תכנית ביצוע ניסויים – חובה",
+        "• כישורים אנליטיים וטכניים – חובה",
+        "• יכולת קריאה מהירה והבנה באנגלית של התקנים, החוזים, ספרות/ניירת טכנית, הבנה טכנית גבוהה - חובה"
+      ]
+    }
+  },
+  "iai:76049055": {
+    "fingerprint": "76781c20",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• תואר בהנדסת חשמל ואלקטרוניקה / פיזיקה / ביו-רפואית",
+        "• ניסיון עבודה עם מערכות מולטי-דיסציפלינריות- יתרון",
+        "• ניסיון בחומרה ותקשורת- יתרון",
+        "• ניסיון מחיל הים - יתרון"
+      ]
+    }
+  },
+  "iai:76048603": {
+    "fingerprint": "569229c1",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "3 שנות ניסיון בתכנון מעגלים ובתכן לוגי מופיעות כיתרון בלבד.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "3 שנות ניסיון בתכנון מעגלים ובתכן לוגי מופיעות כיתרון בלבד.",
+        "• תואר ראשון בהנדסת חשמל ואלקטרוניקה - חובה",
+        "• ניסיון של 3 שנים לפחות בתכנון מעגלים אלקטרוניים - יתרון",
+        "• ניסיון של 3 שנים לפחות בפיתוח תכן לוגי – יתרון"
+      ]
+    }
+  },
+  "iai:76048541": {
+    "fingerprint": "6959dd2a",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• בעל/ת תואר ראשון בתחום החשמל והאלקטרוניקה - חובה",
+        "• תואר שני – יתרון",
+        "• ידע/רקע במערכות מחשוב, תקשורת / IT – חובה",
+        "• ניסיון בפיתוח חומרה- יתרון"
+      ]
+    }
+  },
+  "iai:76048515": {
+    "fingerprint": "787197ab",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• הנדסאי/ת או טכנאי/ת מכונות -יתרון.",
+        "• אנגלית טכנית קריאה והבנה ברמה טובה- חובה.",
+        "• הבנה בקריאת שרטוטים ברמה בסיסית – חובה.",
+        "• ניסיון בתפקיד דומה מבקר איכות – יתרון."
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76048444": {
+    "fingerprint": "3df65a7b",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "טכנאי/הנדסאי -יתרון",
+        "בעל/ת ידע טכני/ מכני טובה - חובה"
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76048333": {
+    "fingerprint": "fac9bd3",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "נדרש תואר שני בחשמל ואלקטרוניקה או פיזיקה.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נדרש תואר שני בחשמל ואלקטרוניקה או פיזיקה.",
+        "• בעל/ת תואר שני בהנדסת חשמל ואלקטרוניקה/פיזיקה-חובה"
+      ]
+    }
+  },
+  "iai:76048332": {
+    "fingerprint": "e3ede2d2",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "למפעל מערכות מוטסות בחטיבת אלתא דרוש/ה מהנדס/ת או הנדסאי/ת אינטגרציה מטוס ניסוי.",
+        "• מהנדס/ת או הנדסאי/ת מחשבים, מכונות , חשמל ואלקטרוניקה - חובה",
+        "• שליטה טובה בשפה האנגלית (דיבור , קריאה וכתיבה) - חובה",
+        "• נכונות לשעות עבודה לא שגרתיות בהתאם לתוכניות טיסה  - חובה"
+      ]
+    }
+  },
+  "iai:76047772": {
+    "fingerprint": "b4ae7c64",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "•הנדסאי/טכנאי אלקטרוניקה/ מכונות- חובה",
+        "•ניסיון של 2-3 שנים בבקרת איכות של הרכבות חשמל/ מכניקה- יתרון",
+        "•ידע בקריאת שרטוטים מכניים וחשמליים – חובה",
+        "•שליטה בתוכנות Office – חובה"
+      ]
+    }
+  },
+  "iai:76047707": {
+    "fingerprint": "33fa724",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "למפעל יבשה בחטיבת אלתא דרוש/ה הנדסאי/ת אינטגרציה של מערכות מכ\"מ",
+        "•מהנדס/ת או הנדסאי/ת חשמל ואלקטרוניקה- יתרון.",
+        "•ניסיון באינטגרציית מערכות ביטחוניות/צבאיות- יתרון.",
+        "•ידע ב-RF, ניסיון עם מערכות היכרות עם צב\"דים RF- יתרון."
+      ]
+    }
+  },
+  "iai:76047692": {
+    "fingerprint": "2b64b455",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "•תואר ראשון בהנדסת אלקטרואופטיקה/ אלקטרוניקה- חובה",
+        "•ניסיון בפיתוח מערכות אלקטרוניות/ אופטיות (סיבים אופטיים) משולבות RFOF– יתרון משמעותי",
+        "•ניסיון בתוכנת עריכת שרטוטים כגון VISIO-יתרון",
+        "•אנגלית ברמה גבוהה (כתיבה, קריאה, דיבור)-חובה"
+      ]
+    }
+  },
+  "iai:76047678": {
+    "fingerprint": "a29a06c9",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• תואר בהנדסת חשמל ואלקטרוניקה/פיזיקה- חובה",
+        "• ניסיון בבדיקות מערכתיות ובין מערכתיות - יתרון משמעותי",
+        "• ניסיון עבודה עם מכ\"מים, רצוי במכ\"מים ממשפחת MMR - יתרון משמעותי",
+        "• ניסיון בעבודה עם Matlab - יתרון משמעותי"
+      ]
+    }
+  },
+  "iai:76047537": {
+    "fingerprint": "cca1410",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• ידע ועיסוק טכני – חובה.",
+        "• טכנאי/ת /הנדסאי/ת מכונות – יתרון.",
+        "• נכונות לשעות נוספות – חובה.",
+        "• ניסיון בסביבת עבודה עם חומרים מורכבים-יתרון."
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76047174": {
+    "fingerprint": "3a087ee4",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "3 שנות ניסיון בבקרת טיסה מופיעות כיתרון בלבד.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "3 שנות ניסיון בבקרת טיסה מופיעות כיתרון בלבד.",
+        "• בעל/ת תואר ראשון בהנדסת אווירונאוטיקה/חשמל בהתמחות בבקרה - חובה",
+        "• בעל/ת תואר שני - יתרון",
+        "• ניסיון של לפחות 3 שנים בתחום בקרת הטיסה – יתרון"
+      ]
+    }
+  },
+  "iai:76046752": {
+    "fingerprint": "c56ebd15",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• בית ספר מקצועי/ דיפלומה במכונות- חובה"
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76046624": {
+    "fingerprint": "c441ef38",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "אנחנו מחפשים מישהו עם רקע טכני ומכני, עדיפות לבוגר/ת בית ספר מקצועי עם דיפלומה בתחום המכונות, ובמיוחד אנשים עם ניסיון כמנוענים או מכונאי מטוסים בחיל האוויר, משפצי אביזרים או יוצאי יא\"א.",
+        "חשוב לנו כמובן גם ניסיון בעבודה טכנית מדויקת, יכולת לעבוד לפי נהלים וסטנדרטים גבוהים, וכמובן עמידה בזמני ביצוע.",
+        "עבודה עם צוות מקצועי, בעל ניסיון רב וסטנדרטיים תעופתיים."
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76046621": {
+    "fingerprint": "ab9761ae",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• טכנאי/ת או הנדסאי/ת מכונות - יתרון",
+        "• שליטה טובה בשפה האנגלית ברמת הקריאה והבנה – חובה",
+        "• נכונות לשעות נוספות וימי שישי במידת הצורך – חובה",
+        "כחברה מובילה בעולם בתחום תעופה וחלל, חטיבת התעופה של התעשייה האווירית מעורבת בכל ההיבטים של תעשיית התעופה, החל בתכנון ובפיתוח, דרך הנדסה וייצור של מבנים תעופתיים ומטוסים שלמים, וכלה בבדיקות ובאישורים. בנוסף, קבוצת התעופה מעניקה שירותי תחזוקה מקיפים ואיכותיים לכלי טיס, מנועים ורכיבים, תחת קורת גג אחת. שירותים אלה כוללים תחזוקה כבדה, שינויים ושיפורים, שדרוגי מטוסים אזרחיים וצבאיים, וכן את השירות המוביל בעולם, עם למעלה מ-45 ניסיון, להסבת מטוסי נוסעים למטוסי מטען."
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76046288": {
+    "fingerprint": "f4e51f7",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "נדרש MSc/PhD בחשמל ואלקטרוניקה או פיזיקה; ניסיון של 3 שנים הוא יתרון בלבד.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "נדרש MSc/PhD בחשמל ואלקטרוניקה או פיזיקה; ניסיון של 3 שנים הוא יתרון בלבד.",
+        "• בעל/ת השכלה M.SC/P.H.D בחשמל ואלקטרוניקה/פיזיקה - חובה",
+        "• לפחות 3 שנות ניסיון בפיתוח עיבוד אות מתקדם – יתרון"
+      ]
+    }
+  },
+  "iai:76046248": {
+    "fingerprint": "bc46eadd",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• בעל/ת תואר אקדמי בהנדסת אווירונאוטיקה, מכונות או חשמל – חובה.",
+        "• תואר הנדסי באווירונאוטיקה – יתרון משמעותי.",
+        "• שליטה טובה בשפה האנגלית (דיבור , קריאה וכתיבה) - חובה.",
+        "מרכז ניסויי הטיסה שלנו מתכנן ומבצע מערכי טיסות ניסוי עבור לקוחותינו. הניסויים נשענים על עשרות שנות ניסיון בבדיקת מטוסים צבאיים ואזרחיים, החל מפרויקטים של שינויים קלים וכלה בהסמכה אזרחית מלאה למטוסים חדשים המבוססים על תכנון חדש. מרכז ניסויי הטיסה מספק יכולות לבדיקת מטוסים חדשים, תצורות חדשות ומערכות חדשות. כל טיסת ניסוי כרוכה בעבודה רב-תחומית של צוות הכולל מהנדסים וטייסי ניסוי ייחודיים או מפעילי כטב\"מים ועוד צוותי תמיכה טכניים ואחרים. בתפקיד זה תקח/י חלק משמעותי בתחומים הנדסיים מבצעיים וטכניים מגוונים"
+      ]
+    }
+  },
+  "iai:76046163": {
+    "fingerprint": "611a7483",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• תואר ראשון בהנדסת חשמל ואלקטרוניקה או מכונות - חובה",
+        "• אנגלית ברמה טובה מאוד- חובה",
+        "• יכולת אנליטית וחשיבה הנדסית - חובה",
+        "• יכולת עבודה בסביבה דינאמית ותחת לחץ - חובה"
+      ]
+    }
+  },
+  "iai:76045557": {
+    "fingerprint": "4de76c60",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "השכלה -טכנאי/הנדסאי מכונות - יתרון",
+        "שליטה באנגלית טכנית - חובה",
+        "ידע בסיסי בהרכבות מכאניות - חובה",
+        "קריאת ספרות/שרטוטי הרכבה טכנית באנגלית - חובה"
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76045481": {
+    "fingerprint": "d947026c",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• תעודת טכנאי/ הנדסאי מכונות- חובה",
+        "• ניסיון בתפקידי הובלה/ ר\"צ- יתרון",
+        "• אנגלית טכנית- חובה",
+        "קבוצת התעופה מעניקה שירותי תחזוקה מקיפים ואיכותיים לכלי טיס, מנועים ורכיבים תחת קורת גג אחת. שירותים אלה כוללים תחזוקה כבדה, שינויים ושיפורים, שדרוגי מטוסים אזרחיים וצבאיים, וכן את השירות המוביל בעולם, עם למעלה מ-45 שנות ניסיון, להסבת מטוסי נוסעים למטוסי מטען. הצטרפו אלינו לתפקיד מאתגר ומעניין המשלב עבודה דינאמית ובעלת השפעה מהותית על זמינות מסוקי חיל האוויר!"
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76045478": {
+    "fingerprint": "23e8cb03",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "בדיקה פרטנית: דרישות המשרה מאפשרות מועמדות ללא ניסיון תעסוקתי קודם; יש לעמוד בהשכלה ובכישורים הנדרשים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "תואר ראשון בהנדסה מכנית/ אלקטרוניקה- חובה",
+        "הנדסאי/ת / טכנאי/ת- יתרון",
+        "אנגלית ברמה גבוהה (קריאה,כתיבה,דיבור) – חובה",
+        "ניסיון בכתיבת מסמכי הגדרות- יתרון"
+      ]
+    }
+  },
+  "iai:76044815": {
+    "fingerprint": "5a60f9ac",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "irrelevant",
+      "careerStage": "irrelevant",
+      "reason": "בדיקה פרטנית: תפקיד מכני/תפעולי/תעשייה וניהול שאינו משרת הנדסת חשמל; לא הועבר למסנן הבוגרים.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "• הנדסאי.ת / טכנאי.ת מכונות -יתרון משמעותי",
+        "• יוצאי חיל האוויר עם ניסיון משירות בדרג ב/ג/ד - יתרון",
+        "• אנגלית טכנית ברמה טובה (קריאה והבנה) - חובה",
+        "• ידע בקריאת שרטוטים טכניים ומפרטים- חובה"
+      ],
+      "fields": [],
+      "relatedFields": []
+    }
+  },
+  "iai:76043439": {
+    "fingerprint": "58932a2a",
+    "reviewedAt": "2026-10-23",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "ניסיון באמינות/בטיחות הוא יתרון, ומצוינת אפשרות להכשרה במהלך התפקיד.",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "ניסיון באמינות/בטיחות הוא יתרון, ומצוינת אפשרות להכשרה במהלך התפקיד.",
+        "• תואר ראשון בהנדסת אלקטרוניקה / אווירונאוטיקה / מכונות",
+        "• תואר שני בהנדסת איכות ואמינות- יתרון",
+        "• ניסיון מעשי בהנדסת אמינות ו/או בטיחות מערכות – יתרון"
+      ]
+    }
+  }
+}

@@ -1,0 +1,806 @@
+{
+ "arago": {
+  "kind": "ashby",
+  "board": "arago"
+ },
+ "highlander": {
+  "kind": "html",
+  "url": "https://www.highlander.io/careers",
+  "cardSelector": "a[href*='copy-of-software-engineer'], a[href*='tech-lead-software-engineer'], a[href*='field-validation-uav-operator']",
+  "detailTitleSelector": "title",
+  "contentSelector": "main",
+  "locationPattern": "Location:\\s*(Tel-Aviv|Israel)",
+  "completeListing": true
+ },
+ "beyeonics": {
+  "kind": "html",
+  "url": "https://beyeonics-vision.com/careers/",
+  "cardSelector": ".search-filter-results h2 a",
+  "contentSelector": ".career_content",
+  "locationPattern": "(Haifa, Israel)",
+  "completeListing": true
+ },
+ "flex": {
+  "kind": "workday",
+  "tenant": "flextronics",
+  "host": "https://flextronics.wd1.myworkdayjobs.com",
+  "board": "Careers"
+ },
+ "sony": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/altair-semi/88.003"
+ },
+ "rtigroup": {
+  "kind": "greenhouse",
+  "board": "rti"
+ },
+ "quantumachines": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/quantummachines/D6.000"
+ },
+ "vayyar": {
+  "kind": "workable",
+  "board": "vayyar"
+ },
+ "marvell": {
+  "kind": "workday",
+  "tenant": "marvell",
+  "host": "https://marvell.wd1.myworkdayjobs.com",
+  "board": "MarvellCareers"
+ },
+ "nextsilicon": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/nextsilicon/18.007"
+ },
+ "cadence": {
+  "kind": "workday",
+  "tenant": "cadence",
+  "host": "https://cadence.wd1.myworkdayjobs.com",
+  "board": "External_Careers"
+ },
+ "samsung": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/samsung/D4.005"
+ },
+ "biosense": {
+  "kind": "workday",
+  "tenant": "jj",
+  "host": "https://jj.wd5.myworkdayjobs.com",
+  "board": "JJ"
+ },
+ "kla": {
+  "kind": "workday",
+  "tenant": "kla",
+  "host": "https://kla.wd1.myworkdayjobs.com",
+  "board": "Israel"
+ },
+ "parallelwireless": {
+  "kind": "lever",
+  "board": "parallelwireless",
+  "eu": false
+ },
+ "ceragon": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/Ceragon/D3.003"
+ },
+ "wiliot": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/wiliot/F6.003"
+ },
+ "siklu": {
+  "kind": "comeet",
+  "uid": "D3.003",
+  "token": "REDACTED_CONFIG_REQUIRED"
+ },
+ "ribbon": {
+  "kind": "workday",
+  "tenant": "vhr_genband",
+  "host": "https://vhr-genband.wd1.myworkdayjobs.com",
+  "board": "ribboncareers"
+ },
+ "mobileye": {
+  "kind": "lever",
+  "board": "mobileye",
+  "eu": true
+ },
+ "asteralabs": {
+  "kind": "greenhouse",
+  "board": "asteralabs"
+ },
+ "orbit": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/orbit_communication_systems/2B.008"
+ },
+ "proteantecs": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/proteantecs/D5.00E"
+ },
+ "broadcom": {
+  "kind": "workday",
+  "tenant": "broadcom",
+  "host": "https://broadcom.wd1.myworkdayjobs.com",
+  "board": "External_Career"
+ },
+ "appliedmaterials": {
+  "kind": "workday",
+  "tenant": "amat",
+  "host": "https://amat.wd1.myworkdayjobs.com",
+  "board": "External"
+ },
+ "philips": {
+  "kind": "workday",
+  "tenant": "philips",
+  "host": "https://philips.wd3.myworkdayjobs.com",
+  "board": "jobs-and-careers"
+ },
+ "gehealthcare": {
+  "kind": "workday",
+  "tenant": "gehc",
+  "host": "https://gehc.wd5.myworkdayjobs.com",
+  "board": "GEHC_ExternalSite"
+ },
+ "allot": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/allot/C4.009"
+ },
+ "alma": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/almalasers/67.006"
+ },
+ "arbe": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/arbe/C6.001"
+ },
+ "audiocodes": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/audiocodes/85.004"
+ },
+ "camtek": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/camtek/F4.00D"
+ },
+ "elmo": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/elmomc/B3.00F"
+ },
+ "innoviz": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/innoviz/52.004"
+ },
+ "insightec": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/insightec/4A.004"
+ },
+ "maytronics": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/maytronics/E3.008"
+ },
+ "trieye": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/trieye/A6.00E"
+ },
+ "xsight": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/xsightlabs/46.00C"
+ },
+ "heven": {
+  "kind": "greenhouse",
+  "board": "hevenaerotech"
+ },
+ "percepto": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/percepto/44.000"
+ },
+ "flytrex": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/flytrex/77.003"
+ },
+ "airobotics": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/airobotics/AA.005"
+ },
+ "sentrycs": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/sentrycs/88.002"
+ },
+ "airev": {
+  "kind": "html",
+  "url": "https://www.airev.aero/careers",
+  "inline": true,
+  "cardSelector": ".popup_inner.careers",
+  "titleSelector": ".careers-popup-top h3",
+  "cardLocationSelector": ".careers-tag:first-child",
+  "contentSelector": ".grid-2",
+  "completeListing": true
+ },
+ "smartshooter": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/smart-shooter/0B.00A"
+ },
+ "aitan": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/aitan/FA.006"
+ },
+ "mprest": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/mprest/38.005"
+ },
+ "forsightrobotics": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/forsightrobotics/E9.008"
+ },
+ "edgybees": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/edgybees/95.000"
+ },
+ "elsight": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/elsight/B9.006"
+ },
+ "dfend": {
+  "kind": "lever",
+  "board": "d-fendsolutions",
+  "eu": false
+ },
+ "nanox": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/nanox/43.00F"
+ },
+ "lumenis": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/lumenis/A1.00C"
+ },
+ "bird": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/birdaero/97.006"
+ },
+ "ontoinnovation": {
+  "kind": "workday",
+  "tenant": "onto",
+  "host": "https://onto.wd1.myworkdayjobs.com",
+  "board": "ONTO_Careers"
+ },
+ "regulus": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/regulus/9A.00D"
+ },
+ "trigo": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/trigo/A6.005"
+ },
+ "synopsys": {
+  "kind": "html",
+  "url": "https://careers.synopsys.com/location/israel-jobs/44408/294640/2",
+  "cardSelector": "a[href*=\"/job/\"]",
+  "linkPattern": "/job/[^/]+/[^/]+/44408/\\d+",
+  "completeListing": true
+ },
+ "xtend": {
+  "kind": "html",
+  "url": "https://xtend.me/careers/",
+  "cardSelector": "a.careers-job-card",
+  "titleSelector": "h3.careers-job-card-title",
+  "locationAttribute": "data-location",
+  "contentSelector": ".career-job-content",
+  "completeListing": true
+ },
+ "vtool": {
+  "kind": "html",
+  "url": "https://thevtool.com/careers",
+  "cardSelector": ".story-single-wrap",
+  "linkPattern": "/careers/[^/]+/?$",
+  "contentSelector": "main",
+  "completeListing": true,
+  "linkSelector": "a.story-single-title",
+  "titleSelector": "a.story-single-title",
+  "cardLocationSelector": ".story-single-details"
+ },
+ "prismaphotonics": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/prismaphotonics/18.00C"
+ },
+ "silicom": {
+  "kind": "html",
+  "url": "https://www.silicom-usa.com/careers/",
+  "cardSelector": "a[href*=\"/jobs/\"]",
+  "linkPattern": "/jobs/[^/]+/?$",
+  "contentSelector": "main",
+  "completeListing": true
+ },
+ "roboteam": {
+  "kind": "html",
+  "url": "https://robo-team.com/about/#career",
+  "inline": true,
+  "cardSelector": ".jet-listing-grid__item[data-post-id]:has(.elementor-element-a1fc5d9)",
+  "titleSelector": ".elementor-element-a1fc5d9 .elementor-heading-title",
+  "cardLocationSelector": ".elementor-element-e6435d4 .elementor-heading-title",
+  "contentSelector": ".more-details .elementor-widget-text-editor",
+  "idAttribute": "data-post-id",
+  "completeListing": true
+ },
+ "valens": {
+  "kind": "html",
+  "url": "https://www.valens.com/positions/",
+  "cardSelector": "a[href*=\"/position/\"]",
+  "linkPattern": "/position/[^/]+/?$",
+  "contentSelector": ".position-page",
+  "completeListing": true,
+  "locationSelector": ".location span",
+  "detailTitleSelector": ".position-page .position-title"
+ },
+ "teradyne": {
+  "kind": "html",
+  "url": "https://jobs.teradyne.com/search/?q=&locationsearch=Israel",
+  "cardSelector": "a[href*=\"/Teradyne/job/\"]",
+  "linkPattern": "/Teradyne/job/",
+  "completeListing": true
+ },
+ "tower": {
+  "kind": "html",
+  "url": "https://careers.towersemi.com/our-loactions/israel/",
+  "cardSelector": "tr[data-job_id]",
+  "linkSelector": "a[href*=\"job-description\"]",
+  "titleSelector": "td:first-child",
+  "cardLocationSelector": "td:nth-child(2)",
+  "contentSelector": ".elementor-widget-sf_job_description",
+  "completeListing": true,
+  "locationSelector": ""
+ },
+ "nova": {
+  "kind": "html",
+  "url": "https://www.novami.com/results/",
+  "cardSelector": "a[href*=\"/comeetitem/\"]",
+  "linkPattern": "/comeetitem/",
+  "contentSelector": ".jobDetails",
+  "detailTitleSelector": "h1.section-title",
+  "completeListing": true,
+  "locationSelector": ".positionLocation"
+ },
+ "getsat": {
+  "kind": "html",
+  "url": "https://www.getsat.com/careers/",
+  "cardSelector": "a[href]",
+  "linkPattern": "/career/|/careers/[^/]+",
+  "contentSelector": ".career-description",
+  "completeListing": true
+ },
+ "radwin": {
+  "kind": "html",
+  "url": "https://www.radwin.com/jobs",
+  "cardSelector": "a[href]",
+  "linkPattern": "/jobs/[^/]+-\\d+/?$",
+  "contentSelector": "#wrap",
+  "locationSelector": "address",
+  "completeListing": true
+ },
+ "electreon": {
+  "kind": "greenhouse",
+  "board": "electreon"
+ },
+ "doodlelabs": {
+  "kind": "breezy",
+  "board": "doodle-labs-llc"
+ },
+ "harmonic": {
+  "kind": "oracle",
+  "host": "https://egmn.fa.us2.oraclecloud.com",
+  "site": "CX_1"
+ },
+ "synaptics": {
+  "kind": "html",
+  "url": "https://careers.synaptics.com/search/jobs?location=Israel",
+  "cardSelector": "a[href*=\"/job/\"]",
+  "emptyPattern": "0 Israel jobs found",
+  "completeListing": true
+ },
+ "storedot": {
+  "kind": "html",
+  "url": "https://www.store-dot.com/careers",
+  "cardSelector": ".n-careers-list-wrap .w-dyn-item a[href]",
+  "emptySelector": ".n-careers-list-wrap > .w-dyn-empty",
+  "completeListing": true
+ },
+ "nxp": {
+  "kind": "workday",
+  "tenant": "nxp",
+  "host": "https://nxp.wd3.myworkdayjobs.com",
+  "board": "careers"
+ },
+ "micron": {
+  "kind": "workday",
+  "tenant": "micron",
+  "host": "https://micron.wd1.myworkdayjobs.com",
+  "board": "External"
+ },
+ "microchip": {
+  "kind": "workday",
+  "tenant": "microchiphr",
+  "host": "https://microchiphr.wd5.myworkdayjobs.com",
+  "board": "External"
+ },
+ "altera": {
+  "kind": "workday",
+  "tenant": "altera",
+  "host": "https://altera.wd1.myworkdayjobs.com",
+  "board": "Altera"
+ },
+ "renesas": {
+  "kind": "smartrecruiters",
+  "board": "RenesasElectronics"
+ },
+ "arm": {
+  "kind": "html",
+  "url": "https://careers.arm.com/location/israel-jobs/33099/294640/2",
+  "cardSelector": "a[href*=\"/job/\"]",
+  "linkPattern": "/job/[^/]+/[^/]+/33099/\\d+",
+  "completeListing": true
+ },
+ "motorola": {
+  "kind": "workday",
+  "tenant": "motorolasolutions",
+  "host": "https://motorolasolutions.wd5.myworkdayjobs.com",
+  "board": "Careers"
+ },
+ "augury": {
+  "kind": "greenhouse",
+  "board": "augury"
+ },
+ "stratasys": {
+  "kind": "html",
+  "url": "https://careers.stratasys.com/search/?q=&locationsearch=Israel",
+  "cardSelector": "a[href*=\"/job/\"]",
+  "linkPattern": "/job/",
+  "completeListing": true
+ },
+ "eitanmedical": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/eitanmedical/C6.00F"
+ },
+ "magenta": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/magentamed/F9.003"
+ },
+ "vpg": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/vpgsensors/C8.009"
+ },
+ "kornit": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/kornit/11.00F"
+ },
+ "rapidmedical": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/rapidmedical/5A.003"
+ },
+ "landacorp": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/landacorp/A4.000"
+ },
+ "ti": {
+  "kind": "oracle",
+  "host": "https://edbz.fa.us2.oraclecloud.com",
+  "site": "CX"
+ },
+ "vishay": {
+  "kind": "workday",
+  "tenant": "vishay",
+  "host": "https://vishay.wd3.myworkdayjobs.com",
+  "board": "VishayCareers"
+ },
+ "ottopia": {
+  "kind": "html",
+  "url": "https://www.ottopia.tech/careers",
+  "inline": true,
+  "cardSelector": ".job_list > .job_item",
+  "titleSelector": "h4",
+  "cardLocationSelector": "[fs-cmsfilter-field=\"location\"]",
+  "contentSelector": ".job_dynamic-div.desktop .job_dynamic-block",
+  "completeListing": true
+ },
+ "classiq": {
+  "kind": "html",
+  "url": "https://www.classiq.io/careers-page",
+  "cardSelector": "a[href*=\"/positions/\"]",
+  "titleSelector": ".sub-heading-02-medium",
+  "cardLocationSelector": "[fs-list-field=\"location\"]",
+  "linkPattern": "/positions/position-",
+  "contentSelector": ".blog-rt_new-copy",
+  "completeListing": true
+ },
+ "harman": {
+  "kind": "workday",
+  "tenant": "harman",
+  "host": "https://harman.wd3.myworkdayjobs.com",
+  "board": "HARMAN"
+ },
+ "adtran": {
+  "kind": "workday",
+  "tenant": "adtran",
+  "host": "https://adtran.wd3.myworkdayjobs.com",
+  "board": "ADTRAN"
+ },
+ "dustphotonics": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/dustphotonics/05.00B"
+ },
+ "scopiolabs": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/scopiolabs/87.00C"
+ },
+ "winbond": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/winbond/9A.009"
+ },
+ "infineon": {
+  "kind": "eightfold",
+  "host": "https://jobs.infineon.com",
+  "domain": "infineon.com"
+ },
+ "itamar": {
+  "kind": "embedded",
+  "workdayDates": {
+   "host": "https://zoll.wd5.myworkdayjobs.com",
+   "tenant": "zoll",
+   "board": "ZOLLMedicalCorp"
+  },
+  "url": "https://careers.zoll.com/careers-listing?page=1&divisions=Itamar",
+  "marker": "window.workdayJobData",
+  "division": "Itamar"
+ },
+ "robotican": {
+  "kind": "html",
+  "url": "https://robotican.net/careers/",
+  "inline": true,
+  "cardSelector": "details.e-n-accordion-item",
+  "titleSelector": "summary",
+  "titleMap": {
+   "e-n-accordion-item-5340": "Sales & Account Manager",
+   "e-n-accordion-item-1940": "Drone Pilot",
+   "e-n-accordion-item-1700": "Robotics & Autonomy Software Engineer"
+  },
+  "idAttribute": "id",
+  "cardLocationSelector": ".elementor-widget-text-editor",
+  "contentSelector": ".elementor-widget-text-editor",
+  "completeListing": true
+ },
+ "qualcomm": {
+  "kind": "eightfold",
+  "host": "https://careers.qualcomm.com",
+  "domain": "qualcomm.com"
+ },
+ "vastdata": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/vastdata/43.001"
+ },
+ "hp": {
+  "kind": "workday",
+  "host": "https://hp.wd5.myworkdayjobs.com",
+  "tenant": "hp",
+  "board": "ExternalCareerSite"
+ },
+ "hpe": {
+  "kind": "workday",
+  "host": "https://hpe.wd5.myworkdayjobs.com",
+  "tenant": "hpe",
+  "board": "Jobsathpe"
+ },
+ "ceva": {
+  "kind": "html",
+  "url": "https://www.ceva-ip.com/career/location/israel/",
+  "cardSelector": ".careers-list-by-location-comeet .item",
+  "linkSelector": "a[href*=\"/career/position/\"]",
+  "cardLocationSelector": ".city",
+  "detailTitleSelector": "h1",
+  "contentSelector": ".text.editor",
+  "completeListing": true
+ },
+ "veriest": {
+  "kind": "html",
+  "url": "https://www.veriests.com/job/",
+  "cardSelector": ".careers_positions__article",
+  "linkSelector": "a[href]",
+  "locationAttribute": "data-location",
+  "titleSelector": "h3",
+  "contentSelector": ".elementor-widget-theme-post-content",
+  "preserveCardMarkup": true,
+  "completeListing": true,
+  "excludeSelector": ".careers_positions__article:not([data-location]), .careers_positions__article[data-location=\"\"]"
+ },
+ "astspacemobile": {
+  "kind": "greenhouse",
+  "board": "astspacemobile"
+ },
+ "cisco": {
+  "kind": "workday",
+  "host": "https://cisco.wd5.myworkdayjobs.com",
+  "tenant": "cisco",
+  "board": "Cisco_Careers"
+ },
+ "nuvoton": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/nuvoton/51.00F"
+ },
+ "inuitive": {
+  "kind": "linked-jsonld",
+  "url": "https://inuitive-tech.com/careers/"
+ },
+ "retym": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/retym/C6.003"
+ },
+ "speedata": {
+  "kind": "html",
+  "url": "https://www.speedata.io/careers-1",
+  "cardSelector": ".wixui-repeater__item[role=\"listitem\"]:has(a[href*=\"/careers/\"])",
+  "linkSelector": "a[href*=\"/careers/\"]",
+  "titleSelector": ".comp-mb6jg5i5",
+  "cardLocationSelector": ".comp-mb6jqjmy",
+  "detailTitleSelector": "main h2",
+  "contentSelector": "main",
+  "completeListing": true
+ },
+ "addionics": {
+  "kind": "html",
+  "url": "https://addionics.com/company",
+  "inline": true,
+  "cardSelector": "details[id]:has(summary h3)",
+  "titleSelector": "summary h3",
+  "cardLocationSelector": "summary p",
+  "contentSelector": "div.mt-8",
+  "completeListing": true
+ },
+ "scd": {
+  "kind": "html",
+  "url": "https://www.scd-infrared.com/find-a-job/",
+  "inline": true,
+  "cardSelector": "#job_list .acc_item",
+  "nextPageSelector": "a.nextpostslink",
+  "pagePathPattern": "^/find-a-job/page/[0-9]+/$",
+  "titleSelector": ".acc_title",
+  "removeSelector": ".acc_title div",
+  "cardLocationSelector": ".no-location-element",
+  "locationPattern": "(?:Location\\s*:\\s*([^\\n]{2,90})|משגב|כרמיאל)",
+  "contentSelector": ".job_acc .jb",
+  "completeListing": true
+ },
+ "telit": {
+  "kind": "html",
+  "url": "https://www.telit.com/about/careers/",
+  "inline": true,
+  "cardSelector": ".as-accord",
+  "titleSelector": ".accord-head b",
+  "cardLocationSelector": ".no-location-element",
+  "locationPattern": "Location\\s*\\n+([^\\n]{2,120})",
+  "contentSelector": ".accord-main",
+  "completeListing": true
+ },
+ "dsit": {
+  "kind": "html",
+  "url": "https://dsit.co.il/career/",
+  "cardSelector": ".role-row",
+  "linkSelector": "a[href*=\"/position/\"]",
+  "titleSelector": "h3",
+  "contentSelector": ".s-career-top-section, .s-career-content-section",
+  "locationPattern": "(?:Location\\s*[:：]\\s*)?(Giv[’']?at[ -]?Shmuel|גבעת[ -]?שמואל)",
+  "completeListing": true,
+  "contentAll": true
+ },
+ "airspan": {
+  "kind": "html",
+  "url": "https://airspan.com/careers/",
+  "cardSelector": ".e-loop-item",
+  "linkPattern": "/jobs/[^/]+/?$",
+  "contentSelector": ".sjb-detail",
+  "excludeSelector": ".e-loop-item:has(a[href*=\"interest-in-future-openings\"])",
+  "locationSelector": ".job-location",
+  "completeListing": true,
+  "linkSelector": "a.elementor-button[href]",
+  "titleSelector": "h2,h3",
+  "cardLocationSelector": ".elementor-repeater-item-0a8935d .elementor-icon-list-text"
+ },
+ "spearuav": {
+  "kind": "html",
+  "url": "https://spearuav.com/careers/",
+  "cardSelector": ".e-loop-item",
+  "linkSelector": ".see_details a",
+  "titleSelector": "h2,h3",
+  "contentSelector": ".career-content",
+  "locationPattern": "(?:Job Location|Location)\\s*[:：]\\s*([^\\n]{2,90})",
+  "locationEvidence": {
+   "/senior-system-engineer-job-description/": {
+    "ref": "520366",
+    "location": "Tel Aviv District, Israel",
+    "checkedAt": "2026-11-18",
+    "source": "https://il.linkedin.com/jobs/view/senior-system-engineer-520366-at-spearuav-4485820550"
+   },
+   "/npi-engineer-electronics-new-product-introduction/": {
+    "ref": "867868",
+    "location": "Tel Aviv District, Israel",
+    "checkedAt": "2026-11-18",
+    "source": "https://il.linkedin.com/jobs/view/npi-engineer-%E2%80%93-electronics-867868-at-spearuav-4484352448"
+   }
+  },
+  "completeListing": true
+ },
+ "thirdeye": {
+  "kind": "html",
+  "url": "https://thirdeye-systems.com/careers/",
+  "cardSelector": ".elementor-post",
+  "linkSelector": "a[href*=\"/careers/\"]",
+  "titleSelector": "h3",
+  "contentSelector": ".elementor-widget-text-editor",
+  "contentAll": true,
+  "locationPattern": "(נתניה|Israel)",
+  "completeListing": true
+ },
+ "lidwave": {
+  "kind": "html",
+  "url": "https://www.lidwave.com/career/",
+  "cardSelector": "a[href$=\".pdf\"]",
+  "titleSelector": "h4",
+  "cardLocationSelector": "p.body",
+  "documentLinks": true,
+  "completeListing": true
+ },
+ "newphotonics": {
+  "kind": "directory",
+  "url": "https://newphotonics.com/",
+  "message": "עמוד החברה הרשמי מפנה למשרות בלינקדאין בלבד. לא זוהה לוח מעסיק ציבורי לאיסוף אוטומטי."
+ },
+ "eltek": {
+  "kind": "directory",
+  "url": "https://www.nisteceltek.com/about-us/eltek-careers/",
+  "message": "עמוד הקריירה הרשמי מאפשר שליחת קורות חיים כללית, אך אינו מציג רשימת משרות לאימות אוטומטי."
+ },
+ "skyline": {
+  "kind": "directory",
+  "url": "https://www.skylinerobotics.com/careers",
+  "message": "בעמוד הרשמי שני תפקידים עם קישורי הגשה ללינקדאין, ללא מיקום ותיאור מלא. נדרש אימות לפני פרסום כמשרות בישראל."
+ },
+ "neureality": {
+  "kind": "comeet",
+  "uid": "89.002",
+  "token": "REDACTED_CONFIG_REQUIRED"
+ },
+ "gilat": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/gilat/39.005"
+ },
+ "chainreaction": {
+  "kind": "html",
+  "url": "https://chain-reaction.io/careers/",
+  "cardSelector": ".comeet-positions a",
+  "emptyPattern": "We (?:don't|don’t) have any open positions at this time",
+  "completeListing": true
+ },
+ "uvision": {
+  "kind": "html",
+  "url": "https://uvisionuav.com/careers/",
+  "cardSelector": "article.elementor-post",
+  "linkSelector": "h3 a",
+  "titleSelector": "h3",
+  "contentSelector": ".elementor-widget-theme-post-content",
+  "contentAll": true,
+  "locationPattern": "(?:Location\\s*[:：]\\s*([^\\n]{2,90})|(Israel|ישראל|Tzur Yigal|צור יגאל))",
+  "completeListing": true
+ },
+ "foretellix": {
+  "kind": "html",
+  "url": "https://www.foretellix.com/career/",
+  "cardSelector": ".comeet-jobs__grid a[href]",
+  "emptySelector": ".comeet-jobs__empty",
+  "completeListing": true
+ },
+ "westerndigital": {
+  "kind": "smartrecruiters",
+  "board": "WesternDigital"
+ },
+ "lumus": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/lumus/62.00F"
+ },
+ "enlight": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/enlightenergy/99.006"
+ }
+}

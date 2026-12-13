@@ -1,0 +1,69 @@
+import {extractExperience,mandatoryRequirements} from './experience.mjs';
+import {fieldIds,categoryMatches,roleFields} from './categories.mjs';
+import {reviewedClassification} from './reviewed-classifications.mjs';
+export const fields = fieldIds;
+export function plain(value = '') { return value.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').replace(/<\/(?:p|li|div|h\d)>|<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/g,' ').replace(/&amp;/g,'&').replace(/&quot;|&#34;/g,'"').replace(/&#39;|&apos;|&#8217;/g,"'").replace(/&#x([0-9a-f]{1,6});/gi,(_,n)=>{const code=parseInt(n,16);return code<=0x10ffff?String.fromCodePoint(code):' ';}).replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n)).replace(/[ \t]+/g,' ').replace(/\n\s*\n/g,'\n').trim(); }
+export function classify(job) {
+ const title=job.title || '', text=plain(job.description), base=(title+' '+text).toLowerCase();
+ let {fields:tags,relatedFields,fieldSource}=roleFields(title,text);
+ // Generic employer descriptions and words such as "control" are not role evidence.
+ const unrelatedTitle=/כלכל[ןנ]|חשב(?:ת|[\/\.].?ת)? שכר|הנהלת חשבונות|bookkeep|accountant|financial analyst|\bSAP\b|Salesforce|Mobile Automation Engineer|תרמודינמיקה|thermodynamics|בתחום מכניקה|מהנדס[.\/ת ]*מכונות|mechanical engineer/i.test(title);
+ const commercialTitle=/רכש|ייבוא|יבוא|שיווק|הנהלת חשבונות|procurement|purchasing|marketing|\bGRC Engineer\b|Intelligence Analyst|\bRPAi?\b/i.test(title);
+ const unrelatedEngineering=/\bcivil engineer(?:ing)?\b|\bfull[ -]?stack (?:software )?(?:developer|engineer)\b/i.test(title)&&!/embedded|firmware|hardware|electrical/i.test(title);
+ if(unrelatedTitle||commercialTitle||unrelatedEngineering){tags=[];relatedFields=[];fieldSource='title';}
+ const senior=/\b(senior|sr\.?|staff|principal|manager|director|architect|lead|leader|vp)\b|\bhead of\b|מנהל[.\/ת]*|ראש[.\/ת]* (?:צוות|קבוצ|תחום)|בכיר[\/התים]*|מנוסה|סניור/i.test(title);
+ const student=/\b(student|intern|internship|co.op)\b|סטודנט/i.test(title) || /currently (?:enrolled|pursuing)|active student|must be.*student/i.test(text);
+ const full=job.detailComplete !== false;
+ const requirementText=plain(job.requirements || text).split(/מה אנחנו מחפשים/).slice(-1)[0].split(/אולי יעניין אותך לדעת/)[0];
+ const mandatory=mandatoryRequirements(requirementText);
+ let {minYears,maxYears,experienceConflict,evidence,qualitative}=extractExperience(mandatory);
+ // A higher-degree alternative with optional work experience is not a global minimum.
+ const degreeAlternative=/or higher degree\s*\([^)]*(?:MSc|PhD)[^)]*\)[^\n]{0,150}experience[^\n]{0,100}(?:advantage|preferred)/i.test(mandatory);
+ if(degreeAlternative){minYears=null;maxYears=null;experienceConflict=false;}
+ const explicitZero=minYears===0||/no (?:(?:prior|previous|professional|work) )*experience (?:is )?(?:required|necessary)|without (?:prior )?experience|ללא ניסיון/i.test(mandatory.split('\n').filter(line=>!/preferred|advantage|nice.to.have|a plus|יתרון/i.test(line)).join('\n'))||/no (?:(?:prior|previous|professional|work) )*experience (?:is )?(?:required|necessary)/i.test(text.split(/(?:required|minimum|basic) qualifications/i)[0]);
+ const recruitingJuniors=/\b(?:looking for|seeking|hiring)\b[^.\n]{0,100}\b(?:junior|graduate)(?:\s+[a-z-]+){0,4}\s+(?:engineers?|developers?)\b/i.test(text.replace(/\*+/g,''));
+ const graduate=recruitingJuniors||job.careerLevel==='graduate'||/\b(new grad(?:uate)?|recent graduate|engineering graduate|graduate(?: [a-z]+){0,3} engineer|entry.level|junior|jr\.?)\b/i.test(title)||/\b(?:recent graduates?|new graduates?|entry.level (?:role|position))\b|המשרה פתוחה גם לבוגרים|מהנדס[.ת\/]*[^\n]{0,25}מתחיל[.ה]*/i.test(mandatory);
+ const professionalExperience=evidence.some(line=>/(?:proven|prior professional|previous professional|industry|commercial|professional)\s+(?:[\w/-]+\s+){0,3}experience|(?:ניסיון|נסיון)\s+(?:מוכח|מקצועי|קודם|תעסוקתי)/i.test(line));
+ // Explicitly optional experience is evidence; merely omitting years is not.
+ const optionalExperience=requirementText.split('\n').some(line=>/experience|ניסיון|נסיון/i.test(line)&&/preferred|advantage|nice.to.have|a plus|יתרון|not (?:mandatory|required)|אינ[וה] חובה|לא חובה/i.test(line));
+ const optionalOnly=optionalExperience&&minYears===null&&!qualitative&&!degreeAlternative;
+ const ee=/electrical|electical|electronics|electronic engineering|computer engineering|(?:B\.?Sc|B\.?S\.?|Bachelor|degree)[^\n]{0,35}\b(?:EE|ECE)\b|הנדסת חשמל|הנדסת אלקטרוניקה/i.test(text);
+ const conditionalGraduate=/(?:M\.?Sc|master.?s?|תואר שני)[^\n.;]{0,140}?(?:graduates?[^\n.;]{0,70})?(?:may be considered|without (?:prior )?(?:industry|professional)?\s*experience|ללא ניסיון)/i.test(mandatory)&&!/(?:B\.?Sc|Bachelor)[^\n.;]{0,100}(?:no (?:prior )?experience|without (?:prior )?experience)/i.test(mandatory);
+ let fit='uncertain',reason='לא נמצאה דרישת ניסיון מפורשת. יש לבדוק את דרישות המשרה במקור.';
+ if(!tags.length){fit='irrelevant';reason='לא זוהה תחום רלוונטי להנדסת חשמל.';}
+ else if(student){fit='student';reason='מיועדת לסטודנטים או להתמחות.';}
+ else if(senior || /\bExperienced\b/i.test(title) || job.careerLevel==='experienced' || (minYears!==null && minYears>0)){fit='experienced';reason=minYears?`נדרשות לפחות ${minYears} שנות ניסיון לפי הטקסט שנאסף.`:'המעסיק מציין תפקיד מנוסה או מוביל.';}
+ else if(qualitative&&!explicitZero&&(!graduate||professionalExperience)){fit='experienced';reason='נדרש ניסיון מקצועי או מעשי, אך מספר השנים לא צוין.';}
+ else if(!full){fit='uncertain';reason='תיאור מלא לא נאסף. אי אפשר לקבוע התאמה ללא ניסיון.';}
+ else if((explicitZero || graduate || optionalOnly) && ee && !conditionalGraduate){fit='entry';reason=explicitZero?'הטקסט מאפשר מועמדות ללא ניסיון קודם. יש לבדוק גם את יתר הדרישות.':optionalOnly?'הניסיון מצוין כיתרון בלבד, ולא זוהתה דרישת ניסיון מחייבת. יש לבדוק גם את יתר הדרישות.':job.careerLevel==='graduate'?'המעסיק מסווג את המשרה כמיועדת לבוגרים (New College Graduate).':'המשרה מיועדת לג׳וניור או לבוגרים, ולא זוהתה דרישת ניסיון מספרית.';}
+ if(conditionalGraduate&&minYears===null){fit='uncertain';reason='אפשרות ללא ניסיון הוזכרה לבעלי תואר שני בלבד. יש לבדוק התאמה להשכלה וליתר הדרישות.';}
+ if(experienceConflict){fit='uncertain';reason='נמצאו דרישות ניסיון סותרות. יש לבדוק את החלופות במודעה המקורית.';}
+ if(minYears!==null&&maxYears!==null&&!experienceConflict&&!['student','uncertain','irrelevant'].includes(fit))reason=`טווח הניסיון שצוין בדרישות החובה: ${minYears}-${maxYears} שנים. יש לבדוק גם את יתר הדרישות.`;
+ if(!ee && fit==='uncertain')reason+=' התאמת התואר לא אומתה.';
+ const classificationEvidence=[...new Set(evidence)].slice(0,4);
+ if(student||senior||(/\b(?:junior|jr\.?|graduate|entry.level)\b/i.test(title)&&fit==='entry'))classificationEvidence.unshift(title);
+ if(fit==='entry'&&job.careerLevel==='graduate')classificationEvidence.unshift('סיווג המעסיק: New College Graduate');
+ if(fit==='entry'&&!classificationEvidence.length){const line=text.split('\n').find(line=>/no .*experience|without .*experience|ללא ניסיון|looking for.*(?:junior|graduate)|recent graduates?|new graduates?|פתוחה גם לבוגרים/i.test(line));if(line)classificationEvidence.push(line.slice(0,450));}
+ const careerStage=fit==='student'?'student':fit==='entry'?'graduate':fit==='experienced'?(senior?'senior':'experienced'):'uncertain';
+ return reviewedClassification(job,{classificationVersion:'2026-10-21.1',careerStage,classificationEvidence:classificationEvidence.slice(0,4),fields:tags,relatedFields,fieldSource,fit,reason,minYears,maxYears,experienceConflict,evidence:[...new Set(evidence)].slice(0,4),degreeMatch:ee,student,detailComplete:full});
+}
+
+export function experienceGroup(job){if(job.fit==='student')return 'student';if(job.fit==='entry')return 'entry';if(job.minYears!==null&&job.minYears!==undefined&&job.minYears>=1&&job.minYears<=2)return 'oneTwo';if(job.minYears>=3)return 'threePlus';if(job.fit==='experienced')return 'unspecified';return 'unknown';}
+
+// Category membership is an overlap with the employer's range. A minimum without
+// an explicit ceiling stays open ended; absent years never invent a range.
+export function experienceGroups(job){
+ if(job.fit==='student')return ['student'];
+ if(job.fit==='uncertain'||job.fit==='irrelevant')return ['unknown'];
+ const groups=job.fit==='entry'?['entry']:[];
+ if(Number.isFinite(job.minYears)){
+  const upper=Number.isFinite(job.maxYears)?job.maxYears:Infinity;
+  if(job.minYears<=2&&upper>=1)groups.push('oneTwo');
+  if(upper>=3)groups.push('threePlus');
+ }
+ return groups.length?groups:[experienceGroup(job)];
+}
+export function experienceLabel(job){
+ if(Number.isFinite(job.minYears))return Number.isFinite(job.maxYears)?`${job.minYears}-${job.maxYears} שנות ניסיון`:`${job.minYears}+ שנות ניסיון`;
+ return '';
+}

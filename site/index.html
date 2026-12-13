@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="משרות הנדסת חשמל, אלקטרוניקה וחומרה בישראל, ישירות מאתרי הקריירה של החברות. מתעדכן אוטומטית.">
+<title>משרות הנדסת חשמל בישראל</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>משרות הנדסת חשמל בישראל</h1>
+    <p class="sub">משרות ישירות מאתרי הקריירה של החברות. בלי הרשמה, בלי מודעות.</p>
+    <p class="meta" id="meta">טוען…</p>
+    <nav><a href="index.html" aria-current="page">משרות</a> · <a href="sources.html">מצב החיבורים לחברות</a> · <a href="about.html">איך זה עובד</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="filters" aria-label="סינון">
+    <input id="q" type="search" placeholder="חיפוש: FPGA, Verification, אנלוגי, חיפה…" autocomplete="off" aria-label="חיפוש חופשי">
+    <div class="row">
+      <label>ניסיון
+        <select id="exp">
+          <option value="">כל הרמות</option>
+          <option value="student">סטודנטים</option>
+          <option value="entry">בוגרים / ללא ניסיון</option>
+          <option value="oneTwo">1-2 שנים</option>
+          <option value="threePlus">3+ שנים</option>
+          <option value="unspecified">מנוסים (לא צוין מספר שנים)</option>
+          <option value="unknown">לא ודאי</option>
+        </select>
+      </label>
+      <label>פורסמה
+        <select id="age">
+          <option value="">בכל זמן</option>
+          <option value="1">היום</option>
+          <option value="3">3 ימים אחרונים</option>
+          <option value="7">שבוע אחרון</option>
+          <option value="30">חודש אחרון</option>
+        </select>
+      </label>
+      <label>תחום <select id="cat"><option value="">כל התחומים</option></select></label>
+      <label>חברה <select id="co"><option value="">כל החברות</option></select></label>
+      <label>מיון
+        <select id="sort">
+          <option value="new">החדשות ביותר</option>
+          <option value="company">לפי חברה</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="saved"> רק שמורות</label>
+      <button type="button" id="reset">ניקוי</button>
+    </div>
+  </section>
+  <p id="count" class="count" aria-live="polite"></p>
+  <ol id="list" class="list"></ol>
+  <button type="button" id="more" class="more" hidden>הצג עוד</button>
+</main>
+
+<template id="card">
+  <li class="card">
+    <div class="head">
+      <h2><a class="title" target="_blank" rel="noopener noreferrer nofollow"></a></h2>
+      <button type="button" class="star" aria-label="שמירת משרה">☆</button>
+    </div>
+    <p class="info"><span class="company"></span> · <span class="loc"></span></p>
+    <p class="tags"><span class="tag exp"></span><span class="tag date"></span><span class="tag stale" hidden>לא אומתה ביומיים האחרונים</span></p>
+    <details>
+      <summary>למה הסיווג הזה?</summary>
+      <p class="reason"></p>
+      <ul class="evidence"></ul>
+      <p class="excerpt"></p>
+    </details>
+  </li>
+</template>
+
+<footer class="wrap foot">
+  המידע נאסף אוטומטית מאתרי החברות ועלול להכיל טעויות. ההגשה תמיד באתר החברה.
+</footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+// Scan every employer source once, merge with the previous state and write
+// the public data files for the static site.
+//
+// Usage: node scraper/run.mjs [--state <dir>] [--site <dir>] [--only id1,id2] [--budget-min 9]
+//
+// Rules kept from the original project:
+//  * the employer's own careers page is the source of truth;
+//  * a failed or partial scan never deletes jobs; only a complete scan marks
+//    a job as "missing", and a job not observed for 14 days leaves the board;
+//  * official publication date, first-seen date and last-seen date are kept apart;
+//  * experience is classified conservatively, with the evidence shown.
+import {mkdirSync, readFileSync, writeFileSync, existsSync, renameSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+import {sources, scanSource} from './lib/sources.mjs';
+import {withCollectionBudget} from './lib/collection-budget.mjs';
+import {classify, experienceGroups, experienceLabel} from './lib/matching.mjs';
+import {preservePublication, publicationTime} from './lib/job-dates.mjs';
+import {collectionPolicy, deferredCollection} from './lib/source-policy.mjs';
+import {markDuplicates} from './lib/job-tools.mjs';
+import {categories} from './lib/categories.mjs';
+
+const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
+  if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]);
+  return acc;
+}, []));
+const STATE_DIR = resolve(args.state || 'state');
+const SITE_DIR = resolve(args.site || 'site');
+const ONLY = typeof args.only === 'string' ? new Set(args.only.split(',')) : null;
+const RUN_BUDGET_MS = Number(args['budget-min'] || 9) * 60000;
+const CONCURRENCY = Number(args.concurrency || 6);
+const DAY = 86400000;
+const now = Date.now();
+const nowIso = new Date(now).toISOString();
+
+function readJSON(path, fallback) {
+  try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return fallback; }
+}
+function writeJSON(path, value, pretty = false) {
+  mkdirSync(join(path, '..'), {recursive: true});
+  const tmp = path + '.tmp';
+  writeFileSync(tmp, JSON.stringify(value, null, pretty ? 1 : 0));
+  renameSync(tmp, path); // atomic replace: a crash never leaves a half-written file
+}
+function safeUrl(value) {
+  try {
+    const u = new URL(String(value));
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;
+  } catch { return null; }
+}
+const clip = (s, n) => (typeof s === 'string' ? s.slice(0, n) : s ?? null);
+
+// ---------- previous state ----------
+const prevJobs = new Map((readJSON(join(STATE_DIR, 'jobs.json'), []) || []).map(j => [j.id, j]));
+const prevSources = readJSON(join(STATE_DIR, 'sources.json'), {}) || {};
+
+// ---------- choose what to scan ----------
+const queue = sources
+  .filter(s => !ONLY || ONLY.has(s.id))
+  // the least recently checked first, so a time-limited run is fair to everyone
+  .sort((a, b) => (Date.parse(prevSources[a.id]?.checkedAt || 0) || 0) - (Date.parse(prevSources[b.id]?.checkedAt || 0) || 0));
+
+const results = new Map();
+const started = Date.now();
+let cursor = 0;
+async function worker() {
+  while (cursor < queue.length) {
+    const source = queue[cursor++];
+    const previous = prevSources[source.id] || {};
+    const deferred = deferredCollection(source.id, previous, now);
+    if (deferred) { results.set(source.id, deferred); continue; }
+    if (Date.now() - started > RUN_BUDGET_MS) {
+      results.set(source.id, {sourceId: source.id, state: 'skipped', message: 'לא נסרק בריצה זו בגלל מגבלת זמן; ייסרק בריצה הבאה.'});
+      continue;
+    }
+    const existingJobs = [...prevJobs.values()].filter(j => j.sourceId === source.id);
+    const t0 = Date.now();
+    let result;
+    try {
+      result = await withCollectionBudget(() => scanSource({...source, existingJobs}), 150000);
+    } catch (e) {
+      result = {sourceId: source.id, state: 'error', message: String(e?.message || e), jobs: [], complete: false};
+    }
+    result.durationMs = Date.now() - t0;
+    results.set(source.id, result);
+    process.stdout.write(`${source.id.padEnd(22)} ${String(result.state).padEnd(8)} ${String(result.jobs?.length ?? '').padStart(4)}  ${(result.message || '').slice(0, 90)}\n`);
+  }
+}
+await Promise.all(Array.from({length: CONCURRENCY}, worker));
+
+// ---------- merge ----------
+const jobs = new Map(prevJobs);
+const sourceState = {...prevSources};
+for (const source of sources) {
+  const r = results.get(source.id);
+  const prev = prevSources[source.id] || {};
+  if (!r) continue;
+  if (r.state === 'deferred' || r.state === 'skipped') {
+    sourceState[source.id] = {...prev, lastAttempt: r.state, lastAttemptMessage: r.message};
+    continue;
+  }
+  const ok = r.state === 'ok' || r.state === 'partial';
+  const policy = collectionPolicy(r, prev, now);
+  sourceState[source.id] = {
+    ...prev, ...policy,
+    state: r.state,
+    message: clip(r.message, 400),
+    checkedAt: nowIso,
+    lastSuccessAt: ok ? nowIso : prev.lastSuccessAt || null,
+    lastCompleteAt: r.state === 'ok' ? nowIso : prev.lastCompleteAt || null,
+    found: ok ? (r.jobs || []).length : prev.found ?? null,
+    durationMs: r.durationMs,
+    lastAttempt: 'scanned',
+  };
+  if (!ok) continue; // errors never touch stored jobs
+
+  const seen = new Set();
+  for (const raw of r.jobs || []) {
+    if (!raw || !raw.id || !raw.title) continue;
+    const url = safeUrl(raw.url);
+    if (!url) continue;
+    seen.add(raw.id);
+    const before = jobs.get(raw.id) || {};
+    const merged = preservePublication({
+      ...before,
+      ...raw,
+      url,
+      title: clip(raw.title, 300),
+      location: clip(raw.location, 300),
+      description: clip(raw.description, 20000),
+      requirements: clip(raw.requirements, 8000),
+      sourceId: source.id,
+      status: 'open',
+      missingSince: null,
+      firstSeenAt: before.firstSeenAt || nowIso,
+      lastSeenAt: nowIso,
+    }, before, nowIso);
+    jobs.set(raw.id, {...merged, ...classify(merged)});
+  }
+  for (const id of r.seenIds || []) seen.add(id);
+  // Only a complete, successful scan may say that a job has disappeared.
+  if (r.state === 'ok' && r.complete !== false) {
+    for (const [id, job] of jobs) {
+      if (job.sourceId === source.id && job.status === 'open' && !seen.has(id)) {
+        jobs.set(id, {...job, status: 'missing', missingSince: nowIso});
+      }
+    }
+  }
+}
+
+// forget jobs that have been gone for a long time
+for (const [id, job] of jobs) {
+  const last = Date.parse(job.lastSeenAt || 0) || 0;
+  if (now - last > 45 * DAY) jobs.delete(id);
+  else if (!sources.some(s => s.id === job.sourceId)) jobs.delete(id);
+}
+
+const all = markDuplicates([...jobs.values()]);
+writeJSON(join(STATE_DIR, 'jobs.json'), all);
+writeJSON(join(STATE_DIR, 'sources.json'), sourceState, true);
+
+// ---------- public files ----------
+const byId = new Map(sources.map(s => [s.id, s]));
+const listed = all.filter(j => {
+  if (j.status !== 'open' || j.duplicateOf || j.fit === 'irrelevant') return false;
+  const last = Date.parse(j.lastSeenAt || 0) || 0;
+  return now - last <= 14 * DAY;
+});
+const publicJobs = listed.map(j => {
+  const s = byId.get(j.sourceId) || {};
+  const last = Date.parse(j.lastSeenAt) || now;
+  return {
+    id: j.id,
+    c: j.sourceId,
+    t: j.title,
+    l: j.location || '',
+    u: j.url,
+    p: publicationTime(j.publishedAt) ? j.publishedAt : null,
+    pp: j.publicationPrecision || null,
+    f: j.firstSeenAt,
+    s: j.lastSeenAt,
+    fit: j.fit,
+    g: experienceGroups(j),
+    y: experienceLabel(j) || null,
+    r: j.reason || '',
+    e: (j.classificationEvidence || j.evidence || []).slice(0, 3).map(x => clip(x, 300)),
+    cat: j.fields || [],
+    st: now - last > 2 * DAY ? 'stale' : 'fresh',
+    d: clip((j.requirements || j.description || '').replace(/\s+/g, ' '), 600),
+    sector: s.sector || '',
+  };
+});
+const publicSources = sources.map(s => {
+  const st = sourceState[s.id] || {};
+  return {
+    id: s.id, name: s.name, sector: s.sector || '', url: safeUrl(s.url), color: s.color || null,
+    state: st.state || 'new', message: st.message || '', checkedAt: st.checkedAt || null,
+    lastSuccessAt: st.lastSuccessAt || null, nextRetryAt: st.nextRetryAt || null,
+    jobs: publicJobs.filter(j => j.c === s.id).length,
+  };
+});
+const counts = publicSources.reduce((a, s) => (a[s.state] = (a[s.state] || 0) + 1, a), {});
+const meta = {
+  generatedAt: nowIso,
+  scanned: [...results.values()].filter(r => !['deferred', 'skipped'].includes(r.state)).length,
+  jobs: publicJobs.length,
+  companies: new Set(publicJobs.map(j => j.c)).size,
+  sourceStates: counts,
+  categories: categories.map(c => ({id: c.id, label: c.label, short: c.short})),
+};
+writeJSON(join(SITE_DIR, 'data', 'jobs.json'), publicJobs);
+writeJSON(join(SITE_DIR, 'data', 'sources.json'), publicSources);
+writeJSON(join(SITE_DIR, 'data', 'meta.json'), meta, true);
+console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)}s. listed=${publicJobs.length} stored=${all.length}`, counts);

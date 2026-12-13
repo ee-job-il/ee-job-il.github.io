@@ -1,0 +1,1558 @@
+[
+ {
+  "id": "arago",
+  "name": "Arago",
+  "sector": "שבבי AI ופוטוניקה",
+  "url": "https://jobs.ashbyhq.com/arago",
+  "type": "discover",
+  "color": "#28615c"
+ },
+ {
+  "id": "broadcom",
+  "name": "Broadcom",
+  "sector": "שבבים ותקשורת",
+  "url": "https://broadcom.wd1.myworkdayjobs.com/en-US/External_Career",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "marvell",
+  "name": "Marvell",
+  "sector": "שבבים ותקשורת",
+  "url": "https://www.marvell.com/company/careers.html",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "cisco",
+  "name": "Cisco",
+  "sector": "שבבי רשת ותקשורת",
+  "url": "https://jobs.cisco.com/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "google",
+  "name": "Google",
+  "sector": "שבבים וחומרה",
+  "url": "https://www.google.com/about/careers/applications/jobs/results/?location=Israel",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "microsoft",
+  "name": "Microsoft",
+  "sector": "חומרת ענן ושבבים",
+  "url": "https://www.microsoftrnd.co.il/jobs",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "samsung",
+  "name": "Samsung Israel R&D Center - SIRC",
+  "sector": "שבבים ותקשורת",
+  "url": "https://www.comeet.com/jobs/samsung/D4.005",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "sony",
+  "name": "Altair Semi (לשעבר Sony Semiconductor Israel)",
+  "sector": "שבבי תקשורת ו-IoT",
+  "url": "https://www.comeet.com/jobs/altair-semi/88.003",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "mobileye",
+  "name": "Mobileye",
+  "sector": "רכב ושבבים",
+  "url": "https://jobs.eu.lever.co/mobileye",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "asteralabs",
+  "name": "Astera Labs",
+  "sector": "שבבים וקישוריות AI",
+  "url": "https://job-boards.greenhouse.io/asteralabs",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "nextsilicon",
+  "name": "NextSilicon",
+  "sector": "מעבדים ומאיצים",
+  "url": "https://www.nextsilicon.com/careers",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "neureality",
+  "name": "NeuReality",
+  "sector": "מאיצי AI",
+  "url": "https://www.neureality.ai/careers/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "neuroblade",
+  "name": "NeuroBlade",
+  "sector": "מאיצי נתונים",
+  "url": "https://www.neuroblade.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "speedata",
+  "name": "Speedata",
+  "sector": "מעבדים ומאיצים",
+  "url": "https://www.speedata.io/careers-1",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "chainreaction",
+  "name": "Chain Reaction",
+  "sector": "שבבים וקריפטוגרפיה",
+  "url": "https://www.chain-reaction.io/careers/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "valens",
+  "name": "Valens Semiconductor",
+  "sector": "שבבי קישוריות",
+  "url": "https://www.valens.com/careers/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "ceva",
+  "name": "CEVA",
+  "sector": "DSP ו-IP לשבבים",
+  "url": "https://www.ceva-ip.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "synaptics",
+  "name": "Synaptics",
+  "sector": "שבבים ומערכות משובצות",
+  "url": "https://www.synaptics.com/company/careers",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "nuvoton",
+  "name": "Nuvoton Israel",
+  "sector": "מיקרו-בקרים ושבבים",
+  "url": "https://nuvoton.co.il/careers/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "tower",
+  "name": "Tower Semiconductor",
+  "sector": "ייצור שבבים",
+  "url": "https://towersemi.com/careers/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "xsight",
+  "name": "Xsight Labs",
+  "sector": "שבבי רשת",
+  "url": "https://www.comeet.com/jobs/xsightlabs/46.00C",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "proteantecs",
+  "name": "proteanTecs",
+  "sector": "ניטור שבבים",
+  "url": "https://www.comeet.com/jobs/proteantecs/D5.00E",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "wiliot",
+  "name": "Wiliot",
+  "sector": "שבבי IoT",
+  "url": "https://www.wiliot.com/careers",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "inomize",
+  "name": "Inomize",
+  "sector": "ASIC ו-FPGA",
+  "url": "https://www.inomize.com/careers/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "veriest",
+  "name": "Veriest",
+  "sector": "תכנון ווריפיקציה",
+  "url": "https://www.veriests.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "cadence",
+  "name": "Cadence",
+  "sector": "כלי EDA ושבבים",
+  "url": "https://www.cadence.com/en_US/home/company/careers.html",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "synopsys",
+  "name": "Synopsys",
+  "sector": "כלי EDA ושבבים",
+  "url": "https://careers.synopsys.com/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "siemens",
+  "name": "Siemens",
+  "sector": "EDA ובקרה תעשייתית",
+  "url": "https://jobs.siemens.com/en_US/externaljobs/SearchJobs/Israel",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "appliedmaterials",
+  "name": "Applied Materials",
+  "sector": "ציוד לתעשיית השבבים",
+  "url": "https://amat.wd1.myworkdayjobs.com/en-US/External",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "kla",
+  "name": "KLA",
+  "sector": "בדיקה ומטרולוגיה",
+  "url": "https://kla.wd1.myworkdayjobs.com/Israel",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "nova",
+  "name": "Nova",
+  "sector": "מטרולוגיה ומדידה",
+  "url": "https://www.novami.com/careers/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "camtek",
+  "name": "Camtek",
+  "sector": "בדיקה אופטית",
+  "url": "https://www.comeet.com/jobs/camtek/F4.00D",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "ontoinnovation",
+  "name": "Onto Innovation",
+  "sector": "מטרולוגיה ובדיקות",
+  "url": "https://ontoinnovation.com/company/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "teradyne",
+  "name": "Teradyne",
+  "sector": "מערכות בדיקה",
+  "url": "https://jobs.teradyne.com/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "keysight",
+  "name": "Keysight Technologies",
+  "sector": "מדידה ו-RF",
+  "url": "https://jobs.keysight.com/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "ceragon",
+  "name": "Ceragon Networks",
+  "sector": "תקשורת RF",
+  "url": "https://www.comeet.com/jobs/Ceragon/D3.003",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "radwin",
+  "name": "RADWIN",
+  "sector": "תקשורת אלחוטית",
+  "url": "https://www.radwin.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "ribbon",
+  "name": "Ribbon / ECI",
+  "sector": "תקשורת אופטית",
+  "url": "https://ribboncommunications.com/company/careers",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "gilat",
+  "name": "Gilat Satellite Networks",
+  "sector": "תקשורת לוויינית",
+  "url": "https://www.gilat.com/careers/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "orbit",
+  "name": "Orbit Communication Systems",
+  "sector": "תקשורת לוויינית",
+  "url": "https://www.comeet.com/jobs/orbit_communication_systems/2B.008",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "getsat",
+  "name": "Get SAT",
+  "sector": "אנטנות ותקשורת",
+  "url": "https://www.getsat.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "spacecom",
+  "name": "Spacecom",
+  "sector": "תקשורת לוויינית",
+  "url": "https://www.amos-spacecom.com/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "siklu",
+  "name": "Siklu, מקבוצת Ceragon",
+  "sector": "גלים מילימטריים",
+  "url": "https://www.siklu.com/careers/",
+  "type": "discover",
+  "color": "#3b82a8",
+  "aliasOf": "ceragon"
+ },
+ {
+  "id": "airspan",
+  "name": "Airspan Networks",
+  "sector": "תקשורת סלולרית",
+  "url": "https://airspan.com/careers/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "parallelwireless",
+  "name": "Parallel Wireless",
+  "sector": "תקשורת סלולרית",
+  "url": "https://jobs.lever.co/parallelwireless",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "telit",
+  "name": "Telit Cinterion",
+  "sector": "תקשורת ו-IoT",
+  "url": "https://www.telit.com/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "dfend",
+  "name": "D-Fend Solutions",
+  "sector": "RF ומערכות נגד רחפנים",
+  "url": "https://jobs.lever.co/d-fendsolutions",
+  "type": "discover",
+  "color": "#3b82a8",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "doodlelabs",
+  "name": "Doodle Labs",
+  "sector": "תקשורת ורובוטיקה",
+  "url": "https://doodlelabs.com/careers/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "rafael",
+  "name": "Rafael",
+  "sector": "ביטחון ואלקטרוניקה",
+  "url": "https://career.rafael.co.il/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "iai",
+  "name": "Israel Aerospace Industries",
+  "sector": "תעופה וחלל",
+  "url": "https://jobs.iai.co.il/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "aeronautics",
+  "name": "Aeronautics",
+  "sector": "מערכות אוויריות",
+  "url": "https://career.aeronautics-sys.com/open-positions/",
+  "type": "discover",
+  "color": "#3b82a8",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "uvision",
+  "name": "UVision",
+  "sector": "מערכות אוויריות",
+  "url": "https://uvisionuav.com/careers/",
+  "type": "discover",
+  "color": "#4e9b79",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "bluebird",
+  "name": "BlueBird Aero Systems",
+  "sector": "מערכות אוויריות",
+  "url": "https://bluebird-uav.com/careers/",
+  "type": "discover",
+  "color": "#b58053",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "steadicopter",
+  "name": "Steadicopter",
+  "sector": "בקרה ומערכות אוויריות",
+  "url": "https://steadicopter.com/",
+  "type": "discover",
+  "color": "#7864b3",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "spearuav",
+  "name": "SpearUAV",
+  "sector": "רחפנים ובקרה",
+  "url": "https://www.spearuav.com/careers/",
+  "type": "discover",
+  "color": "#3b82a8",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "xtend",
+  "name": "XTEND",
+  "sector": "רחפנים ורובוטיקה",
+  "url": "https://www.xtend.me/careers",
+  "type": "discover",
+  "color": "#4e9b79",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "thirdeye",
+  "name": "Third Eye Systems",
+  "sector": "אלקטרואופטיקה וחישה",
+  "url": "https://thirdeye-systems.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "controp",
+  "name": "Controp",
+  "sector": "אלקטרואופטיקה",
+  "url": "https://www.controp.com/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "scd",
+  "name": "SCD",
+  "sector": "גלאים ואלקטרואופטיקה",
+  "url": "https://www.scd-infrared.com/find-a-job/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "elmo",
+  "name": "Elmo Motion Control",
+  "sector": "בקרת מנועים",
+  "url": "https://www.comeet.com/jobs/elmomc/B3.00F",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "bird",
+  "name": "BIRD Aerosystems",
+  "sector": "מערכות מוטסות",
+  "url": "https://birdaero.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "innoviz",
+  "name": "Innoviz Technologies",
+  "sector": "LiDAR וחיישנים",
+  "url": "https://www.comeet.com/jobs/innoviz/52.004",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "arbe",
+  "name": "Arbe Robotics",
+  "sector": "מכ\"ם ושבבים",
+  "url": "https://www.comeet.com/jobs/arbe/C6.001",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "vayyar",
+  "name": "Vayyar Imaging",
+  "sector": "מכ\"ם וחישה",
+  "url": "https://vayyar.com/careers/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "autotalks",
+  "name": "Autotalks",
+  "sector": "שבבי תקשורת לרכב",
+  "url": "https://auto-talks.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "foretellix",
+  "name": "Foretellix",
+  "sector": "אימות מערכות רכב",
+  "url": "https://www.foretellix.com/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "cognata",
+  "name": "Cognata",
+  "sector": "סימולציה ורכב",
+  "url": "https://www.cognata.com/careers/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "ottopia",
+  "name": "Ottopia",
+  "sector": "מערכות שליטה ברכב",
+  "url": "https://ottopia.tech/careers/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "foresight",
+  "name": "Foresight Automotive",
+  "sector": "ראייה וחישה לרכב",
+  "url": "https://www.foresightauto.com/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "roboteam",
+  "name": "Roboteam",
+  "sector": "רובוטיקה ובקרה",
+  "url": "https://www.robo-team.com/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "maytronics",
+  "name": "Maytronics",
+  "sector": "רובוטיקה ובקרה",
+  "url": "https://www.comeet.com/jobs/maytronics/E3.008",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "gehealthcare",
+  "name": "GE HealthCare",
+  "sector": "הדמיה רפואית",
+  "url": "https://gehc.wd5.myworkdayjobs.com/en-US/GEHC_ExternalSite",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "philips",
+  "name": "Philips",
+  "sector": "מכשור רפואי",
+  "url": "https://philips.wd3.myworkdayjobs.com/en-US/jobs-and-careers",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "biosense",
+  "name": "Biosense Webster / J&J",
+  "sector": "חישה רפואית",
+  "url": "https://www.careers.jnj.com/en/locations/emea/israel/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "insightec",
+  "name": "Insightec",
+  "sector": "אולטרסאונד ובקרה",
+  "url": "https://www.comeet.com/jobs/insightec/4A.004",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "lumenis",
+  "name": "Lumenis",
+  "sector": "לייזר ואלקטרוניקה",
+  "url": "https://lumenis.com/careers/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "alma",
+  "name": "Alma",
+  "sector": "לייזר ו-RF",
+  "url": "https://www.comeet.com/jobs/almalasers/67.006",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "itamar",
+  "name": "ZOLL Itamar",
+  "sector": "חישה רפואית",
+  "url": "https://www.itamar-medical.com/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "beyeonics",
+  "name": "Beyeonics",
+  "sector": "הדמיה רפואית",
+  "url": "https://beyeonics-vision.com/careers/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "nanox",
+  "name": "Nanox",
+  "sector": "דימות ואלקטרוניקה",
+  "url": "https://www.nanox.vision/careers",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "electreon",
+  "name": "Electreon",
+  "sector": "טעינה אלחוטית והספק",
+  "url": "https://electreon.com/about-us/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "zooz",
+  "name": "ZOOZ Power",
+  "sector": "אגירת אנרגיה והספק",
+  "url": "https://zoozpower.com/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "storedot",
+  "name": "StoreDot",
+  "sector": "סוללות וטעינה",
+  "url": "https://www.store-dot.com/careers",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "tdklambda",
+  "name": "TDK-Lambda Israel",
+  "sector": "ספקי כוח",
+  "url": "https://www.tdk-lambda.co.il/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "ormat",
+  "name": "Ormat Technologies",
+  "sector": "אנרגיה ובקרה",
+  "url": "https://careers.ormat.com/search/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "iec",
+  "name": "חברת החשמל לישראל",
+  "sector": "מערכות הספק ורשתות",
+  "url": "https://careers.iec.co.il/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "noga",
+  "name": "נגה - ניהול מערכת החשמל",
+  "sector": "מערכות הספק",
+  "url": "https://www.noga-iso.co.il/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "schneider",
+  "name": "Schneider Electric",
+  "sector": "חשמל ובקרה",
+  "url": "https://www.se.com/il/he/about-us/careers/overview.jsp",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "qualitest",
+  "name": "Qualitest",
+  "sector": "וריפיקציה ובדיקות",
+  "url": "https://careers.quality-ai.com/search/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "vtool",
+  "name": "Vtool",
+  "sector": "וריפיקציה וכלי שבבים",
+  "url": "https://www.thevtool.com/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "ramonspace",
+  "name": "Ramon.Space",
+  "sector": "שבבים ומחשוב לחלל",
+  "url": "https://ramon.space/careers/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "trigo",
+  "name": "Trigo",
+  "sector": "ראייה ממוחשבת וחיישנים",
+  "url": "https://www.trigoretail.com/careers/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "addionics",
+  "name": "Addionics",
+  "sector": "סוללות ואנרגיה",
+  "url": "https://www.addionics.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "vishay",
+  "name": "Vishay",
+  "sector": "רכיבים אלקטרוניים",
+  "url": "https://www.vishay.com/en/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "flex",
+  "name": "Flex",
+  "sector": "חומרה וייצור אלקטרוני",
+  "url": "https://flex.com/careers",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "sanmina",
+  "name": "Sanmina",
+  "sector": "ייצור אלקטרוני",
+  "url": "https://jobs.sanmina.com/search/jobs?location=Israel",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "eltek",
+  "name": "Eltek",
+  "sector": "מעגלים מודפסים",
+  "url": "https://www.nisteceltek.com/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "nistec",
+  "name": "Nistec",
+  "sector": "תכנון וייצור אלקטרוני",
+  "url": "https://www.nistec.com/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "allot",
+  "name": "Allot",
+  "sector": "תקשורת ורשתות",
+  "url": "https://www.comeet.com/jobs/allot/C4.009",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "audiocodes",
+  "name": "AudioCodes",
+  "sector": "תקשורת ו-Embedded",
+  "url": "https://www.comeet.com/jobs/audiocodes/85.004",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "harmonic",
+  "name": "Harmonic",
+  "sector": "תקשורת ועיבוד וידאו",
+  "url": "https://www.harmonicinc.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "viaccess",
+  "name": "Viaccess-Orca",
+  "sector": "וידאו ומערכות משובצות",
+  "url": "https://www.viaccess-orca.com/careers",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "synamedia",
+  "name": "Synamedia",
+  "sector": "וידאו ותקשורת",
+  "url": "https://www.synamedia.com/careers/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "abra",
+  "name": "abra",
+  "sector": "חומרה ו-Embedded",
+  "url": "https://www.abra-it.com/careers/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "matrix",
+  "name": "Matrix",
+  "sector": "Embedded ומערכות",
+  "url": "https://www.matrix.co.il/jobs/tag/all-jobs/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "ness",
+  "name": "Ness",
+  "sector": "Embedded והנדסת מערכות",
+  "url": "https://www.ness-tech.co.il/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "windriver",
+  "name": "Wind River",
+  "sector": "Embedded ו-RTOS",
+  "url": "https://www.windriver.com/company/careers",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "rtigroup",
+  "name": "RTI",
+  "sector": "מערכות זמן אמת",
+  "url": "https://www.rti.com/company/careers",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "silicom",
+  "name": "Silicom",
+  "sector": "כרטיסים ותקשורת",
+  "url": "https://www.silicom-usa.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "polyn",
+  "name": "POLYN Technology",
+  "sector": "שבבים אנלוגיים ו-AI",
+  "url": "https://polyn.ai/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "trieye",
+  "name": "TriEye",
+  "sector": "חיישנים ואופטיקה",
+  "url": "https://www.comeet.com/jobs/trieye/A6.00E",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "lidwave",
+  "name": "Lidwave",
+  "sector": "LiDAR ופוטוניקה",
+  "url": "https://www.lidwave.com/career/",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "newphotonics",
+  "name": "NewPhotonics",
+  "sector": "פוטוניקה ושבבים",
+  "url": "https://newphotonics.com/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "quantumachines",
+  "name": "Quantum Machines",
+  "sector": "בקרה ומחשוב קוונטי",
+  "url": "https://www.quantum-machines.co/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "quantumsource",
+  "name": "Quantum Source",
+  "sector": "פוטוניקה קוונטית",
+  "url": "https://www.qs-labs.com/careers/",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "classiq",
+  "name": "Classiq",
+  "sector": "מחשוב קוונטי",
+  "url": "https://www.classiq.io/careers",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "pliops",
+  "name": "Pliops",
+  "sector": "מאיצים ושבבים",
+  "url": "https://pliops.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "satixfy",
+  "name": "MDA Space / SatixFy",
+  "sector": "תקשורת לוויינית ושבבים",
+  "url": "https://mda.space/careers",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "percepto",
+  "name": "Percepto",
+  "sector": "רחפנים אוטונומיים ובדיקה תעשייתית",
+  "url": "https://www.comeet.com/jobs/percepto/44.000",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "airobotics",
+  "name": "Airobotics",
+  "sector": "רחפנים אוטונומיים ותחנות עגינה",
+  "url": "https://www.comeet.com/jobs/airobotics/AA.005",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "sentrycs",
+  "name": "Sentrycs",
+  "sector": "מערכות נגד רחפנים ו-RF",
+  "url": "https://www.comeet.com/jobs/sentrycs/88.002",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "flytrex",
+  "name": "Flytrex",
+  "sector": "רחפני משלוחים ובקרת טיסה",
+  "url": "https://www.comeet.com/jobs/flytrex/77.003",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "heven",
+  "name": "Heven AeroTech",
+  "sector": "רחפנים ומערכות הנעה",
+  "url": "https://hevenaerotech.com/work-with-us/",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "highlander",
+  "name": "High Lander",
+  "sector": "שליטה בציי רחפנים ואוטונומיה",
+  "url": "https://www.highlander.io/careers",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "tevel",
+  "name": "Tevel Aerobotics",
+  "sector": "רחפנים ורובוטיקה חקלאית",
+  "url": "https://www.tevel-tech.com/contact-us/",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "robotican",
+  "name": "Robotican",
+  "sector": "רחפנים ורובוטיקה אוטונומית",
+  "url": "https://robotican.net/careers/",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "regulus",
+  "name": "Regulus Cyber",
+  "sector": "הגנת ניווט ולוחמה נגד רחפנים",
+  "url": "https://regulus.com/careers",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "parazero",
+  "name": "ParaZero",
+  "sector": "בטיחות רחפנים ומערכות הצלה",
+  "url": "https://parazero.com/",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "smartshooter",
+  "name": "SMARTSHOOTER",
+  "sector": "אלקטרואופטיקה ומערכות נגד רחפנים",
+  "url": "https://www.smart-shooter.com/careers/",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "colugo",
+  "name": "Colugo Systems",
+  "sector": "כלי טיס בלתי מאוישים ו-VTOL",
+  "url": "https://www.colugo-sys.com/",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "airev",
+  "name": "AIR",
+  "sector": "כלי טיס חשמליים ו-VTOL",
+  "url": "https://www.airev.aero/careers",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "dronix",
+  "name": "Dronix Engineering",
+  "sector": "רחפנים והנדסת מערכות מוטסות",
+  "url": "https://dronix.co.il/",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "skyline",
+  "name": "Skyline Robotics",
+  "sector": "רובוטיקה ובקרה",
+  "url": "https://www.skylinerobotics.com/careers",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "robotics"
+  ]
+ },
+ {
+  "id": "edgybees",
+  "name": "Edgybees",
+  "sector": "עיבוד תמונה ומודיעין אווירי",
+  "url": "https://edgybees.com/company/careers/",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "elsight",
+  "name": "Elsight",
+  "sector": "תקשורת לרחפנים ולכלים אוטונומיים",
+  "url": "https://elsight.com/careers/",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "aitan",
+  "name": "AITAN",
+  "sector": "שליטה ברחפנים ואוטונומיה אווירית",
+  "url": "https://www.comeet.com/jobs/aitan/FA.006",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "infinidome",
+  "name": "infiniDome",
+  "sector": "הגנת GNSS וניווט לרחפנים",
+  "url": "https://infinidome.com/",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "sightec",
+  "name": "Sightec",
+  "sector": "ניווט חזותי ורחפנים אוטונומיים",
+  "url": "https://sightec.com/career/",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "drones",
+   "autonomy"
+  ]
+ },
+ {
+  "id": "mprest",
+  "name": "mPrest",
+  "sector": "בקרה, מערכות והגנה אווירית",
+  "url": "https://www.comeet.com/jobs/mprest/38.005",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "robotics",
+   "sensors"
+  ]
+ },
+ {
+  "id": "dsit",
+  "name": "DSIT Solutions",
+  "sector": "חיישנים ועיבוד אותות",
+  "url": "https://dsit.co.il/career/",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "robotics",
+   "sensors"
+  ]
+ },
+ {
+  "id": "forsightrobotics",
+  "name": "ForSight Robotics",
+  "sector": "רובוטיקה רפואית ובקרה",
+  "url": "https://www.comeet.com/jobs/forsightrobotics/E9.008",
+  "type": "discover",
+  "color": "#8872ad",
+  "industries": [
+   "robotics",
+   "sensors"
+  ]
+ },
+ {
+  "id": "prismaphotonics",
+  "name": "Prisma Photonics",
+  "sector": "חישה אופטית ועיבוד אותות",
+  "url": "https://www.prismaphotonics.com/careers/",
+  "type": "discover",
+  "color": "#4d8e9c",
+  "industries": [
+   "robotics",
+   "sensors"
+  ]
+ },
+ {
+  "id": "nxp",
+  "name": "NXP",
+  "url": "https://nxp.wd3.myworkdayjobs.com/en-US/careers",
+  "type": "discover",
+  "sector": "שבבים וחומרה",
+  "color": "#7864b3"
+ },
+ {
+  "id": "micron",
+  "name": "Micron",
+  "url": "https://micron.wd1.myworkdayjobs.com/en-US/External",
+  "type": "discover",
+  "sector": "שבבים וחומרה",
+  "color": "#7864b3"
+ },
+ {
+  "id": "microchip",
+  "name": "Microchip",
+  "url": "https://microchiphr.wd5.myworkdayjobs.com/en-US/External",
+  "type": "discover",
+  "sector": "שבבים וחומרה",
+  "color": "#7864b3"
+ },
+ {
+  "id": "altera",
+  "name": "Altera",
+  "url": "https://altera.wd1.myworkdayjobs.com/en-US/Altera",
+  "type": "discover",
+  "sector": "שבבים וחומרה",
+  "color": "#7864b3"
+ },
+ {
+  "id": "renesas",
+  "name": "Renesas Electronics",
+  "url": "https://careers.smartrecruiters.com/RenesasElectronics",
+  "type": "discover",
+  "sector": "שבבים וחומרה",
+  "color": "#7864b3"
+ },
+ {
+  "id": "arm",
+  "name": "Arm",
+  "url": "https://careers.arm.com/location/israel-jobs/33099/294640/2",
+  "type": "discover",
+  "sector": "שבבים וחומרה",
+  "color": "#7864b3"
+ },
+ {
+  "id": "motorola",
+  "name": "Motorola Solutions",
+  "url": "https://motorolasolutions.wd5.myworkdayjobs.com/Careers",
+  "type": "discover",
+  "sector": "חומרה ומערכות",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "augury",
+  "name": "Augury",
+  "url": "https://www.augury.com/careers/",
+  "type": "discover",
+  "sector": "חומרה ומערכות",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "stratasys",
+  "name": "Stratasys",
+  "url": "https://careers.stratasys.com/search/?q=&locationsearch=Israel",
+  "type": "discover",
+  "sector": "חומרה ומערכות",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "eitanmedical",
+  "name": "Eitan Medical",
+  "url": "https://www.comeet.com/jobs/eitanmedical/C6.00F",
+  "type": "discover",
+  "sector": "חומרה ומערכות",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "magenta",
+  "name": "Magenta Medical",
+  "url": "https://magentamed.com/careers/",
+  "type": "discover",
+  "sector": "חומרה ומערכות",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "vpg",
+  "name": "VPG",
+  "url": "https://careers.vpgsensors.com/",
+  "type": "discover",
+  "sector": "חומרה ומערכות",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "kornit",
+  "name": "Kornit Digital",
+  "url": "https://www.kornit.com/all-positions/",
+  "type": "discover",
+  "sector": "חומרה ומערכות",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "rapidmedical",
+  "name": "Rapid Medical",
+  "url": "https://www.comeet.com/jobs/rapidmedical/5A.003",
+  "type": "discover",
+  "sector": "חומרה ומערכות",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "landacorp",
+  "name": "Landa Corporation",
+  "url": "https://www.comeet.com/jobs/landacorp/A4.000",
+  "type": "discover",
+  "sector": "חומרה ומערכות",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "ti",
+  "name": "Texas Instruments",
+  "url": "https://careers.ti.com/",
+  "type": "discover",
+  "sector": "חומרה ומערכות",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "harman",
+  "name": "HARMAN",
+  "url": "https://harman.wd3.myworkdayjobs.com/HARMAN",
+  "type": "discover",
+  "sector": "חומרה, שבבים ומערכות",
+  "color": "#7864b3"
+ },
+ {
+  "id": "adtran",
+  "name": "ADTRAN",
+  "url": "https://adtran.wd3.myworkdayjobs.com/ADTRAN",
+  "type": "discover",
+  "sector": "חומרה, שבבים ומערכות",
+  "color": "#7864b3"
+ },
+ {
+  "id": "dustphotonics",
+  "name": "DustPhotonics",
+  "url": "https://www.comeet.com/jobs/dustphotonics/05.00B",
+  "type": "discover",
+  "sector": "חומרה, שבבים ומערכות",
+  "color": "#7864b3"
+ },
+ {
+  "id": "scopiolabs",
+  "name": "Scopio Labs",
+  "url": "https://www.comeet.com/jobs/scopiolabs/87.00C",
+  "type": "discover",
+  "sector": "חומרה, שבבים ומערכות",
+  "color": "#7864b3"
+ },
+ {
+  "id": "winbond",
+  "name": "Winbond",
+  "url": "https://www.comeet.com/jobs/winbond/9A.009",
+  "type": "discover",
+  "sector": "חומרה, שבבים ומערכות",
+  "color": "#7864b3"
+ },
+ {
+  "id": "infineon",
+  "name": "Infineon",
+  "url": "https://jobs.infineon.com/careers",
+  "type": "discover",
+  "sector": "חומרה, שבבים ומערכות",
+  "color": "#7864b3"
+ },
+ {
+  "id": "vastdata",
+  "name": "VAST Data",
+  "url": "https://www.vastdata.com/careers",
+  "type": "discover",
+  "sector": "אחסון, חומרה ומחשוב",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "hp",
+  "name": "HP · HP Indigo",
+  "url": "https://hp.wd5.myworkdayjobs.com/ExternalCareerSite",
+  "type": "discover",
+  "sector": "חומרה, דפוס ומחשוב",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "hpe",
+  "name": "HPE",
+  "url": "https://hpe.wd5.myworkdayjobs.com/Jobsathpe",
+  "type": "discover",
+  "sector": "חומרה, דפוס ומחשוב",
+  "color": "#4d8e9c"
+ },
+ {
+  "id": "astspacemobile",
+  "name": "AST SpaceMobile",
+  "sector": "תקשורת לוויינית וחלל",
+  "url": "https://ast-science.com/company/careers/",
+  "type": "discover",
+  "color": "#3157cd"
+ },
+ {
+  "id": "inuitive",
+  "name": "Inuitive",
+  "sector": "מעבדי ראייה, AI ו-SoC",
+  "url": "https://inuitive-tech.com/careers/",
+  "type": "discover",
+  "color": "#3157a4"
+ },
+ {
+  "id": "retym",
+  "name": "Retym",
+  "sector": "שבבי DSP ותקשורת אופטית",
+  "url": "https://retym.com/careers-2/",
+  "type": "discover",
+  "color": "#724ba1"
+ },
+ {
+  "id": "ethernity",
+  "name": "Ethernity Networks",
+  "sector": "FPGA, עיבוד רשת ו-SoC",
+  "url": "https://ethernitynet.com/careers-2/",
+  "type": "discover",
+  "color": "#207f8c"
+ },
+ {
+  "id": "neologic",
+  "name": "NeoLogic",
+  "sector": "VLSI ומעבדים",
+  "url": "https://www.neologicvlsi.com/careers/",
+  "type": "discover",
+  "color": "#396cb3"
+ },
+ {
+  "id": "maristech",
+  "name": "Maris-Tech",
+  "sector": "FPGA, וידאו וחומרה משובצת",
+  "url": "https://www.maris-tech.com/about/join-us/",
+  "type": "discover",
+  "color": "#226f9c"
+ },
+ {
+  "id": "yaelgroup",
+  "name": "קבוצת יעל · קורן טק",
+  "sector": "שירותי הנדסה, חומרה ואינטגרציה",
+  "url": "https://yaelgroup.com/jobs/",
+  "type": "engineering-services",
+  "color": "#b42378"
+ },
+ {
+  "id": "logica",
+  "name": "Logica-IT",
+  "sector": "שירותי הנדסה, חומרה ו-Embedded",
+  "url": "https://logica-it.com/jobs/",
+  "type": "engineering-services",
+  "color": "#2563a3"
+ },
+ {
+  "id": "rst",
+  "name": "RST · Reut Systems",
+  "sector": "הנדסת מערכות, RF ואינטגרציה",
+  "url": "https://rst-tech.co.il/?page_id=227",
+  "type": "engineering-services",
+  "color": "#267b8e"
+ },
+ {
+  "id": "westerndigital",
+  "name": "Western Digital",
+  "sector": "אחסון וזיכרון",
+  "url": "https://jobs.westerndigital.com/",
+  "type": "discover",
+  "color": "#475569"
+ },
+ {
+  "id": "lumus",
+  "name": "Lumus",
+  "sector": "אופטיקה ומציאות רבודה",
+  "url": "https://www.comeet.com/jobs/lumus/62.00F",
+  "type": "discover",
+  "color": "#475569"
+ },
+ {
+  "id": "enlight",
+  "name": "Enlight Renewable Energy",
+  "sector": "אנרגיה מתחדשת",
+  "url": "https://www.comeet.com/jobs/enlightenergy/99.006",
+  "type": "discover",
+  "color": "#475569"
+ }
+]
