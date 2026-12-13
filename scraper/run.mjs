@@ -18,6 +18,7 @@ import {preservePublication, publicationTime} from './lib/job-dates.mjs';
 import {collectionPolicy, deferredCollection} from './lib/source-policy.mjs';
 import {markDuplicates} from './lib/job-tools.mjs';
 import {categories} from './lib/categories.mjs';
+import {sendAlerts, quietNow} from './notify.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]);
@@ -213,3 +214,19 @@ writeJSON(join(SITE_DIR, 'data', 'jobs.json'), publicJobs);
 writeJSON(join(SITE_DIR, 'data', 'sources.json'), publicSources);
 writeJSON(join(SITE_DIR, 'data', 'meta.json'), meta, true);
 console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)}s. listed=${publicJobs.length} stored=${all.length}`, counts);
+
+// ---------- phone alerts (ntfy) ----------
+if (args.notify) {
+  const pendingPath = join(STATE_DIR, 'notify-pending.json');
+  const pending = new Set(readJSON(pendingPath, []) || []);
+  // a fresh state would make every job look new; never alert on the first run
+  if (prevJobs.size) for (const j of publicJobs) if (j.f === nowIso) pending.add(j.id);
+  const ready = publicJobs.filter(j => pending.has(j.id));
+  if (ready.length && !quietNow()) {
+    const result = await sendAlerts(ready, id => byId.get(id)?.name || id);
+    console.log('alerts', result);
+    pending.clear();
+  }
+  // forget anything that is no longer listed
+  writeJSON(pendingPath, [...pending].filter(id => publicJobs.some(j => j.id === id)));
+}
