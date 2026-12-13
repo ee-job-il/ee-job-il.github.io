@@ -1,77 +1,110 @@
 // All text is inserted with textContent; nothing from the data is parsed as HTML.
 const $ = id => document.getElementById(id);
 const DAY = 86400000;
-const PAGE = 60;
+const PAGE = 40;
 const fmt = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric'});
 const fmtTime = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
-const EXP = {student: 'סטודנטים', entry: 'בוגרים / ללא ניסיון', oneTwo: '1-2 שנים', threePlus: '3+ שנים', unspecified: 'מנוסים', unknown: 'ניסיון לא ודאי'};
+const TILES = [['', 'כל הרמות'], ['student', 'סטודנטים'], ['entry', 'ללא ניסיון'], ['oneTwo', '1–2 שנים'], ['threePlus', '+3 שנים'], ['unspecified', 'נדרש ניסיון · ללא שנים'], ['unknown', 'ניסיון לא ברור']];
+const FIT = {student: 'מתאימה לסטודנטים', entry: 'מתאימה לבוגרים ללא ניסיון', oneTwo: 'מתאימה ל-1–2 שנות ניסיון', threePlus: 'נדרש ניסיון של 3 שנים ומעלה', unspecified: 'נדרש ניסיון, מספר השנים לא צוין', unknown: 'דרישת הניסיון לא ברורה'};
+const REGIONS = {
+  north: /haifa|חיפה|yokneam|יקנעם|nazareth|נצרת|karmiel|כרמיאל|migdal|מגדל העמק|tirat|טירת|misgav|משגב|caesarea|קיסריה|nesher|נשר|afula|עפולה|kiryat (?:shmona|bialik|ata|motzkin)|matam|מת"ם|bar.?lev|zichron|זכרון|maalot|מעלות|tefen|תפן|acre|עכו|nahariya|נהריה|binyamina|בנימינה/i,
+  center: /tel.?aviv|תל.?אביב|ramat.?gan|רמת.?גן|petah|petach|פתח|holon|חולון|rishon|ראשון|rehovot|רחובות|ness.?ziona|נס.?ציונה|bnei.?brak|בני.?ברק|or.?yehuda|אור.?יהודה|airport city|קריית שדה התעופה|givatayim|גבעתיים|lod|לוד|ramla|רמלה|yavne|יבנה|shoham|שוהם|rosh.?ha.?ayin|ראש.?העין|modiin|מודיעין|bat.?yam|בת.?ים|givat.?shmuel|yehud|יהוד|kiryat ono|קריית אונו|ashdod|אשדוד/i,
+  sharon: /herzliya|הרצליה|ra.?anana|רעננה|kfar.?saba|כפר.?סבא|netanya|נתניה|hod.?hasharon|הוד.?השרון|kadima|קדימה|even.?yehuda|אבן.?יהודה|tzur.?yigal|צור.?יגאל|kfar.?yona|כפר.?יונה|hadera|חדרה/i,
+  jerusalem: /jerusalem|ירושלים|beit.?shemesh|בית.?שמש|mevaseret|מבשרת|har.?hotzvim|הר.?חוצבים/i,
+  south: /be.?er.?sheva|beersheba|באר.?שבע|omer|עומר|dimona|דימונה|sderot|שדרות|ashkelon|אשקלון|kiryat.?gat|קריית.?גת|eilat|אילת|yeruham|ירוחם|arad|ערד|ofakim|אופקים|negev|נגב/i,
+};
 
-let jobs = [], companies = new Map(), shown = PAGE;
+let jobs = [], companies = new Map(), shown = PAGE, exp = '', age = '';
 const saved = new Set(JSON.parse(localStorage.getItem('saved') || '[]'));
 
 function israelDay(t) {
   const [d, m, y] = fmt.format(t).split('.').map(Number);
   return Date.UTC(y, m - 1, d) / DAY;
 }
-function jobTime(j) { return Date.parse(j.p || j.f) || 0; }
-function dateLabel(j) {
-  const t = jobTime(j); if (!t) return 'תאריך לא ידוע';
+const jobTime = j => Date.parse(j.p || j.f) || 0;
+function relDays(t) {
   const days = israelDay(Date.now()) - israelDay(t);
-  const rel = days <= 0 ? 'היום' : days === 1 ? 'אתמול' : days < 7 ? `לפני ${days} ימים` : fmt.format(t);
-  if (j.p) return (j.pp === 'relative-day' ? 'פורסמה בערך ' : 'פורסמה ') + rel;
-  return 'נמצאה באתר ' + rel;
+  return days <= 0 ? 'היום' : days === 1 ? 'אתמול' : days < 7 ? `לפני ${days} ימים` : fmt.format(t);
 }
-function expLabel(j) {
-  if (j.y) return j.y;
-  const g = j.g?.[0];
-  return EXP[g] || 'ניסיון לא ודאי';
+function dateLabel(j) {
+  const t = jobTime(j);
+  if (!t) return 'תאריך לא ידוע';
+  if (j.p) return (j.pp === 'relative-day' ? 'פורסמה בערך ' : 'פורסמה ') + relDays(t);
+  return 'נמצאה באתר ' + relDays(t);
 }
+const primaryGroup = j => j.g.includes('entry') ? 'entry' : j.g[0] || 'unknown';
+const norm = s => String(s || '').toLowerCase().replace(/[֑-ׇ]/g, '');
 
 function readState() {
   const p = new URLSearchParams(location.hash.slice(1));
-  for (const k of ['q', 'exp', 'age', 'cat', 'co', 'sort']) if (p.has(k)) $(k).value = p.get(k);
+  for (const k of ['q', 'cat', 'co', 'reg', 'sort']) if (p.has(k)) $(k).value = p.get(k);
+  exp = p.get('exp') || ''; age = p.get('age') || '';
   $('saved').checked = p.get('saved') === '1';
 }
 function writeState() {
   const p = new URLSearchParams();
-  for (const k of ['q', 'exp', 'age', 'cat', 'co']) if ($(k).value) p.set(k, $(k).value);
+  for (const k of ['q', 'cat', 'co', 'reg']) if ($(k).value) p.set(k, $(k).value);
+  if (exp) p.set('exp', exp);
+  if (age) p.set('age', age);
   if ($('sort').value !== 'new') p.set('sort', $('sort').value);
   if ($('saved').checked) p.set('saved', '1');
   history.replaceState(null, '', p.toString() ? '#' + p : location.pathname);
 }
 
-const norm = s => String(s || '').toLowerCase().replace(/[֑-ׇ]/g, '');
-function filtered() {
+// every filter except experience; the tiles show counts for the other filters
+function baseFiltered() {
   const terms = norm($('q').value).split(/\s+/).filter(Boolean);
-  const exp = $('exp').value, age = Number($('age').value), cat = $('cat').value, co = $('co').value;
+  const cat = $('cat').value, co = $('co').value, reg = REGIONS[$('reg').value], days = Number(age);
   const today = israelDay(Date.now());
-  const out = jobs.filter(j => {
-    if (exp && !j.g.includes(exp)) return false;
-    if (age && today - israelDay(jobTime(j)) >= age) return false;
+  return jobs.filter(j => {
+    if (days && today - israelDay(jobTime(j)) >= days) return false;
     if (cat && !j.cat.includes(cat)) return false;
     if (co && j.c !== co) return false;
+    if (reg && !reg.test(j.l)) return false;
     if ($('saved').checked && !saved.has(j.id)) return false;
     if (terms.length) {
-      const hay = j._hay ||= norm([j.t, j.l, companies.get(j.c)?.name, j.cat.join(' '), j.d].join(' '));
+      const hay = j._hay ||= norm([j.t, j.l, companies.get(j.c)?.name, j.cat.join(' '), j.id, j.d].join(' '));
       if (!terms.every(t => hay.includes(t))) return false;
     }
     return true;
   });
-  if ($('sort').value === 'company') out.sort((a, b) => (companies.get(a.c)?.name || '').localeCompare(companies.get(b.c)?.name || '') || jobTime(b) - jobTime(a));
-  else out.sort((a, b) => jobTime(b) - jobTime(a));
-  return out;
+}
+
+function renderTiles(base) {
+  const counts = {'': base.length};
+  for (const j of base) for (const g of new Set(j.g)) counts[g] = (counts[g] || 0) + 1;
+  $('tiles').replaceChildren(...TILES.map(([id, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tile' + (exp === id ? ' on' : '');
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', exp === id);
+    const l = document.createElement('span'); l.textContent = label;
+    const n = document.createElement('b'); n.textContent = (counts[id] || 0).toLocaleString('he-IL');
+    b.append(l, n);
+    b.addEventListener('click', () => { exp = id; render(); });
+    return b;
+  }));
 }
 
 function card(j) {
   const n = $('card').content.firstElementChild.cloneNode(true);
+  const company = companies.get(j.c) || {};
+  const name = company.name || j.c;
+  const av = n.querySelector('.avatar');
+  av.textContent = name.replace(/[^A-Za-zא-ת0-9]/g, '').slice(0, 2).toUpperCase();
+  if (company.color && /^#[0-9a-f]{3,8}$/i.test(company.color)) av.style.setProperty('--c', company.color);
+  n.querySelector('.company').textContent = name;
+  n.querySelector('.sector').textContent = company.sector || '';
   const a = n.querySelector('.title');
   a.textContent = j.t; a.dir = 'auto';
   try { const u = new URL(j.u); if (u.protocol === 'https:' || u.protocol === 'http:') a.href = u.href; } catch {}
-  n.querySelector('.company').textContent = companies.get(j.c)?.name || j.c;
   const loc = n.querySelector('.loc'); loc.textContent = j.l || 'ישראל'; loc.dir = 'auto';
-  const e = n.querySelector('.exp'); e.textContent = expLabel(j); e.dataset.g = j.g[0] || 'unknown';
-  n.querySelector('.date').textContent = dateLabel(j);
-  n.querySelector('.stale').hidden = j.st !== 'stale';
+  const seen = n.querySelector('.seen');
+  if (j.st === 'stale') seen.classList.add('stale');
+  n.querySelector('.seen-label').textContent = j.st === 'stale' ? 'לא אומתה ביומיים האחרונים' : dateLabel(j);
+  n.querySelector('.seen-date').textContent = 'נבדקה ' + fmtTime.format(Date.parse(j.s));
+  const g = primaryGroup(j);
+  const box = n.querySelector('.fitbox'); box.dataset.g = g;
+  n.querySelector('.fit-title').textContent = FIT[g] + (j.y ? ` · ${j.y}` : '');
   n.querySelector('.reason').textContent = j.r;
   const ul = n.querySelector('.evidence');
   for (const line of j.e || []) { const li = document.createElement('li'); li.textContent = line; li.dir = 'auto'; ul.append(li); }
@@ -90,8 +123,14 @@ function card(j) {
 function render(resetPaging = true) {
   if (resetPaging) shown = PAGE;
   writeState();
-  const list = filtered();
-  $('count').textContent = `${list.length.toLocaleString('he-IL')} משרות`;
+  const base = baseFiltered();
+  renderTiles(base);
+  for (const b of $('ages').querySelectorAll('button')) b.classList.toggle('on', b.dataset.age === age);
+  const list = exp ? base.filter(j => j.g.includes(exp)) : base;
+  if ($('sort').value === 'company') list.sort((a, b) => (companies.get(a.c)?.name || '').localeCompare(companies.get(b.c)?.name || '') || jobTime(b) - jobTime(a));
+  else list.sort((a, b) => jobTime(b) - jobTime(a));
+  $('count').textContent = `${list.length.toLocaleString('he-IL')} משרות בסינון שלך`;
+  $('summary').textContent = [TILES.find(t => t[0] === exp)?.[1], $('reg').selectedOptions[0]?.textContent, $('cat').value && $('cat').selectedOptions[0].textContent].filter(Boolean).join(' · ');
   const frag = document.createDocumentFragment();
   for (const j of list.slice(0, shown)) frag.append(card(j));
   $('list').replaceChildren(frag);
@@ -112,16 +151,19 @@ async function main() {
     fillSelect($('cat'), m.categories.filter(c => usedCats.has(c.id)).map(c => [c.id, c.label]));
     const counts = jobs.reduce((a, x) => (a[x.c] = (a[x.c] || 0) + 1, a), {});
     fillSelect($('co'), s.filter(x => counts[x.id]).sort((a, b) => a.name.localeCompare(b.name)).map(x => [x.id, `${x.name} (${counts[x.id]})`]));
-  } catch (e) {
+  } catch {
     $('meta').textContent = 'שגיאה בטעינת הנתונים. נסו לרענן.';
     return;
   }
   readState();
   render();
   let t;
-  $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 150); });
-  for (const id of ['exp', 'age', 'cat', 'co', 'sort', 'saved']) $(id).addEventListener('change', () => render());
-  $('reset').addEventListener('click', () => { for (const id of ['q', 'exp', 'age', 'cat', 'co']) $(id).value = ''; $('sort').value = 'new'; $('saved').checked = false; render(); });
+  $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 200); });
+  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') render(); });
+  $('go').addEventListener('click', () => render());
+  for (const id of ['cat', 'co', 'reg', 'sort', 'saved']) $(id).addEventListener('change', () => render());
+  $('ages').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { age = b.dataset.age; render(); } });
+  $('reset').addEventListener('click', () => { for (const id of ['q', 'cat', 'co', 'reg']) $(id).value = ''; exp = ''; age = ''; $('sort').value = 'new'; $('saved').checked = false; render(); });
   $('more').addEventListener('click', () => { shown += PAGE; render(false); });
 }
 main();

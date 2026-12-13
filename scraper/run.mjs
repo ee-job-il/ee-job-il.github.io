@@ -52,6 +52,8 @@ const clip = (s, n) => (typeof s === 'string' ? s.slice(0, n) : s ?? null);
 // ---------- previous state ----------
 const prevJobs = new Map((readJSON(join(STATE_DIR, 'jobs.json'), []) || []).map(j => [j.id, j]));
 const prevSources = readJSON(join(STATE_DIR, 'sources.json'), {}) || {};
+// first-seen dates carried over from the previous site, so old jobs are not shown as new
+const seedFirstSeen = readJSON(new URL('./data/seed-first-seen.json', import.meta.url), {}) || {};
 
 // ---------- choose what to scan ----------
 const queue = sources
@@ -131,7 +133,7 @@ for (const source of sources) {
       sourceId: source.id,
       status: 'open',
       missingSince: null,
-      firstSeenAt: before.firstSeenAt || nowIso,
+      firstSeenAt: [before.firstSeenAt, seedFirstSeen[raw.id]].filter(Boolean).sort()[0] || nowIso,
       lastSeenAt: nowIso,
     }, before, nowIso);
     jobs.set(raw.id, {...merged, ...classify(merged)});
