@@ -71,6 +71,13 @@ async function worker() {
     const previous = prevSources[source.id] || {};
     const deferred = deferredCollection(source.id, previous, now);
     if (deferred) { results.set(source.id, deferred); continue; }
+    // Sites that limit automated traffic (Workday) are checked at most once an hour.
+    const kind = source.resolved?.kind || source.type;
+    const slow = kind === 'workday' || (/myworkdayjobs/.test(source.url || '') && !['eightfold', 'phenom'].includes(source.resolved?.kind));
+    if (slow && now - (Date.parse(previous.checkedAt || 0) || 0) < 55 * 60000) {
+      results.set(source.id, {sourceId: source.id, state: 'deferred', message: 'נבדק פעם בשעה בלבד.'});
+      continue;
+    }
     if (Date.now() - started > RUN_BUDGET_MS) {
       results.set(source.id, {sourceId: source.id, state: 'skipped', message: 'לא נסרק בריצה זו בגלל מגבלת זמן; ייסרק בריצה הבאה.'});
       continue;
