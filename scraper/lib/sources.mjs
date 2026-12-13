@@ -78,7 +78,7 @@ export async function scanSource(source) {
  if(source.id==='microsoft')return scanCompany(source,collectMicrosoft);
  if(source.id==='iai')source={...source,type:'iai'};
  if(source.aliasOf)return {sourceId:source.id,state:'alias',checkedAt:new Date().toISOString(),message:'המותג נכלל בסריקת החברה האם. המשרות מוצגות פעם אחת בלבד.',jobs:[],complete:false};
- if(source.resolved?.kind==='eightfold'){return collectDiscovered({...source,type:'discover'});}
+ if(['eightfold','phenom','comeet-public'].includes(source.resolved?.kind)){return collectDiscovered({...source,type:'discover'});}
  if(source.type==='discover'){const r=await collectDiscovered(source);if(r.delegate){const result=await scanSource(r.delegate);return {...result,resolved:r.resolved};}return r;}
  const start=new Date().toISOString();
  try{

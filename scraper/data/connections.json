@@ -126,17 +126,9 @@
   "host": "https://careers.appliedmaterials.com",
   "domain": "appliedmaterials.com"
  },
- "philips": {
-  "kind": "workday",
-  "tenant": "philips",
-  "host": "https://philips.wd3.myworkdayjobs.com",
-  "board": "jobs-and-careers"
- },
  "gehealthcare": {
-  "kind": "workday",
-  "tenant": "gehc",
-  "host": "https://gehc.wd5.myworkdayjobs.com",
-  "board": "GEHC_ExternalSite"
+  "kind": "phenom",
+  "base": "https://careers.gehealthcare.com/global/en/"
  },
  "allot": {
   "kind": "comeet-public",
@@ -505,12 +497,6 @@
   "contentSelector": ".blog-rt_new-copy",
   "completeListing": true
  },
- "harman": {
-  "kind": "workday",
-  "tenant": "harman",
-  "host": "https://harman.wd3.myworkdayjobs.com",
-  "board": "HARMAN"
- },
  "adtran": {
   "kind": "workday",
   "tenant": "adtran",
@@ -571,10 +557,9 @@
   "board": "https://www.comeet.com/jobs/vastdata/43.001"
  },
  "hp": {
-  "kind": "workday",
-  "host": "https://hp.wd5.myworkdayjobs.com",
-  "tenant": "hp",
-  "board": "ExternalCareerSite"
+  "kind": "eightfold",
+  "host": "https://hp.eightfold.ai",
+  "domain": "hp.com"
  },
  "hpe": {
   "kind": "workday",
@@ -609,10 +594,8 @@
   "board": "astspacemobile"
  },
  "cisco": {
-  "kind": "workday",
-  "host": "https://cisco.wd5.myworkdayjobs.com",
-  "tenant": "cisco",
-  "board": "Cisco_Careers"
+  "kind": "phenom",
+  "base": "https://careers.cisco.com/global/en/"
  },
  "nuvoton": {
   "kind": "comeet-public",
@@ -800,5 +783,14 @@
  "enlight": {
   "kind": "comeet-public",
   "board": "https://www.comeet.com/jobs/enlightenergy/99.006"
+ },
+ "nvidia": {
+  "kind": "eightfold",
+  "host": "https://nvidia.eightfold.ai",
+  "domain": "nvidia.com"
+ },
+ "medtronic": {
+  "kind": "phenom",
+  "base": "https://careers.medtronic.com/global/en/"
  }
 }
