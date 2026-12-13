@@ -122,10 +122,9 @@
   "board": "External_Career"
  },
  "appliedmaterials": {
-  "kind": "workday",
-  "tenant": "amat",
-  "host": "https://amat.wd1.myworkdayjobs.com",
-  "board": "External"
+  "kind": "eightfold",
+  "host": "https://careers.appliedmaterials.com",
+  "domain": "appliedmaterials.com"
  },
  "philips": {
   "kind": "workday",
@@ -407,10 +406,9 @@
   "board": "careers"
  },
  "micron": {
-  "kind": "workday",
-  "tenant": "micron",
-  "host": "https://micron.wd1.myworkdayjobs.com",
-  "board": "External"
+  "kind": "eightfold",
+  "host": "https://careers.micron.com",
+  "domain": "micron.com"
  },
  "microchip": {
   "kind": "workday",
