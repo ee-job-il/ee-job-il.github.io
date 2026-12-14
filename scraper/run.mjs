@@ -236,7 +236,8 @@ function readableLocation(raw) {
 function scanGapMin(source) {
   // Sites that limit automated traffic (Workday) are checked at most once an hour.
   const kind = source.resolved?.kind || source.type;
-  const slow = kind === 'workday' || (/myworkdayjobs/.test(source.url || '') && !['eightfold', 'phenom'].includes(source.resolved?.kind));
+  // Qualcomm's Eightfold site answers 429 when visited every 30 minutes, so it is checked hourly.
+  const slow = kind === 'workday' || source.id === 'qualcomm' || (/myworkdayjobs/.test(source.url || '') && !['eightfold', 'phenom'].includes(source.resolved?.kind));
   // Eightfold sites rate-limit frequent visitors, so they are checked every ~30 minutes.
   // Small company websites (not a recruiting platform) block frequent visits, so every ~30 minutes too.
   const FAST = new Set(['greenhouse', 'lever', 'ashby', 'comeet-public', 'comeet', 'smartrecruiters', 'workable', 'phenom', 'breezy', 'apple', 'amazon', 'elbit', 'google', 'microsoft']);
