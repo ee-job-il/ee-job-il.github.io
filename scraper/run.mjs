@@ -196,7 +196,7 @@ const publicJobs = listed.map(j => {
     id: j.id,
     c: j.sourceId,
     t: j.title,
-    l: j.location || '',
+    l: readableLocation(j.location),
     u: j.url,
     p: publicationTime(j.publishedAt) ? j.publishedAt : null,
     pp: j.publicationPrecision || null,
@@ -213,6 +213,20 @@ const publicJobs = listed.map(j => {
     sector: s.sector || '',
   };
 });
+// Some boards give the location as structured JSON; show only the place names.
+function readableLocation(raw) {
+  const text = String(raw || '');
+  if (!/^\s*[\[{]/.test(text)) return text;
+  try {
+    const names = [];
+    const walk = v => { if (!v) return; if (Array.isArray(v)) return v.forEach(walk);
+      if (typeof v === 'object') { const a = v.address || v;
+        const place = [a.addressLocality, a.addressRegion].filter(x => typeof x === 'string' && x && !/^\d/.test(x)).join(', ');
+        if (place) names.push(place); else Object.values(v).forEach(x => typeof x === 'object' && walk(x)); } };
+    walk(JSON.parse(text));
+    return [...new Set(names)].join(' · ') || 'ישראל';
+  } catch { return 'ישראל'; }
+}
 function scanGapMin(source) {
   // Sites that limit automated traffic (Workday) are checked at most once an hour.
   const kind = source.resolved?.kind || source.type;
