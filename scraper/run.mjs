@@ -11,6 +11,7 @@
 //  * experience is classified conservatively, with the evidence shown.
 import {mkdirSync, readFileSync, writeFileSync, existsSync, renameSync} from 'node:fs';
 import {join, resolve} from 'node:path';
+import {createHash} from 'node:crypto';
 import {sources, scanSource} from './lib/sources.mjs';
 import {withCollectionBudget} from './lib/collection-budget.mjs';
 import {classify, experienceGroups, experienceLabel} from './lib/matching.mjs';
@@ -63,13 +64,17 @@ const queue = sources
   .sort((a, b) => (Date.parse(prevSources[a.id]?.checkedAt || 0) || 0) - (Date.parse(prevSources[b.id]?.checkedAt || 0) || 0));
 
 const results = new Map();
+function configSig(source) {
+  return createHash('sha1').update(JSON.stringify([source.type, source.url, source.resolved || null])).digest('hex').slice(0, 12);
+}
 const started = Date.now();
 let cursor = 0;
 async function worker() {
   while (cursor < queue.length) {
     const source = queue[cursor++];
     const previous = prevSources[source.id] || {};
-    const deferred = deferredCollection(source.id, previous, now);
+    // A source whose connection settings changed since its last failure is tried right away, not after the backoff.
+    const deferred = previous.configSig === configSig(source) ? deferredCollection(source.id, previous, now) : null;
     if (deferred) { results.set(source.id, deferred); continue; }
     const gapMin = scanGapMin(source);
     if (gapMin && now - (Date.parse(previous.checkedAt || 0) || 0) < gapMin * 60000) {
@@ -118,6 +123,7 @@ for (const source of sources) {
     found: ok ? (r.jobs || []).length : prev.found ?? null,
     durationMs: r.durationMs,
     lastAttempt: 'scanned',
+    configSig: configSig(source),
   };
   if (!ok) continue; // errors never touch stored jobs
 
