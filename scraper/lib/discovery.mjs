@@ -136,17 +136,19 @@ export async function collectDiscovered(source){
  if(connection.kind==='linked-jsonld'){
   const {text:html,url}=await fetchText(connection.url);
   const candidates=[...new Set(links(html,url).filter(u=>{try{return new URL(u).origin===new URL(url).origin&&/\/(?:position|job|careers|career|jobs)\/[^/?#]+\/?$/i.test(new URL(u).pathname)&&!/(?:feed|thank|privacy|working-at|open-positions)/i.test(u)&&u!==url}catch{return false}}))];
-  let valid=0;total=candidates.length;complete=false;
-  list=(await pooled(candidates.slice(0,60),3,async link=>{try{const {text}=await fetchText(link);if(!jsonLD(text).length){const page=pageJob(text);if(!page)return [];valid++;const where=page.text.match(ISRAEL)?.[0];if(!where&&!source.israelOnly)return [];return [mk(link,page.title,where||'Israel',link,page.text,null,null,true)];}return jsonLD(text).map(j=>{valid++;if(!isIsraeli(JSON.stringify(j.jobLocation||{})))return null;return mk(j.identifier?.value||link,j.title,JSON.stringify(j.jobLocation||{}),j.url||link,j.description,null,j.datePosted||null,!!j.description)})}catch{return []}})).flat().filter(Boolean);
+  let valid=0,failed=0;total=candidates.length;
+  list=(await pooled(candidates.slice(0,60),3,async link=>{try{const {text}=await fetchText(link);if(!jsonLD(text).length){const page=pageJob(text);if(!page)return [];valid++;const where=page.text.match(ISRAEL)?.[0];if(!where&&!source.israelOnly)return [];return [mk(link,page.title,where||'Israel',link,page.text,null,null,true)];}return jsonLD(text).map(j=>{valid++;if(!isIsraeli(JSON.stringify(j.jobLocation||{})))return null;return mk(j.identifier?.value||link,j.title,JSON.stringify(j.jobLocation||{}),j.url||link,j.description,null,j.datePosted||null,!!j.description)})}catch{failed++;return []}})).flat().filter(Boolean);
+  // Every linked job page was read: the listing is complete.
+  complete=candidates.length<=60&&failed===0;
   if(!valid)throw new Error('עמודי המשרות נגישים, אך לא נמצא מידע מובנה לאימות. נדרש מחבר מותאם.');
  }
  if(connection.kind==='jsonld'){
-  const {text}=await fetchText(connection.url);const d=jsonLD(text);total=d.length;complete=false;
+  const {text}=await fetchText(connection.url);const d=jsonLD(text);total=d.length;complete=d.length>0;
   list=d.filter(j=>isIsraeli(JSON.stringify(j.jobLocation||{}))).map(j=>mk(j.identifier?.value||j.url||j.title,j.title,JSON.stringify(j.jobLocation||{}),j.url||source.url,j.description,null,j.datePosted||null,!!j.description));
  }
  list=list.filter(Boolean);const seenIds=list.map(j=>j.id);const jobs=list.filter(j=>RELEVANT.test(j.title));
  const noJobs=jobs.length===0;
- return {sourceId:source.id,state:complete?'ok':'partial',checkedAt,message:noJobs?(complete?'המקור נסרק. לא נמצאו כרגע משרות הנדסה רלוונטיות בישראל.':'המקור נסרק חלקית. ייתכן שמשרות נוספות חסרות בגלל תיאור או מיקום שלא אומתו.'):complete?'המקור נאסף בהצלחה.':'המקור נאסף באופן חלקי.',jobs,complete,total,seenIds,resolved:connection};
+ return {sourceId:source.id,state:complete?'ok':'partial',checkedAt,message:noJobs?(complete?'המקור נסרק. לא נמצאו כרגע משרות הנדסה רלוונטיות בישראל.':'המקור נסרק, אבל חלק מעמודי המשרות לא נקראו עד הסוף. משרות שכבר נמצאו נשמרות; ייתכן שחסרות משרות חדשות.'):complete?'המקור נאסף בהצלחה.':'המשרות נאספות, אבל לא כל עמודי המשרות נקראו בסריקה האחרונה, כך שייתכן שחסרה משרה. משרות שכבר נמצאו לא נמחקות.',jobs,complete,total,seenIds,resolved:connection};
  }catch(e){return {sourceId:source.id,state:'error',checkedAt,message:String(e.message||e),...(e.retryAt?{retryAt:e.retryAt}:{}),jobs:[],complete:false};}
 }
 

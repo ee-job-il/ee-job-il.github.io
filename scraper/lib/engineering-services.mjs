@@ -33,18 +33,26 @@ export async function collectYael(){return parseYael((await fetchText('https://y
 
 export function parseLogicaList(html){
  const $=load(html),rows=new Map();
- $('a[href]').each((_,el)=>{const a=$(el),url=a.attr('href');if(!/^https:\/\/(?:www\.)?logica-it\.com\/jobs\/\d+\/$/.test(url||''))return;
+ // Current layout: li.watu-jobs__card with data-title / data-field attributes.
+ $('li.watu-jobs__card').each((_,el)=>{const card=$(el),url=card.find('.watu-jobs__title a[href]').first().attr('href');if(!/^https:\/\/(?:www\.)?logica-it\.com\/jobs\/\d+\/$/.test(url||''))return;
+  const title=(card.attr('data-title')||card.find('.watu-jobs__title').text()).trim();
+  const profession=[card.attr('data-field'),card.find('.watu-jobs__meta-sub').text()].filter(Boolean).join(' · ').trim();
+  rows.set(url,{url,title,location:card.find('.watu-jobs__meta-place').text().trim(),profession});});
+ // Previous layout.
+ if(!rows.size)$('a[href]').each((_,el)=>{const a=$(el),url=a.attr('href');if(!/^https:\/\/(?:www\.)?logica-it\.com\/jobs\/\d+\/$/.test(url||''))return;
   const copy=a.clone();copy.find('.metas,svg').remove();const title=copy.text().trim();
   rows.set(url,{url,title,location:a.find('.location').text().trim(),profession:a.find('.profession').text().trim()});});
  if(!rows.size)throw new Error('מבנה לוח Logica-IT השתנה');
  return {rows:[...rows.values()],hasMore:!!$('a.next,a.next.page-numbers').length};
 }
 export function parseLogicaDetail(html,entry){
- const $=load(html),content=$('.job_text').first().clone();content.find('form,script,style').remove();
- const description=plain(content.html()||'');const title=content.find('h3').first().text().trim()||entry.title;
- if(description.length<100||!entry.location)throw new Error('פרטי משרת Logica-IT חסרים');
+ const $=load(html),content=$('.watu-jobs__text,.job_text').first().clone();content.find('form,script,style').remove();
+ const description=plain(content.html()||'');const title=$('h1.watu-jobs__job-title').first().text().trim()||content.find('h3').first().text().trim()||entry.title;
+ // Logica-IT recruits only for Israeli clients; some postings omit the city.
+ const location=entry.location||$('.watu-jobs__meta-place').first().text().trim()||'ישראל (העיר לא צוינה)';
+ if(description.length<100)throw new Error('פרטי משרת Logica-IT חסרים');
  if(!hardwareServiceRole(title,description))return null;
- return {id:'logica:'+entry.url.match(/\/jobs\/(\d+)/)[1],sourceId:'logica',title,location:entry.location+' · ישראל',url:entry.url,description,requirements:null,publishedAt:null,detailComplete:true};
+ return {id:'logica:'+entry.url.match(/\/jobs\/(\d+)/)[1],sourceId:'logica',title,location:/ישראל/.test(location)?location:location+' · ישראל',url:entry.url,description,requirements:null,publishedAt:null,detailComplete:true};
 }
 export async function collectLogica(){
  const listing=parseLogicaList((await fetchText('https://logica-it.com/jobs/')).text);let failures=0;

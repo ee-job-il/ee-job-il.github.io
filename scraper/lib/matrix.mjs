@@ -14,7 +14,7 @@ export function parseMatrix(html){
   if(!/הנדסת חשמל|אלקטרוניקה|\bFPGA\b|\bASIC\b|\bVLSI\b|\bPCB\b|\bRTL\b|firmware|embedded|post[ -]silicon|electrical engineering|hardware engineer|board design/i.test(title+' '+description))return;
   jobs.push({id:'matrix:'+id,sourceId:'matrix',title,url:url.href,location:location+', ישראל',description,requirements:null,publishedAt:null,detailComplete:description.length>100});
  });
- // The rendered board provides no independent total or explicit completeness marker.
- return {jobs,total:cards.length,complete:false,seenIds};
+ // The all-jobs page renders the whole board on one page (no pagination); any malformed card throws above.
+ return {jobs,total:cards.length,complete:true,seenIds};
 }
 export async function collectMatrix(){const {text}=await fetchText('https://www.matrix.co.il/jobs/tag/all-jobs/');return parseMatrix(text);}

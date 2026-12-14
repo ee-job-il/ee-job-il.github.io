@@ -345,7 +345,8 @@
   "contentSelector": ".jobDetails",
   "detailTitleSelector": "h1.section-title",
   "completeListing": true,
-  "locationSelector": ".positionLocation"
+  "locationSelector": ".positionLocation",
+  "limit": 150
  },
  "getsat": {
   "kind": "html",
@@ -712,7 +713,8 @@
   "contentSelector": ".elementor-widget-text-editor",
   "contentAll": true,
   "locationPattern": "(נתניה|Israel)",
-  "completeListing": true
+  "completeListing": true,
+  "verifiedLocation": "נתניה, ישראל"
  },
  "lidwave": {
   "kind": "html",
