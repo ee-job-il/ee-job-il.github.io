@@ -177,13 +177,16 @@ writeJSON(join(STATE_DIR, 'sources.json'), sourceState, true);
 const byId = new Map(sources.map(s => [s.id, s]));
 // A job is shown only while it is confirmed on the company's own board:
 //  * a complete scan that no longer lists it marks it missing (hidden at once);
-//  * a partial scan that keeps succeeding without listing it for 12 hours hides it;
+//  * for a source with no complete scan in the last day, a partial scan that keeps succeeding without listing it for 12 hours hides it;
 //  * if the source cannot be read at all (blocked), its jobs are hidden 2 days after they were last confirmed.
 const listed = all.filter(j => {
   if (j.status !== 'open' || j.duplicateOf || j.fit === 'irrelevant') return false;
   const last = Date.parse(j.lastSeenAt || 0) || 0;
   if (now - last > 2 * DAY) return false;
-  const sourceOk = Date.parse(sourceState[j.sourceId]?.lastSuccessAt || 0) || 0;
+  const st = sourceState[j.sourceId] || {};
+  // Sources with a recent complete scan already mark closed jobs as missing.
+  if (now - (Date.parse(st.lastCompleteAt || 0) || 0) <= DAY) return true;
+  const sourceOk = Date.parse(st.lastSuccessAt || 0) || 0;
   return sourceOk - last <= 12 * 3600000;
 });
 const publicJobs = listed.map(j => {

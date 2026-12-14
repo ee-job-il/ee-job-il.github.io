@@ -3,15 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://ntfy.sh; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="משרות הנדסת חשמל, אלקטרוניקה וחומרה בישראל, ישירות מאתרי הקריירה של החברות. מתעדכן אוטומטית.">
 <title>התראות לטלפון</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14315e">
-<link rel="stylesheet" href="style.css">
-</head>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -40,7 +38,10 @@
     <h2>3. נרשמים לערוץ</h2>
     <p>באפליקציה לוחצים על <b>+</b>, מדביקים את שם הערוץ ולוחצים Subscribe:</p>
     <p class="topic"><code id="topic"></code> <button type="button" id="copy" class="primary">העתקה</button></p>
-    <p class="muted">רוצים כמה שילובים? חוזרים על שלב 2 ו-3 לכל שילוב. בין 22:00 ל-07:00 לא נשלחות התראות, והמשרות של הלילה מגיעות בבוקר.</p>
+    <h2>4. בודקים שזה עובד</h2>
+    <p>אחרי ההרשמה לוחצים כאן, ותוך כמה שניות אמורה להגיע לטלפון התראת דוגמה לערוץ שבחרתם:</p>
+    <p><button type="button" id="test" class="primary">📲 שליחת התראת ניסיון</button> <span id="test-status" class="muted" aria-live="polite"></span></p>
+    <p class="muted">רוצים כמה שילובים? חוזרים על שלב 2 ו-3 לכל שילוב. בין 22:00 ל-07:00 לא נשלחות התראות, והמשרות של הלילה מגיעות בבוקר. התראה נשלחת רק כשנמצאת משרה חדשה שמתאימה בדיוק לערוץ, אז בערוץ צר (למשל "ללא ניסיון" + תחום אחד) יכולים לעבור כמה ימים בלי התראה.</p>
     <p class="muted">הערוצים ציבוריים: אין בהם שום מידע עליכם, ואף אחד לא יודע מי נרשם.</p>
   </section>
 </main>
