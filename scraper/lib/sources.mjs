@@ -51,10 +51,22 @@ async function getJSON(url,body){
  try{return JSON.parse(text);}catch{throw new Error('המקור החזיר JSON לא תקין. המשרות הקודמות נשמרו.');}
 }
 async function mapLimit(items,n,fn){const out=[];let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const index=i++;out[index]=await fn(items[index],index);}}));return out;}
+// Companies whose official site has only a CV form or e-mail, no list of openings.
+// Their career pages are still checked, so a job board that appears later connects automatically.
+const NO_PUBLIC_BOARD={
+ airwayz:'באתר Airwayz אין כרגע עמוד משרות.',
+ cando:'בעמוד הקריירה של Cando יש רק טופס לשליחת קורות חיים, בלי רשימת משרות.',
+ flightops:'באתר FlightOps יש רק הזמנה לפנות לצוות הגיוס, בלי רשימת משרות.',
+ growings:'באתר GroWings אין כרגע עמוד משרות.',
+ tevel:'באתר Tevel יש רק טופס יצירת קשר, בלי רשימת משרות.',
+};
 export async function scanSource(source) {
+ if(NO_PUBLIC_BOARD[source.id]){const r=await scanSourceInner(source);if(r.state!=='pending')return r;return {...r,state:'noboard',message:NO_PUBLIC_BOARD[source.id]+' החברה לא מפרסמת משרות ברשת, ולכן אין מה לחבר. בודקים שוב כל כמה שעות, ואם יופיע לוח משרות הוא יתחבר אוטומטית.'};}
+ return scanSourceInner(source);
+}
+async function scanSourceInner(source) {
  if(source.id==='ofekair')return scanCompany(source,collectOfek);
  if(source.id==='propeller')return scanCompany(source,collectPropeller);
- if(source.id==='tevel')return {sourceId:source.id,state:'pending',checkedAt:new Date().toISOString(),message:'נמצא ערוץ גיוס רשמי, אך לא לוח משרות ציבורי. איסוף אוטומטי מושהה עד לקבלת מקור גיוס מורשה; אין משרות מאומתות להצגה.',jobs:[],complete:false};
  if(source.id==='yaelgroup')return scanCompany(source,collectYael);
  if(source.id==='logica')return scanCompany(source,collectLogica);
  if(source.id==='rst')return scanCompany(source,collectRST);
@@ -79,7 +91,7 @@ export async function scanSource(source) {
  if(source.id==='iai')source={...source,type:'iai'};
  if(source.aliasOf)return {sourceId:source.id,state:'alias',checkedAt:new Date().toISOString(),message:'המותג נכלל בסריקת החברה האם. המשרות מוצגות פעם אחת בלבד.',jobs:[],complete:false};
  if(['eightfold','phenom','comeet-public'].includes(source.resolved?.kind)){return collectDiscovered({...source,type:'discover'});}
- if(source.type==='discover'){const r=await collectDiscovered(source);if(r.delegate){const result=await scanSource(r.delegate);return {...result,resolved:r.resolved};}return r;}
+ if(source.type==='discover'){const r=await collectDiscovered(source);if(r.delegate){const result=await scanSourceInner(r.delegate);return {...result,resolved:r.resolved};}return r;}
  const start=new Date().toISOString();
  try{
  if(source.id==='iai')source={...source,type:'iai'};
