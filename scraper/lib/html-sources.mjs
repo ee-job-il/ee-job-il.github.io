@@ -33,7 +33,7 @@ export async function collectHTML(source,config){
  if(config.excludeSelector)$(config.excludeSelector).remove();
  if(config.removeSelector)$(config.removeSelector).remove();
  if(config.inline){
- let unknown=0;const all=$(config.cardSelector).toArray();if(!all.length)throw new Error('לא זוהו כרטיסי משרות במבנה המאומת.');
+ let unknown=0;const all=$(config.cardSelector).toArray();if(!all.length){if(config.emptyPattern&&new RegExp(config.emptyPattern,'i').test(clean($.root().text())))return {jobs:[],total:0,complete:true,seenIds:[]};throw new Error('לא זוהו כרטיסי משרות במבנה המאומת.');}
  const jobs=all.map((el,index)=>{const card=$(el);const title=clean(config.titleMap?.[card.attr(config.idAttribute||'id')]||card.find(config.titleSelector).first().text());const location=clean(config.locationAttribute?card.attr(config.locationAttribute):card.find(config.cardLocationSelector).first().text())||locationFromCard(card,config)||config.verifiedLocation||'';const description=plain(card.find(config.contentSelector).map((_,e)=>$.html(e)).get().join('\n')||'');if(!title||!description){unknown++;return null;}if(!location){unknown++;return null;}if(!isIsraeli(location)&&!/(?:^|[,\s])IL(?:$|[,\s])/.test(location))return null;const key=card.attr(config.idAttribute||'id')||title;return {id:source.id+':'+key,sourceId:source.id,title,location,url:boardURL+'#'+encodeURIComponent(key),description,requirements:null,publishedAt:null,detailComplete:description.length>100};}).filter(Boolean);
  return {jobs,total:all.length,complete:paginationComplete&&!unknown&&!!config.completeListing,seenIds:jobs.map(j=>j.id)};
  }

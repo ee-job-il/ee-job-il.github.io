@@ -17,7 +17,7 @@ export function parseMDADetail(html,id){
 export async function collectMDA(){
  let rows=[],total=null;
  for(let skip=0;skip<5000;skip+=50){
-  const r=await collectionFetch(BOARD+'JobBoardView/LoadSearchResults',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({opportunitySearch:{Top:50,Skip:skip,QueryString:'',Filters:[]},matchCriteria:{}}),signal:AbortSignal.timeout(30000)});
+  const r=await collectionFetch(BOARD+'JobBoardView/LoadSearchResults',{method:'POST',headers:{'User-Agent':'EEJobsIL job index (+links to employer career sites)','Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({opportunitySearch:{Top:50,Skip:skip,QueryString:'',OrderBy:[],Filters:[]},matchCriteria:{PreferredJobs:[],Educations:[],LicenseAndCertifications:[],Skills:[],hasNoLicenses:false,SkippedSkills:[]}}),signal:AbortSignal.timeout(30000)});
   if(!r.ok)throw new Error('MDA HTTP '+r.status);
   const d=await r.json();if(!Array.isArray(d.opportunities)||!Number.isInteger(d.totalCount))throw new Error('MDA: invalid board data');
   total=d.totalCount;rows.push(...d.opportunities);if(rows.length>=total||!d.opportunities.length)break;

@@ -21,7 +21,11 @@ export async function withCollectionBudget(collect,timeoutMs=COLLECTION_BUDGET_M
   if(!controller.signal.aborted)controller.abort(new DOMException('Collection ended','AbortError'));
  }
 }
+// Every request identifies the index honestly; requests without a User-Agent are refused by many sites.
+const UA='EEJobsIL job index (+links to employer career sites)';
 export function collectionFetch(input,options={}){
+ const headers=new Headers(options.headers||{});if(!headers.has('User-Agent'))headers.set('User-Agent',UA);
+ options={...options,headers};
  const signal=context.getStore();
  if(!signal)return fetch(input,options);
  signal.throwIfAborted();

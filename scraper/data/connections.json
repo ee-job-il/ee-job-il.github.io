@@ -303,7 +303,8 @@
   "cardLocationSelector": ".elementor-element-e6435d4 .elementor-heading-title",
   "contentSelector": ".more-details .elementor-widget-text-editor",
   "idAttribute": "data-post-id",
-  "completeListing": true
+  "completeListing": true,
+  "emptyPattern": "No data was found"
  },
  "valens": {
   "kind": "html",
@@ -548,10 +549,8 @@
   "domain": "hp.com"
  },
  "hpe": {
-  "kind": "workday",
-  "host": "https://hpe.wd5.myworkdayjobs.com",
-  "tenant": "hpe",
-  "board": "Jobsathpe"
+  "kind": "phenom",
+  "base": "https://careers.hpe.com/us/en/"
  },
  "ceva": {
   "kind": "html",
@@ -778,5 +777,9 @@
  "betshemesh": {
   "kind": "comeet-public",
   "board": "https://www.comeet.com/jobs/betshemeshengines/1A.002"
+ },
+ "philips": {
+  "kind": "phenom",
+  "base": "https://www.careers.philips.com/global/en/"
  }
 }
