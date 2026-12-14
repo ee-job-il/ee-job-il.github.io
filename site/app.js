@@ -15,6 +15,8 @@ const REGIONS = {
   south: /be.?er.?sheva|beersheba|באר.?שבע|omer|עומר|dimona|דימונה|sderot|שדרות|ashkelon|אשקלון|kiryat.?gat|קריית.?גת|eilat|אילת|yeruham|ירוחם|arad|ערד|ofakim|אופקים|negev|נגב/i,
 };
 
+const companyPage = document.body.dataset.page === 'company';
+const fixedCo = companyPage ? new URLSearchParams(location.search).get('id') || '' : '';
 let jobs = [], companies = new Map(), shown = PAGE, exp = '', age = '';
 const saved = new Set(JSON.parse(localStorage.getItem('saved') || '[]'));
 
@@ -50,13 +52,13 @@ function writeState() {
   if (age) p.set('age', age);
   if ($('sort').value !== 'new') p.set('sort', $('sort').value);
   if ($('saved').checked) p.set('saved', '1');
-  history.replaceState(null, '', p.toString() ? '#' + p : location.pathname);
+  history.replaceState(null, '', location.pathname + location.search + (p.toString() ? '#' + p : ''));
 }
 
 // every filter except experience; the tiles show counts for the other filters
 function baseFiltered() {
   const terms = norm($('q').value).split(/\s+/).filter(Boolean);
-  const cat = $('cat').value, co = $('co').value, reg = REGIONS[$('reg').value], days = Number(age);
+  const cat = $('cat').value, co = fixedCo || $('co').value, reg = REGIONS[$('reg').value], days = Number(age);
   const today = israelDay(Date.now());
   return jobs.filter(j => {
     if (days && today - israelDay(jobTime(j)) >= days) return false;
@@ -94,7 +96,8 @@ function card(j) {
   const av = n.querySelector('.avatar');
   av.textContent = name.replace(/[^A-Za-zא-ת0-9]/g, '').slice(0, 2).toUpperCase();
   if (company.color && /^#[0-9a-f]{3,8}$/i.test(company.color)) av.style.setProperty('--c', company.color);
-  n.querySelector('.company').textContent = name;
+  const cl = n.querySelector('.company');
+  cl.textContent = name; cl.href = 'company.html?id=' + encodeURIComponent(j.c); cl.title = 'כל המשרות של ' + name;
   n.querySelector('.sector').textContent = company.sector || '';
   const a = n.querySelector('.title');
   a.textContent = j.t; a.dir = 'auto';
@@ -156,6 +159,17 @@ async function main() {
   } catch {
     $('meta').textContent = 'שגיאה בטעינת הנתונים. נסו לרענן.';
     return;
+  }
+  if (companyPage) {
+    const c = companies.get(fixedCo);
+    if (!c) { $('co-name').textContent = 'החברה לא נמצאה'; $('meta').textContent = ''; return; }
+    const STATE = {ok: 'מחוברת ומתעדכנת', partial: 'מחוברת, לא מאומתת במלואה', error: 'הסריקה האחרונה נחסמה', pending: 'ממתינה לחיבור', noboard: 'אין לוח משרות ציבורי', alias: 'חלק מחברת אם'};
+    document.title = c.name + ' · משרות הנדסת חשמל';
+    $('co-name').textContent = c.name;
+    $('co-sector').textContent = c.sector || 'חברה';
+    const n = jobs.filter(x => x.c === fixedCo).length;
+    $('co-info').textContent = `${n.toLocaleString('he-IL')} משרות רלוונטיות · ${STATE[c.state] || c.state}` + (c.lastSuccessAt ? ` · נסרקה בהצלחה ${fmtTime.format(Date.parse(c.lastSuccessAt))}` : '');
+    try { const u = new URL(c.url); if (u.protocol === 'https:' || u.protocol === 'http:') { $('co-site').href = u.href; $('co-site').hidden = false; } } catch {}
   }
   readState();
   render();

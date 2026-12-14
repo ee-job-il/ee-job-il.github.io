@@ -97,3 +97,6 @@ details summary{cursor:pointer;font-size:.82rem;color:var(--blue)}
 .alerts-form{grid-template-columns:1fr 1fr;margin:8px 0}
 .topic{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .topic code{font-size:1.1rem;padding:10px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;direction:ltr}
+a.company{color:inherit;font-weight:700;text-decoration:none}a.company:hover{text-decoration:underline}
+.co-site{color:inherit;text-decoration:underline;font-weight:600}
+[hidden]{display:none!important}

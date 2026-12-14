@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="משרות הנדסת חשמל, אלקטרוניקה וחומרה בישראל, ישירות מאתרי הקריירה של החברות. מתעדכן אוטומטית.">
+<title>משרות לפי חברה · הנדסת חשמל בישראל</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14315e">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="company">
+<header class="top">
+  <div class="wrap hero">
+    <div>
+      <p class="kicker" id="co-sector">חברה</p>
+      <h1 id="co-name">טוען…</h1>
+      <p class="sub" id="co-info"></p>
+      <p class="sub"><a id="co-site" class="co-site" target="_blank" rel="noopener noreferrer" hidden>לאתר הקריירה של החברה ↗</a></p>
+    </div>
+    <nav><a href="index.html">משרות</a><a href="alerts.html">התראות</a><a href="sources.html">מצב החיבורים</a><a href="about.html">איך זה עובד</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tiles" id="tiles" role="radiogroup" aria-label="רמת ניסיון"></div>
+
+  <section class="panel search" aria-label="חיפוש">
+    <label class="grow">מה מחפשים?
+      <input id="q" type="search" placeholder="תפקיד, מיומנות או מספר משרה" autocomplete="off">
+    </label>
+    <label>תחום מקצועי <select id="cat"><option value="">כל התחומים</option></select></label>
+    <label hidden>חברה <select id="co"><option value="">כל החברות</option></select></label>
+    <label>אזור בישראל
+      <select id="reg">
+        <option value="">כל הארץ</option><option value="north">צפון וחיפה</option><option value="center">מרכז ותל אביב</option>
+        <option value="sharon">שרון</option><option value="jerusalem">ירושלים והסביבה</option><option value="south">דרום</option>
+      </select>
+    </label>
+    <button type="button" id="go" class="primary">חיפוש משרות</button>
+  </section>
+
+  <div class="pills" id="ages" role="radiogroup" aria-label="מועד">
+    <button type="button" data-age="" class="on">כל המועדים</button>
+    <button type="button" data-age="1">היום</button>
+    <button type="button" data-age="3">3 ימים אחרונים</button>
+    <button type="button" data-age="7">שבוע אחרון</button>
+    <button type="button" data-age="30">חודש אחרון</button>
+    <span class="hint">לפי תאריך הפרסום של החברה, ואם אין כזה לפי הגילוי הראשון באתר.</span>
+  </div>
+
+  <div class="bar">
+    <div><h2 id="count" aria-live="polite"></h2><p id="summary" class="muted"></p></div>
+    <div class="bar-actions">
+      <label class="check"><input type="checkbox" id="saved"> רק שמורות</label>
+      <label class="inline">מיון <select id="sort"><option value="new">פורסמו לאחרונה</option><option value="company">לפי חברה</option></select></label>
+      <button type="button" id="reset">✕ איפוס מסננים</button>
+    </div>
+  </div>
+  <p class="meta muted" id="meta">טוען…</p>
+  <ol id="list" class="list"></ol>
+  <button type="button" id="more" class="more" hidden>הצג עוד משרות</button>
+</main>
+
+<template id="card">
+  <li class="card">
+    <div class="card-top">
+      <div class="co"><span class="avatar"></span><div><a class="company"></a><small class="sector"></small></div></div>
+      <button type="button" class="star" aria-label="שמירת משרה" title="שמירה">☆</button>
+    </div>
+    <h3><a class="title" target="_blank" rel="noopener noreferrer nofollow"></a></h3>
+    <p class="loc"></p>
+    <p class="seen"><span class="seen-label"></span><span class="seen-date"></span></p>
+    <div class="fitbox">
+      <b class="fit-title"></b>
+      <p class="reason"></p>
+      <details><summary>מה כתוב במודעה</summary><ul class="evidence"></ul><p class="excerpt"></p></details>
+    </div>
+  </li>
+</template>
+
+<footer class="wrap foot">
+  המידע נאסף אוטומטית מאתרי החברות ועלול להכיל טעויות. ההגשה תמיד באתר החברה.
+</footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>
