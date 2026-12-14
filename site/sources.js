@@ -1,10 +1,11 @@
+import {loadData} from './data-source.js';
 const $ = id => document.getElementById(id);
 const fmt = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
 const LABEL = {ok: 'תקין', partial: 'חלקי', error: 'נכשל', pending: 'ממתין לחיבור', alias: 'חלק מחברת אם', new: 'טרם נסרק'};
 const rank = {error: 0, pending: 1, partial: 2, new: 3, ok: 4, alias: 5};
 const td = (text, cls) => { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; };
-const s = await fetch('data/sources.json', {cache: 'no-cache'}).then(r => r.json());
-const m = await fetch('data/meta.json', {cache: 'no-cache'}).then(r => r.json());
+const s = await loadData('sources');
+const m = await loadData('meta');
 $('meta').textContent = `סריקה אחרונה ${fmt.format(Date.parse(m.generatedAt))} · ` + Object.entries(m.sourceStates).map(([k, v]) => `${LABEL[k] || k}: ${v}`).join(' · ');
 s.sort((a, b) => rank[a.state] - rank[b.state] || a.name.localeCompare(b.name));
 function render() {

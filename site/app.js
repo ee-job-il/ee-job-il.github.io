@@ -1,3 +1,4 @@
+import {loadData} from './data-source.js';
 // All text is inserted with textContent; nothing from the data is parsed as HTML.
 const $ = id => document.getElementById(id);
 const DAY = 86400000;
@@ -144,7 +145,7 @@ function fillSelect(sel, items) {
 
 async function main() {
   try {
-    const [j, s, m] = await Promise.all(['jobs', 'sources', 'meta'].map(f => fetch(`data/${f}.json`, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
+    const [j, s, m] = await Promise.all(['jobs', 'sources', 'meta'].map(loadData));
     jobs = j; companies = new Map(s.map(x => [x.id, x]));
     const ok = s.filter(x => x.state === 'ok' || x.state === 'partial').length;
     $('meta').textContent = `עודכן ${fmtTime.format(Date.parse(m.generatedAt))} · ${m.jobs.toLocaleString('he-IL')} משרות מ-${m.companies} חברות · ${ok} מתוך ${s.length} חיבורים פעילים`;
