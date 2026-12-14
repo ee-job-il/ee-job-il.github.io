@@ -1765,5 +1765,20 @@
         "• ניסיון מעשי בהנדסת אמינות ו/או בטיחות מערכות – יתרון"
       ]
     }
+  },
+  "nvidia:893394437052": {
+    "fingerprint": "3212df83",
+    "reviewedAt": "2026-12-14",
+    "decision": {
+      "fit": "entry",
+      "careerStage": "graduate",
+      "reason": "NVIDIA מסווגת את המשרה באתר הגיוס שלה כמשרה לבוגרים טריים (New College Graduate), למרות שבטקסט כתוב \"Proven experience\".",
+      "minYears": null,
+      "maxYears": null,
+      "experienceConflict": false,
+      "classificationEvidence": [
+        "סיווג המעסיק באתר הגיוס: New College Graduate"
+      ]
+    }
   }
 }
