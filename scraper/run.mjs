@@ -75,7 +75,9 @@ async function worker() {
     const kind = source.resolved?.kind || source.type;
     const slow = kind === 'workday' || (/myworkdayjobs/.test(source.url || '') && !['eightfold', 'phenom'].includes(source.resolved?.kind));
     // Eightfold sites rate-limit frequent visitors, so they are checked every ~30 minutes.
-    const gapMin = slow ? 55 : kind === 'eightfold' ? 25 : 0;
+    // Small company websites (not a recruiting platform) block frequent visits, so every ~30 minutes too.
+    const FAST = new Set(['greenhouse', 'lever', 'ashby', 'comeet-public', 'comeet', 'smartrecruiters', 'workable', 'phenom', 'breezy', 'apple', 'amazon', 'elbit', 'google', 'microsoft']);
+    const gapMin = slow ? 55 : kind === 'eightfold' ? 25 : FAST.has(kind) || FAST.has(source.id) ? 0 : 25;
     if (gapMin && now - (Date.parse(previous.checkedAt || 0) || 0) < gapMin * 60000) {
       results.set(source.id, {sourceId: source.id, state: 'deferred', message: 'נבדק בתדירות נמוכה יותר כדי לא להעמיס על האתר.'});
       continue;
