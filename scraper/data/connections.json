@@ -220,10 +220,6 @@
   "kind": "comeet-public",
   "board": "https://www.comeet.com/jobs/forsightrobotics/E9.008"
  },
- "edgybees": {
-  "kind": "comeet-public",
-  "board": "https://www.comeet.com/jobs/edgybees/95.000"
- },
  "elsight": {
   "kind": "comeet-public",
   "board": "https://www.comeet.com/jobs/elsight/B9.006"
@@ -479,14 +475,8 @@
   "board": "VishayCareers"
  },
  "ottopia": {
-  "kind": "html",
-  "url": "https://www.ottopia.tech/careers",
-  "inline": true,
-  "cardSelector": ".job_list > .job_item",
-  "titleSelector": "h4",
-  "cardLocationSelector": "[fs-cmsfilter-field=\"location\"]",
-  "contentSelector": ".job_dynamic-div.desktop .job_dynamic-block",
-  "completeListing": true
+  "kind": "linked-jsonld",
+  "url": "https://www.ottopia.tech/careers"
  },
  "classiq": {
   "kind": "html",
@@ -536,16 +526,11 @@
   "kind": "html",
   "url": "https://robotican.net/careers/",
   "inline": true,
-  "cardSelector": "details.e-n-accordion-item",
-  "titleSelector": "summary",
-  "titleMap": {
-   "e-n-accordion-item-5340": "Sales & Account Manager",
-   "e-n-accordion-item-1940": "Drone Pilot",
-   "e-n-accordion-item-1700": "Robotics & Autonomy Software Engineer"
-  },
+  "cardSelector": "details.rb-jobx",
+  "titleSelector": ".rb-jobx__title",
   "idAttribute": "id",
-  "cardLocationSelector": ".elementor-widget-text-editor",
-  "contentSelector": ".elementor-widget-text-editor",
+  "cardLocationSelector": ".rb-jobx__meta",
+  "contentSelector": ".rb-jobx__body, .rb-jobx__content, div:not(.rb-jobx__main):not(.rb-jobx__meta)",
   "completeListing": true
  },
  "qualcomm": {
@@ -739,11 +724,6 @@
   "kind": "directory",
   "url": "https://www.skylinerobotics.com/careers",
   "message": "בעמוד הרשמי שני תפקידים עם קישורי הגשה ללינקדאין, ללא מיקום ותיאור מלא. נדרש אימות לפני פרסום כמשרות בישראל."
- },
- "neureality": {
-  "kind": "comeet",
-  "uid": "89.002",
-  "token": "REDACTED_CONFIG_REQUIRED"
  },
  "gilat": {
   "kind": "comeet-public",

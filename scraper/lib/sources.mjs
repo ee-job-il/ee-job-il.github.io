@@ -59,9 +59,13 @@ const NO_PUBLIC_BOARD={
  flightops:'באתר FlightOps יש רק הזמנה לפנות לצוות הגיוס, בלי רשימת משרות.',
  growings:'באתר GroWings אין כרגע עמוד משרות.',
  tevel:'באתר Tevel יש רק טופס יצירת קשר, בלי רשימת משרות.',
+ edgybees:'מערכת הגיוס של Edgybees (Comeet) סגורה, ובאתר יש רק כתובת מייל לקורות חיים.',
+ neureality:'מערכת הגיוס של NeuReality (Comeet) סגורה, ובאתר אין כרגע רשימת משרות.',
+ flytech:'באתר FlyTech אין עמוד משרות.',
+ storedot:'עמוד הקריירה של StoreDot מפנה לכתובת שלא עובדת.',
 };
 export async function scanSource(source) {
- if(NO_PUBLIC_BOARD[source.id]){const r=await scanSourceInner(source);if(r.state!=='pending')return r;return {...r,state:'noboard',message:NO_PUBLIC_BOARD[source.id]+' החברה לא מפרסמת משרות ברשת, ולכן אין מה לחבר. בודקים שוב כל כמה שעות, ואם יופיע לוח משרות הוא יתחבר אוטומטית.'};}
+ if(NO_PUBLIC_BOARD[source.id]){const r=await scanSourceInner(source);if(r.state!=='pending'&&!(r.state==='error'&&!r.retryAt&&!/HTTP (?:403|429)/.test(r.message||'')))return r;return {...r,state:'noboard',message:NO_PUBLIC_BOARD[source.id]+' החברה לא מפרסמת משרות ברשת, ולכן אין מה לחבר. בודקים שוב כל כמה שעות, ואם יופיע לוח משרות הוא יתחבר אוטומטית.'};}
  return scanSourceInner(source);
 }
 async function scanSourceInner(source) {

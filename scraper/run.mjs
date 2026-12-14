@@ -71,13 +71,7 @@ async function worker() {
     const previous = prevSources[source.id] || {};
     const deferred = deferredCollection(source.id, previous, now);
     if (deferred) { results.set(source.id, deferred); continue; }
-    // Sites that limit automated traffic (Workday) are checked at most once an hour.
-    const kind = source.resolved?.kind || source.type;
-    const slow = kind === 'workday' || (/myworkdayjobs/.test(source.url || '') && !['eightfold', 'phenom'].includes(source.resolved?.kind));
-    // Eightfold sites rate-limit frequent visitors, so they are checked every ~30 minutes.
-    // Small company websites (not a recruiting platform) block frequent visits, so every ~30 minutes too.
-    const FAST = new Set(['greenhouse', 'lever', 'ashby', 'comeet-public', 'comeet', 'smartrecruiters', 'workable', 'phenom', 'breezy', 'apple', 'amazon', 'elbit', 'google', 'microsoft']);
-    const gapMin = slow ? 55 : kind === 'eightfold' ? 25 : FAST.has(kind) || FAST.has(source.id) ? 0 : 25;
+    const gapMin = scanGapMin(source);
     if (gapMin && now - (Date.parse(previous.checkedAt || 0) || 0) < gapMin * 60000) {
       results.set(source.id, {sourceId: source.id, state: 'deferred', message: 'נבדק בתדירות נמוכה יותר כדי לא להעמיס על האתר.'});
       continue;
@@ -203,6 +197,15 @@ const publicJobs = listed.map(j => {
     sector: s.sector || '',
   };
 });
+function scanGapMin(source) {
+  // Sites that limit automated traffic (Workday) are checked at most once an hour.
+  const kind = source.resolved?.kind || source.type;
+  const slow = kind === 'workday' || (/myworkdayjobs/.test(source.url || '') && !['eightfold', 'phenom'].includes(source.resolved?.kind));
+  // Eightfold sites rate-limit frequent visitors, so they are checked every ~30 minutes.
+  // Small company websites (not a recruiting platform) block frequent visits, so every ~30 minutes too.
+  const FAST = new Set(['greenhouse', 'lever', 'ashby', 'comeet-public', 'comeet', 'smartrecruiters', 'workable', 'phenom', 'breezy', 'apple', 'amazon', 'elbit', 'google', 'microsoft']);
+  return slow ? 55 : kind === 'eightfold' ? 25 : FAST.has(kind) || FAST.has(source.id) ? 0 : 25;
+}
 const publicSources = sources.map(s => {
   const st = sourceState[s.id] || {};
   return {
@@ -212,6 +215,8 @@ const publicSources = sources.map(s => {
       ? {state: 'ok', message: 'נאסף בהצלחה; הבדיקה האחרונה נדחתה זמנית על ידי האתר וננסה שוב בקרוב.'}
       : {state: st.state || 'new', message: st.message || ''}), checkedAt: st.checkedAt || null,
     lastSuccessAt: st.lastSuccessAt || null, nextRetryAt: st.nextRetryAt || null,
+    // minutes between scans; 0 = every run (about every 10 minutes)
+    every: scanGapMin(s),
     jobs: publicJobs.filter(j => j.c === s.id).length,
   };
 });
