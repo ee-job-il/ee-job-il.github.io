@@ -1,6 +1,7 @@
 import {extractExperience,mandatoryRequirements,optionalRequirements,hasRequirementsHeader} from './experience.mjs';
 import {fieldIds,categoryMatches,roleFields} from './categories.mjs';
 import {reviewedClassification} from './reviewed-classifications.mjs';
+import {degreeStatus} from './degree.mjs';
 export const fields = fieldIds;
 export function plain(value = '') { return value.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').replace(/<\/(?:p|li|div|h\d)>|<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/g,' ').replace(/&amp;/g,'&').replace(/&quot;|&#34;/g,'"').replace(/&#39;|&apos;|&#8217;/g,"'").replace(/&#x([0-9a-f]{1,6});/gi,(_,n)=>{const code=parseInt(n,16);return code<=0x10ffff?String.fromCodePoint(code):' ';}).replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n)).replace(/[ \t]+/g,' ').replace(/\n\s*\n/g,'\n').trim(); }
 export function classify(job) {
@@ -32,7 +33,10 @@ export function classify(job) {
  const ee=/electrical|electical|electronics|electronic engineering|computer engineering|(?:B\.?Sc|B\.?S\.?|Bachelor|degree)[^\n]{0,35}\b(?:EE|ECE)\b|הנדסת חשמל|הנדסת אלקטרוניקה/i.test(text);
  const conditionalGraduate=/(?:M\.?Sc|master.?s?|תואר שני)[^\n.;]{0,140}?(?:graduates?[^\n.;]{0,70})?(?:may be considered|without (?:prior )?(?:industry|professional)?\s*experience|ללא ניסיון)/i.test(mandatory)&&!/(?:B\.?Sc|Bachelor)[^\n.;]{0,100}(?:no (?:prior )?experience|without (?:prior )?experience)/i.test(mandatory);
  let fit='uncertain',reason='לא נמצאה דרישת ניסיון מפורשת. יש לבדוק את דרישות המשרה במקור.';
+ const degree=degreeStatus(title+'\n'+plain(job.requirements||'')+'\n'+text);
  if(!tags.length){fit='irrelevant';reason='לא זוהה תחום רלוונטי להנדסת חשמל.';}
+ // The site lists only jobs that accept an EE / electronics background (or name no specific degree).
+ else if(degree==='other'){fit='irrelevant';reason='התואר הנדרש אינו הנדסת חשמל, אלקטרוניקה או הנדסת מחשבים.';}
  else if(student){fit='student';reason='מיועדת לסטודנטים או להתמחות.';}
  else if(senior || /\bExperienced\b/i.test(title) || job.careerLevel==='experienced' || (minYears!==null && minYears>0)){fit='experienced';reason=minYears?`נדרשות לפחות ${minYears} שנות ניסיון לפי הטקסט שנאסף.`:'המעסיק מציין תפקיד מנוסה או מוביל.';}
  else if((qualitative||/resource for colleagues with less experience/i.test(text))&&!explicitZero&&(!graduate||professionalExperience)){fit='experienced';reason='נדרש ניסיון מקצועי או מעשי, אך מספר השנים לא צוין.';}
@@ -48,7 +52,7 @@ export function classify(job) {
  if(fit==='entry'&&job.careerLevel==='graduate')classificationEvidence.unshift('סיווג המעסיק: New College Graduate');
  if(fit==='entry'&&!classificationEvidence.length){const line=text.split('\n').find(line=>/no .*experience|without .*experience|ללא ניסיון|looking for.*(?:junior|graduate)|recent graduates?|new graduates?|פתוחה גם לבוגרים/i.test(line));if(line)classificationEvidence.push(line.slice(0,450));}
  const careerStage=fit==='student'?'student':fit==='entry'?'graduate':fit==='experienced'?(senior?'senior':'experienced'):'uncertain';
- return reviewedClassification(job,{classificationVersion:'2026-10-21.1',careerStage,classificationEvidence:classificationEvidence.slice(0,4),fields:tags,relatedFields,fieldSource,fit,reason,minYears,maxYears,experienceConflict,evidence:[...new Set(evidence)].slice(0,4),degreeMatch:ee,student,detailComplete:full});
+ return reviewedClassification(job,{classificationVersion:'2026-10-21.1',careerStage,classificationEvidence:classificationEvidence.slice(0,4),fields:tags,relatedFields,fieldSource,fit,reason,minYears,maxYears,experienceConflict,evidence:[...new Set(evidence)].slice(0,4),degreeMatch:ee,degreeStatus:degree,student,detailComplete:full});
 }
 
 export function experienceGroup(job){if(job.fit==='student')return 'student';if(job.fit==='entry')return 'entry';if(job.minYears!==null&&job.minYears!==undefined&&job.minYears>=1&&job.minYears<=2)return 'oneTwo';if(job.minYears>=3)return 'threePlus';if(job.fit==='experienced')return 'unspecified';return 'unknown';}
