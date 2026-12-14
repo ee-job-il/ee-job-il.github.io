@@ -15,7 +15,7 @@ const REGIONS = {
   south: /be.?er.?sheva|beersheba|באר.?שבע|omer|עומר|dimona|דימונה|sderot|שדרות|ashkelon|אשקלון|kiryat.?gat|קריית.?גת|eilat|אילת|yeruham|ירוחם|arad|ערד|ofakim|אופקים|negev|נגב/i,
 };
 
-let jobs = [], companies = new Map(), shown = PAGE, exp = '', age = '';
+let jobs = [], companies = new Map(), shown = PAGE, exp = '', age = '', cats = new Set(), catLabels = new Map();
 const saved = new Set(JSON.parse(localStorage.getItem('saved') || '[]'));
 
 function israelDay(t) {
@@ -39,13 +39,16 @@ const norm = s => String(s || '').toLowerCase().replace(/[֑-ׇ]/g, '');
 
 function readState() {
   const p = new URLSearchParams(location.hash.slice(1));
-  for (const k of ['q', 'cat', 'co', 'reg', 'sort']) if (p.has(k)) $(k).value = p.get(k);
+  for (const k of ['q', 'co', 'reg', 'sort']) if (p.has(k)) $(k).value = p.get(k);
+  cats = new Set((p.get('cat') || '').split(',').filter(c => catLabels.has(c)));
+  for (const box of $('catlist').querySelectorAll('input')) box.checked = cats.has(box.value);
   exp = p.get('exp') || ''; age = p.get('age') || '';
   $('saved').checked = p.get('saved') === '1';
 }
 function writeState() {
   const p = new URLSearchParams();
-  for (const k of ['q', 'cat', 'co', 'reg']) if ($(k).value) p.set(k, $(k).value);
+  for (const k of ['q', 'co', 'reg']) if ($(k).value) p.set(k, $(k).value);
+  if (cats.size) p.set('cat', [...cats].join(','));
   if (exp) p.set('exp', exp);
   if (age) p.set('age', age);
   if ($('sort').value !== 'new') p.set('sort', $('sort').value);
@@ -56,11 +59,11 @@ function writeState() {
 // every filter except experience; the tiles show counts for the other filters
 function baseFiltered() {
   const terms = norm($('q').value).split(/\s+/).filter(Boolean);
-  const cat = $('cat').value, co = $('co').value, reg = REGIONS[$('reg').value], days = Number(age);
+  const co = $('co').value, reg = REGIONS[$('reg').value], days = Number(age);
   const today = israelDay(Date.now());
   return jobs.filter(j => {
     if (days && today - israelDay(jobTime(j)) >= days) return false;
-    if (cat && !j.cat.includes(cat)) return false;
+    if (cats.size && !j.cat.some(c => cats.has(c))) return false;
     if (co && j.c !== co) return false;
     if (reg && !reg.test(j.l)) return false;
     if ($('saved').checked && !saved.has(j.id)) return false;
@@ -102,8 +105,9 @@ function card(j) {
   const loc = n.querySelector('.loc'); loc.textContent = j.l || 'ישראל'; loc.dir = 'auto';
   const seen = n.querySelector('.seen');
   if (j.st === 'stale') seen.classList.add('stale');
-  n.querySelector('.seen-label').textContent = dateLabel(j) + (j.st === 'stale' ? ' · לא אומתה ביומיים האחרונים' : '');
+  n.querySelector('.seen-label').textContent = dateLabel(j) + (j.st === 'stale' ? ' · לא אומתה מול אתר החברה ב-12 השעות האחרונות' : '');
   n.querySelector('.seen-date').textContent = 'נבדקה ' + fmtTime.format(Date.parse(j.s));
+  if (isNew(j)) { n.querySelector('.newbadge').hidden = false; n.classList.add('is-new'); }
   const g = primaryGroup(j);
   const box = n.querySelector('.fitbox'); box.dataset.g = g;
   n.querySelector('.fit-title').textContent = FIT[g] + (j.y ? ` · ${j.y}` : '');
@@ -124,6 +128,7 @@ function card(j) {
 
 function render(resetPaging = true) {
   if (resetPaging) shown = PAGE;
+  $('catsum').textContent = cats.size ? catText() : 'כל התחומים';
   writeState();
   const base = baseFiltered();
   renderTiles(base);
@@ -132,13 +137,28 @@ function render(resetPaging = true) {
   if ($('sort').value === 'company') list.sort((a, b) => (companies.get(a.c)?.name || '').localeCompare(companies.get(b.c)?.name || '') || jobTime(b) - jobTime(a));
   else list.sort((a, b) => jobTime(b) - jobTime(a));
   $('count').textContent = `${list.length.toLocaleString('he-IL')} משרות בסינון שלך`;
-  $('summary').textContent = [TILES.find(t => t[0] === exp)?.[1], $('reg').selectedOptions[0]?.textContent, $('cat').value && $('cat').selectedOptions[0].textContent].filter(Boolean).join(' · ');
+  $('summary').textContent = [TILES.find(t => t[0] === exp)?.[1], $('reg').selectedOptions[0]?.textContent, catText()].filter(Boolean).join(' · ');
   const frag = document.createDocumentFragment();
   for (const j of list.slice(0, shown)) frag.append(card(j));
   $('list').replaceChildren(frag);
   $('more').hidden = list.length <= shown;
 }
 
+const catText = () => [...cats].map(c => catLabels.get(c)).join(' + ');
+// "new" = first found here in the last 24 hours, and not an old posting by the company's own date
+function isNew(j) {
+  const f = Date.parse(j.f) || 0, p = Date.parse(j.p || '') || 0;
+  return Date.now() - f < DAY && (!p || Date.now() - p < 3 * DAY);
+}
+function fillCats(items) {
+  for (const [id, label] of items) {
+    catLabels.set(id, label);
+    const l = document.createElement('label'); l.className = 'check';
+    const box = document.createElement('input'); box.type = 'checkbox'; box.value = id;
+    box.addEventListener('change', () => { box.checked ? cats.add(id) : cats.delete(id); render(); });
+    l.append(box, ' ' + label); $('catlist').append(l);
+  }
+}
 function fillSelect(sel, items) {
   for (const [value, label] of items) { const o = document.createElement('option'); o.value = value; o.textContent = label; sel.append(o); }
 }
@@ -150,7 +170,7 @@ async function main() {
     const ok = s.filter(x => x.state === 'ok' || x.state === 'partial').length;
     $('meta').textContent = `עודכן ${fmtTime.format(Date.parse(m.generatedAt))} · ${m.jobs.toLocaleString('he-IL')} משרות מ-${m.companies} חברות · ${ok} מתוך ${s.length} חיבורים פעילים`;
     const usedCats = new Set(jobs.flatMap(x => x.cat));
-    fillSelect($('cat'), m.categories.filter(c => usedCats.has(c.id)).map(c => [c.id, c.label]));
+    fillCats(m.categories.filter(c => usedCats.has(c.id)).map(c => [c.id, c.label]));
     const counts = jobs.reduce((a, x) => (a[x.c] = (a[x.c] || 0) + 1, a), {});
     fillSelect($('co'), s.filter(x => counts[x.id]).sort((a, b) => a.name.localeCompare(b.name)).map(x => [x.id, `${x.name} (${counts[x.id]})`]));
   } catch {
@@ -163,9 +183,16 @@ async function main() {
   $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 200); });
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') render(); });
   $('go').addEventListener('click', () => render());
-  for (const id of ['cat', 'co', 'reg', 'sort', 'saved']) $(id).addEventListener('change', () => render());
+  for (const id of ['co', 'reg', 'sort', 'saved']) $(id).addEventListener('change', () => render());
   $('ages').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { age = b.dataset.age; render(); } });
-  $('reset').addEventListener('click', () => { for (const id of ['q', 'cat', 'co', 'reg']) $(id).value = ''; exp = ''; age = ''; $('sort').value = 'new'; $('saved').checked = false; render(); });
+  $('reset').addEventListener('click', () => { for (const id of ['q', 'co', 'reg']) $(id).value = ''; cats.clear(); for (const b of $('catlist').querySelectorAll('input')) b.checked = false; exp = ''; age = ''; $('sort').value = 'new'; $('saved').checked = false; render(); });
+  document.addEventListener('click', e => { if (!$('catbox').contains(e.target)) $('catbox').open = false; });
+  $('share').addEventListener('click', async () => {
+    const b = $('share');
+    try { await navigator.clipboard.writeText(location.href); b.textContent = '✓ הקישור הועתק'; }
+    catch { prompt('העתיקו את הקישור:', location.href); }
+    setTimeout(() => { b.textContent = '🔗 העתקת קישור לחיפוש'; }, 2500);
+  });
   $('more').addEventListener('click', () => { shown += PAGE; render(false); });
 }
 main();

@@ -145,6 +145,13 @@ for (const source of sources) {
     jobs.set(raw.id, {...merged, ...classify(merged)});
   }
   for (const id of r.seenIds || []) seen.add(id);
+  // A job still listed on the company board counts as seen, even when its detail page was not re-read this time.
+  if (r.state === 'ok' || r.state === 'partial') {
+    for (const id of seen) {
+      const job = jobs.get(id);
+      if (job && job.sourceId === source.id && job.status === 'open') jobs.set(id, {...job, lastSeenAt: nowIso});
+    }
+  }
   // Only a complete, successful scan may say that a job has disappeared.
   if (r.state === 'ok' && r.complete !== false) {
     for (const [id, job] of jobs) {
@@ -168,10 +175,16 @@ writeJSON(join(STATE_DIR, 'sources.json'), sourceState, true);
 
 // ---------- public files ----------
 const byId = new Map(sources.map(s => [s.id, s]));
+// A job is shown only while it is confirmed on the company's own board:
+//  * a complete scan that no longer lists it marks it missing (hidden at once);
+//  * a partial scan that keeps succeeding without listing it for 12 hours hides it;
+//  * if the source cannot be read at all (blocked), its jobs are hidden 2 days after they were last confirmed.
 const listed = all.filter(j => {
   if (j.status !== 'open' || j.duplicateOf || j.fit === 'irrelevant') return false;
   const last = Date.parse(j.lastSeenAt || 0) || 0;
-  return now - last <= 14 * DAY;
+  if (now - last > 2 * DAY) return false;
+  const sourceOk = Date.parse(sourceState[j.sourceId]?.lastSuccessAt || 0) || 0;
+  return sourceOk - last <= 12 * 3600000;
 });
 const publicJobs = listed.map(j => {
   const s = byId.get(j.sourceId) || {};
@@ -192,7 +205,7 @@ const publicJobs = listed.map(j => {
     r: j.reason || '',
     e: (j.classificationEvidence || j.evidence || []).slice(0, 3).map(x => clip(x, 300)),
     cat: j.fields || [],
-    st: now - last > 2 * DAY ? 'stale' : 'fresh',
+    st: now - last > 12 * 3600000 ? 'stale' : 'fresh',
     d: clip((j.requirements || j.description || '').replace(/\s+/g, ' '), 600),
     sector: s.sector || '',
   };

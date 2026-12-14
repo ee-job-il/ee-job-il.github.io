@@ -31,7 +31,7 @@
     <label class="grow">מה מחפשים?
       <input id="q" type="search" placeholder="תפקיד, חברה, מיומנות או מספר משרה" autocomplete="off">
     </label>
-    <label>תחום מקצועי <select id="cat"><option value="">כל התחומים</option></select></label>
+    <div class="field">תחום מקצועי <details class="multi" id="catbox"><summary id="catsum">כל התחומים</summary><div class="multi-list" id="catlist"></div></details></div>
     <label>חברה <select id="co"><option value="">כל החברות</option></select></label>
     <label>אזור בישראל
       <select id="reg">
@@ -56,6 +56,7 @@
     <div class="bar-actions">
       <label class="check"><input type="checkbox" id="saved"> רק שמורות</label>
       <label class="inline">מיון <select id="sort"><option value="new">פורסמו לאחרונה</option><option value="company">לפי חברה</option></select></label>
+      <button type="button" id="share" title="מעתיק קישור שפותח את האתר עם אותם מסננים">🔗 העתקת קישור לחיפוש</button>
       <button type="button" id="reset">✕ איפוס מסננים</button>
     </div>
   </div>
@@ -67,6 +68,7 @@
 <template id="card">
   <li class="card">
     <div class="card-top">
+      <span class="newbadge" hidden>חדש!</span>
       <div class="co"><span class="avatar"></span><div><b class="company"></b><small class="sector"></small></div></div>
       <button type="button" class="star" aria-label="שמירת משרה" title="שמירה">☆</button>
     </div>
