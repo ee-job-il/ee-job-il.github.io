@@ -269,7 +269,9 @@ const meta = {
   sourceStates: counts,
   categories: categories.map(c => ({id: c.id, label: c.label, short: c.short})),
 };
-writeJSON(join(SITE_DIR, 'data', 'jobs.json'), publicJobs);
+// The list loads first without the long texts; excerpts and evidence come in a second file so the page shows jobs sooner.
+writeJSON(join(SITE_DIR, 'data', 'jobs.json'), publicJobs.map(({d, e, ...rest}) => rest));
+writeJSON(join(SITE_DIR, 'data', 'details.json'), Object.fromEntries(publicJobs.map(j => [j.id, [j.d || '', j.e || []]])));
 writeJSON(join(SITE_DIR, 'data', 'sources.json'), publicSources);
 writeJSON(join(SITE_DIR, 'data', 'meta.json'), meta, true);
 console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)}s. listed=${publicJobs.length} stored=${all.length}`, counts);

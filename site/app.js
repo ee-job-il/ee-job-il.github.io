@@ -179,6 +179,11 @@ async function main() {
   }
   readState();
   render();
+  // Excerpts and evidence arrive after the list is on screen.
+  loadData('details').then(details => {
+    for (const j of jobs) { const x = details[j.id]; if (x) { j.d = x[0]; j.e = x[1]; j._hay = null; } }
+    render(false);
+  }).catch(() => {});
   let t;
   $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 200); });
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') render(); });
