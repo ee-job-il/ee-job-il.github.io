@@ -51,7 +51,7 @@ jobs:
           mkdir -p public && cp ../site/data/*.json public/
           git add jobs.json sources.json notify-pending.json public
           git commit -q -m "state $(date -u +%FT%TZ)"
-          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+          for i in 1 2 3 4; do git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data && break; [ "$i" = 4 ] && exit 1; sleep $((i*10)); done
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: site
@@ -75,7 +75,8 @@ jobs:
   # can exist: it does nothing if another run is already waiting or running.
   next:
     needs: [scan, deploy]
-    if: ${{ always() && github.event_name != 'push' }}
+    # Every run (also push runs) keeps the chain alive; only the newest run hands over.
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -86,8 +87,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sleep 480
+          mine=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --jq .created_at)
+          # A queued run, or a newer running one, will start the next scan itself.
           others=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/scan.yml/runs?per_page=20" \
-            --jq "[.workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | select(.status == \"queued\" or .status == \"in_progress\" or .status == \"waiting\" or .status == \"pending\")] | length")
+            --jq "[.workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | select(.status == \"queued\" or .status == \"waiting\" or .status == \"pending\" or (.status == \"in_progress\" and .created_at > \"${mine}\"))] | length")
           if [ "$others" = "0" ]; then
             gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/scan.yml/dispatches" -f ref=main
           else
