@@ -74,8 +74,10 @@ async function worker() {
     // Sites that limit automated traffic (Workday) are checked at most once an hour.
     const kind = source.resolved?.kind || source.type;
     const slow = kind === 'workday' || (/myworkdayjobs/.test(source.url || '') && !['eightfold', 'phenom'].includes(source.resolved?.kind));
-    if (slow && now - (Date.parse(previous.checkedAt || 0) || 0) < 55 * 60000) {
-      results.set(source.id, {sourceId: source.id, state: 'deferred', message: 'נבדק פעם בשעה בלבד.'});
+    // Eightfold sites rate-limit frequent visitors, so they are checked every ~30 minutes.
+    const gapMin = slow ? 55 : kind === 'eightfold' ? 25 : 0;
+    if (gapMin && now - (Date.parse(previous.checkedAt || 0) || 0) < gapMin * 60000) {
+      results.set(source.id, {sourceId: source.id, state: 'deferred', message: 'נבדק בתדירות נמוכה יותר כדי לא להעמיס על האתר.'});
       continue;
     }
     if (Date.now() - started > RUN_BUDGET_MS) {
@@ -203,7 +205,10 @@ const publicSources = sources.map(s => {
   const st = sourceState[s.id] || {};
   return {
     id: s.id, name: s.name, sector: s.sector || '', url: safeUrl(s.url), color: s.color || null,
-    state: st.state || 'new', message: st.message || '', checkedAt: st.checkedAt || null,
+    // a short rate-limit pause after a recent success is not a broken connection
+    ...(st.state === 'error' && ['rate_limit', 'temporary'].includes(st.failureKind) && now - (Date.parse(st.lastSuccessAt || 0) || 0) < 3 * 3600000
+      ? {state: 'ok', message: 'נאסף בהצלחה; הבדיקה האחרונה נדחתה זמנית על ידי האתר וננסה שוב בקרוב.'}
+      : {state: st.state || 'new', message: st.message || ''}), checkedAt: st.checkedAt || null,
     lastSuccessAt: st.lastSuccessAt || null, nextRetryAt: st.nextRetryAt || null,
     jobs: publicJobs.filter(j => j.c === s.id).length,
   };
