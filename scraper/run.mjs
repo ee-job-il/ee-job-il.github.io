@@ -64,6 +64,16 @@ const queue = sources
   .sort((a, b) => (Date.parse(prevSources[a.id]?.checkedAt || 0) || 0) - (Date.parse(prevSources[b.id]?.checkedAt || 0) || 0));
 
 const results = new Map();
+async function newestEightfold(source) {
+  const c = source.resolved;
+  if (c?.kind !== 'eightfold') return null;
+  try {
+    const r = await fetch(c.host + '/api/pcsx/search?domain=' + c.domain + '&query=&location=Israel&start=0&sort_by=timestamp', {headers: {'User-Agent': 'EEJobsIL job index (+links to employer career sites)'}, signal: AbortSignal.timeout(20000)});
+    if (!r.ok) return null;
+    const ids = (await r.json())?.data?.positions?.map(p => String(p.id));
+    return Array.isArray(ids) && ids.length ? ids : null;
+  } catch { return null; }
+}
 function configSig(source) {
   return createHash('sha1').update(JSON.stringify([source.type, source.url, source.resolved || null])).digest('hex').slice(0, 12);
 }
@@ -77,9 +87,16 @@ async function worker() {
     const deferred = previous.configSig === configSig(source) ? deferredCollection(source.id, previous, now) : null;
     if (deferred) { results.set(source.id, deferred); continue; }
     const gapMin = scanGapMin(source);
+    let quickSeen = null;
     if (gapMin && now - (Date.parse(previous.checkedAt || 0) || 0) < gapMin * 60000) {
-      results.set(source.id, {sourceId: source.id, state: 'deferred', message: 'נבדק בתדירות נמוכה יותר כדי לא להעמיס על האתר.'});
-      continue;
+      // Between full scans, an Eightfold board is checked with a single request for its newest postings;
+      // only an unknown posting there triggers a full scan now.
+      quickSeen = gapMin === 25 && previous.state === 'ok' ? await newestEightfold(source) : null;
+      const known = new Set(previous.quickSeen || []);
+      if (!quickSeen || quickSeen.every(id => known.has(id) || prevJobs.has(source.id + ':' + id))) {
+        results.set(source.id, {sourceId: source.id, state: 'deferred', message: 'נבדק בתדירות נמוכה יותר כדי לא להעמיס על האתר.', ...(quickSeen ? {quickSeen} : {})});
+        continue;
+      }
     }
     if (Date.now() - started > RUN_BUDGET_MS) {
       results.set(source.id, {sourceId: source.id, state: 'skipped', message: 'לא נסרק בריצה זו בגלל מגבלת זמן; ייסרק בריצה הבאה.'});
@@ -90,6 +107,7 @@ async function worker() {
     let result;
     try {
       result = await withCollectionBudget(() => scanSource({...source, existingJobs}), 150000);
+      if (quickSeen) result.quickSeen = quickSeen;
     } catch (e) {
       result = {sourceId: source.id, state: 'error', message: String(e?.message || e), jobs: [], complete: false};
     }
@@ -108,7 +126,7 @@ for (const source of sources) {
   const prev = prevSources[source.id] || {};
   if (!r) continue;
   if (r.state === 'deferred' || r.state === 'skipped') {
-    sourceState[source.id] = {...prev, lastAttempt: r.state, lastAttemptMessage: r.message};
+    sourceState[source.id] = {...prev, lastAttempt: r.state, lastAttemptMessage: r.message, ...(r.quickSeen ? {quickSeen: r.quickSeen} : {})};
     continue;
   }
   const ok = r.state === 'ok' || r.state === 'partial';
@@ -124,6 +142,7 @@ for (const source of sources) {
     durationMs: r.durationMs,
     lastAttempt: 'scanned',
     configSig: configSig(source),
+    ...(r.quickSeen ? {quickSeen: r.quickSeen} : {}),
   };
   if (!ok) continue; // errors never touch stored jobs
 
