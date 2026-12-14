@@ -1,16 +1,26 @@
 // Requirements are interpreted conservatively: numbers are never invented from a job title.
-export function mandatoryRequirements(text){
+export function requirementSections(text){
  const lines=text.replace(/\u00a0/g,' ').replace(/[\u2028\u2029]/g,'\n').split('\n');
- const required=/^\s*(?:minimum qualifications|basic qualifications|required qualifications|required skills\s*&\s*experience|(?:key |job |position )?requirements|what (?:you should have|we.re looking for)|דרישות(?: התפקיד| חובה)?|מה אנחנו מחפשים)\s*:?\s*$/i;
- const optional=/^\s*(?:preferred (?:qualifications|skills|experience|requirements|knowledge(?:\/experience)?)(?:\s*\([^)]*\))?|desired (?:qualifications|skills(?:\s*&\s*experience)?)|nice[ -]to[ -]haves?|advantages?|יתרונות?)\s*:?\s*$/i;
- const first=lines.findIndex((line,i)=>required.test(line)&&lines.slice(i+1).some(l=>l.trim()&&!required.test(l)));let include=true;const kept=[];
- for(const line of first<0?lines:lines.slice(first+1)){
-  if(required.test(line)){include=true;continue;}
-  if(optional.test(line)){include=false;continue;}
-  if(include)kept.push(line);
- }
- return kept.join('\n');
+ const required=/^\s*(?:minimum qualifications|basic qualifications|required qualifications|required skills\s*&\s*experience|(?:key |job |position |education )?requirements|(?:requirements|skills)\s*(?:&|and)\s*(?:qualifications|experience)|qualifications|what (?:you should have|we.re looking for|we need to see|you.ll need|you bring)|all you need is|דרישות(?: התפקיד| חובה)?|מה אנחנו מחפשים)\s*:?\s*$/i;
+ const optional=/^\s*(?:preferred (?:qualifications|skills|experience|requirements|knowledge(?:\/experience)?)(?:\s*\([^)]*\))?|desired (?:qualifications|skills(?:\s*&\s*experience)?)|nice[ -]to[ -]haves?|advantages?(?:\s*\([^)]*\))?|bonus points|ways to stand out(?: from the crowd)?|יתרונות?|יתרון יינתן ל?)\s*:?\s*$/i;
+ const desired=/^\s*desired (?:qualifications|skills(?:\s*&\s*experience)?)\s*:?\s*$/i;
+ const collect=first=>{let include=true;const kept=[],skipped=[];
+  for(const line of first<0?lines:lines.slice(first+1)){
+   if(required.test(line)){include=true;continue;}
+   // Some employers title their only requirements list "Desired skills".
+   if(optional.test(line)&&!(first<0&&desired.test(line))){include=false;continue;}
+   (include?kept:skipped).push(line);
+  }
+  return {kept:kept.join('\n'),skipped:skipped.join('\n')};};
+ const first=lines.findIndex((line,i)=>required.test(line)&&lines.slice(i+1).some(l=>l.trim()&&!required.test(l)));
+ let result=collect(first);
+ // A requirements header followed by almost nothing (e.g. an empty template footer) is not the real list.
+ if(first>=0&&result.kept.replace(/[^\p{L}\d]/gu,'').length<40)return {...collect(-1),explicit:false};
+ return {...result,explicit:first>=0};
 }
+export function mandatoryRequirements(text){return requirementSections(text).kept;}
+export function optionalRequirements(text){return requirementSections(text).skipped;}
+export function hasRequirementsHeader(text){return requirementSections(text).explicit;}
 export function normalizeExperience(text){
  const words={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20};
  return text.replace(/שנתיים/g,'2 שנות').replace(/(?:שלוש|שלושה)\s+שנ(?:ים|ות)/g,'3 שנות').replace(/(?:ארבע|ארבעה)\s+שנ(?:ים|ות)/g,'4 שנות').replace(/(?:חמש|חמישה)\s+שנ(?:ים|ות)/g,'5 שנות').replace(/שנה(?=\s+(?:ניסיון|נסיון))/g,'1 שנות').replace(/(?:לפחות\s+)?שנה(?=\s+לפחות|\s+כ[א-ת]|\s+בתעשייה)/g,'1 שנות').replace(/ניסון/g,'ניסיון').replace(/[‐‑‒–—−]/g,'-').replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)(?=\s*(?:to\s+\w+\s+)?(?:\+|plus)?\s*(?:years?|yrs?)\b)/gi,m=>String(words[m.toLowerCase()])).replace(/בין\s+(\d{1,2})\s+ל[-\s]?(\d{1,2})/g,'$1-$2').replace(/(\d)\s+עד\s+(\d)/g,'$1-$2').replace(/between\s+(\d{1,2})\s+and\s+(\d{1,2})/gi,'$1-$2').replace(/(\d)\s+to\s+(\d)/gi,'$1-$2').replace(/\bplus\b/gi,'+').replace(/\b(?:a minimum of|minimum of|at least)\s+/gi,'');
@@ -28,7 +38,7 @@ export function extractExperience(requirements){
    const patterns=[
     /\b(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*\+?\s*(?:years?|yrs?)\s+(?:(?:in|of)\s+(?:software\/hardware validation|software validation|hardware validation|multidisciplinary systems R&D|optomechanical design)|hands.on\s+in\s+electro.optical|coding\s+in|as\s+(?:an?\s+)?(?:NPI|process|test|validation|software|hardware)\s+(?:or\s+\w+\s+)?engineer)/gi,
     /(?:עבודה\s+בבקרת\s+איכות\s+לפחות\s+|לפחות\s+)(\d{1,2})\s*שנות\s*(?:בתכנות\s+וייצור|[–-]\s*חובה)/g,
-    /\+?\s*(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*\+?\s*(?:years?|yrs?)[’']?(?:\s+of)?\s+(?:(?!years?\b|degree\b)[^\n.;:]){0,110}?(?:experience|working\s+(?:in|on|with)|(?:embedded\s+)?(?:software|firmware|hardware)\s+(?:design|development)|(?:logic|rtl|asic|fpga|processor)\s+(?:design|verification)|professional services|field engineering|systems integration)/gi,
+    /\+?\s*(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*\+?\s*(?:years?|yrs?)[’']?(?:\s+of)?\s+(?:(?!years?\b|degree\b)[^\n.;:]){0,110}?(?:experience|working\s+(?:in|on|with)|(?:embedded\s+)?(?:software|firmware|hardware)\s+(?:design|development)|(?:logic|rtl|asic|fpga|processor)\s+(?:design|verification)|expertise|background|professional services|field engineering|systems integration)/gi,
     /(?:experience|ניסיון|נסיון)[^\n.;]{0,70}?\b(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*\+?\s*(?:years?|yrs?|שנים|שנות|שנה)/gi,
     /(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*\+?\s*שנ(?:ות|ים|ת|ה)\s*(?:ניסיון|נסיון)/g,
    ];
@@ -52,7 +62,7 @@ export function extractExperience(requirements){
  const upper=overall&&Number(overall[1])===minYears?null:upperBounds.length?Math.min(...upperBounds):null;
  const experienceConflict=upper!==null&&minYears!==null&&upper<minYears;
  const maxYears=experienceConflict?null:upper;
- const qualitative= /(?:proven|previous|prior|professional|industry|commercial|hands.on|significant|solid|extensive|demonstrated|multiple years|several years)\s+(?:[\w/-]+\s+){0,5}experience|experience\s+(?:as|in|with|developing|designing|implementing|working|building|writing|mentoring)|(?:ניסיון|נסיון)\s+(?!ללא|יתרון)(?:של\s+(?:לפחות\s+)?(?:\d|שנה)|מוכח|קודם|מעשי|מקצועי|רלוונטי|תעסוקתי|טכני|ב[א-ת]|כ[א-ת]|ו[א-ת]|פיתוח|[א-ת]+\s+מוכח)/i.test(mandatoryClauses.join('\n')); 
+ const qualitative= /(?:proven|previous|prior|professional|industry|commercial|hands.on|significant|solid|extensive|demonstrated|multiple years|several years)\s+(?:[\w/-]+\s+){0,5}experience|experience\s+(?:as|in|with|developing|designing|implementing|working|building|writing|mentoring)|\brelated experience|experience and (?:proficiency|knowledge|familiarity)|(?:^|\n)\s*[-•·*]?\s*(?:prior |previous )?experience\s+(?:identifying|verifying|using|on|of|at|within|across)\b|(?:ניסיון|נסיון)\s+(?!ללא|יתרון)(?:של\s+(?:לפחות\s+)?(?:\d|שנה)|מוכח|קודם|מעשי|מקצועי|רלוונטי|תעסוקתי|טכני|ב[א-ת]|כ[א-ת]|ו[א-ת]|פיתוח|[א-ת]+\s+מוכח)/i.test(mandatoryClauses.join('\n')); 
  if(qualitative&&!evidence.length)for(const clause of mandatoryClauses)if(/experience|ניסיון|נסיון/i.test(clause)&&! /experience or (?:a )?(?:strong interest|interest)/i.test(clause))evidence.push(clause.trim().slice(0,450));
  return {minYears,maxYears,experienceConflict,evidence:[...new Set(evidence)].slice(0,4),qualitative};
 }

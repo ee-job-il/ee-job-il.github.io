@@ -1,4 +1,4 @@
-import {extractExperience,mandatoryRequirements} from './experience.mjs';
+import {extractExperience,mandatoryRequirements,optionalRequirements,hasRequirementsHeader} from './experience.mjs';
 import {fieldIds,categoryMatches,roleFields} from './categories.mjs';
 import {reviewedClassification} from './reviewed-classifications.mjs';
 export const fields = fieldIds;
@@ -22,24 +22,27 @@ export function classify(job) {
  if(degreeAlternative){minYears=null;maxYears=null;experienceConflict=false;}
  const explicitZero=minYears===0||/no (?:(?:prior|previous|professional|work) )*experience (?:is )?(?:required|necessary)|without (?:prior )?experience|ללא ניסיון/i.test(mandatory.split('\n').filter(line=>!/preferred|advantage|nice.to.have|a plus|יתרון/i.test(line)).join('\n'))||/no (?:(?:prior|previous|professional|work) )*experience (?:is )?(?:required|necessary)/i.test(text.split(/(?:required|minimum|basic) qualifications/i)[0]);
  const recruitingJuniors=/\b(?:looking for|seeking|hiring)\b[^.\n]{0,100}\b(?:junior|graduate)(?:\s+[a-z-]+){0,4}\s+(?:engineers?|developers?)\b/i.test(text.replace(/\*+/g,''));
- const graduate=recruitingJuniors||job.careerLevel==='graduate'||/\b(new grad(?:uate)?|recent graduate|engineering graduate|graduate(?: [a-z]+){0,3} engineer|entry.level|junior|jr\.?)\b/i.test(title)||/\b(?:recent graduates?|new graduates?|entry.level (?:role|position))\b|המשרה פתוחה גם לבוגרים|מהנדס[.ת\/]*[^\n]{0,25}מתחיל[.ה]*/i.test(mandatory);
+ const graduate=recruitingJuniors||job.careerLevel==='graduate'||/\b(new grad(?:uate)?|recent graduate|engineering graduate|graduate|entry.level|junior|jr\.?)\b/i.test(title)||/experience\s*\(\s*including academic projects|academic projects or internships/i.test(mandatory)||/\b(?:recent graduates?|new graduates?|entry.level (?:role|position))\b|המשרה פתוחה גם לבוגרים|מהנדס[.ת\/]*[^\n]{0,25}מתחיל[.ה]*/i.test(mandatory);
  const professionalExperience=evidence.some(line=>/(?:proven|prior professional|previous professional|industry|commercial|professional)\s+(?:[\w/-]+\s+){0,3}experience|(?:ניסיון|נסיון)\s+(?:מוכח|מקצועי|קודם|תעסוקתי)/i.test(line));
  // Explicitly optional experience is evidence; merely omitting years is not.
- const optionalExperience=requirementText.split('\n').some(line=>/experience|ניסיון|נסיון/i.test(line)&&/preferred|advantage|nice.to.have|a plus|יתרון|not (?:mandatory|required)|אינ[וה] חובה|לא חובה/i.test(line));
- const optionalOnly=optionalExperience&&minYears===null&&!qualitative&&!degreeAlternative;
+ const optionalExperience=/experience|ניסיון|נסיון/i.test(optionalRequirements(requirementText))||requirementText.split('\n').some(line=>/experience|ניסיון|נסיון/i.test(line)&&/preferred|advantage|nice.to.have|a plus|יתרון|not (?:mandatory|required)|אינ[וה] חובה|לא חובה/i.test(line));
+ // A labelled requirements list that asks only for a degree, with no experience at all, is open to graduates.
+ const degreeOnly=(!!plain(job.requirements||'').trim()||hasRequirementsHeader(requirementText))&&/degree|B\.?Sc|M\.?Sc|bachelor|master|תואר|הנדסאי/i.test(mandatory)&&!/experience|ניסיון|נסיון|years?\b|שנ(?:ים|ות|ה)\b|background|track record/i.test(mandatory);
+ const optionalOnly=(optionalExperience||degreeOnly)&&minYears===null&&!qualitative&&!degreeAlternative;
  const ee=/electrical|electical|electronics|electronic engineering|computer engineering|(?:B\.?Sc|B\.?S\.?|Bachelor|degree)[^\n]{0,35}\b(?:EE|ECE)\b|הנדסת חשמל|הנדסת אלקטרוניקה/i.test(text);
  const conditionalGraduate=/(?:M\.?Sc|master.?s?|תואר שני)[^\n.;]{0,140}?(?:graduates?[^\n.;]{0,70})?(?:may be considered|without (?:prior )?(?:industry|professional)?\s*experience|ללא ניסיון)/i.test(mandatory)&&!/(?:B\.?Sc|Bachelor)[^\n.;]{0,100}(?:no (?:prior )?experience|without (?:prior )?experience)/i.test(mandatory);
  let fit='uncertain',reason='לא נמצאה דרישת ניסיון מפורשת. יש לבדוק את דרישות המשרה במקור.';
  if(!tags.length){fit='irrelevant';reason='לא זוהה תחום רלוונטי להנדסת חשמל.';}
  else if(student){fit='student';reason='מיועדת לסטודנטים או להתמחות.';}
  else if(senior || /\bExperienced\b/i.test(title) || job.careerLevel==='experienced' || (minYears!==null && minYears>0)){fit='experienced';reason=minYears?`נדרשות לפחות ${minYears} שנות ניסיון לפי הטקסט שנאסף.`:'המעסיק מציין תפקיד מנוסה או מוביל.';}
- else if(qualitative&&!explicitZero&&(!graduate||professionalExperience)){fit='experienced';reason='נדרש ניסיון מקצועי או מעשי, אך מספר השנים לא צוין.';}
+ else if((qualitative||/resource for colleagues with less experience/i.test(text))&&!explicitZero&&(!graduate||professionalExperience)){fit='experienced';reason='נדרש ניסיון מקצועי או מעשי, אך מספר השנים לא צוין.';}
  else if(!full){fit='uncertain';reason='תיאור מלא לא נאסף. אי אפשר לקבוע התאמה ללא ניסיון.';}
- else if((explicitZero || graduate || optionalOnly) && (ee || !/computer science|מדעי המחשב|software engineering|mechanical engineering|הנדסת מכונות|civil engineering/i.test(text)) && !conditionalGraduate){fit='entry';reason=explicitZero?'הטקסט מאפשר מועמדות ללא ניסיון קודם. יש לבדוק גם את יתר הדרישות.':optionalOnly?'הניסיון מצוין כיתרון בלבד, ולא זוהתה דרישת ניסיון מחייבת. יש לבדוק גם את יתר הדרישות.':job.careerLevel==='graduate'?'המעסיק מסווג את המשרה כמיועדת לבוגרים (New College Graduate).':'המשרה מיועדת לג׳וניור או לבוגרים, ולא זוהתה דרישת ניסיון מספרית.';}
+ else if((explicitZero || graduate || optionalOnly) && (ee || !/computer science|מדעי המחשב|software engineering|mechanical engineering|הנדסת מכונות|civil engineering/i.test(text)) && !conditionalGraduate){fit='entry';reason=explicitZero?'הטקסט מאפשר מועמדות ללא ניסיון קודם. יש לבדוק גם את יתר הדרישות.':optionalOnly?(optionalExperience?'הניסיון מצוין כיתרון בלבד, ולא זוהתה דרישת ניסיון מחייבת. יש לבדוק גם את יתר הדרישות.':'בדרישות החובה מופיע רק תואר, בלי דרישת ניסיון. יש לבדוק גם את יתר הדרישות.'):job.careerLevel==='graduate'?'המעסיק מסווג את המשרה כמיועדת לבוגרים (New College Graduate).':'המשרה מיועדת לג׳וניור או לבוגרים, ולא זוהתה דרישת ניסיון מספרית.';}
  if(conditionalGraduate&&minYears===null){fit='uncertain';reason='אפשרות ללא ניסיון הוזכרה לבעלי תואר שני בלבד. יש לבדוק התאמה להשכלה וליתר הדרישות.';}
  if(experienceConflict){fit='uncertain';reason='נמצאו דרישות ניסיון סותרות. יש לבדוק את החלופות במודעה המקורית.';}
  if(minYears!==null&&maxYears!==null&&!experienceConflict&&!['student','uncertain','irrelevant'].includes(fit))reason=`טווח הניסיון שצוין בדרישות החובה: ${minYears}-${maxYears} שנים. יש לבדוק גם את יתר הדרישות.`;
- if(!ee && fit==='uncertain')reason+=' התאמת התואר לא אומתה.';
+ if(!ee && fit==='uncertain'&&(explicitZero||graduate||optionalOnly)&&!conditionalGraduate&&!experienceConflict)reason='לא נדרש ניסיון, אבל התואר המבוקש אינו הנדסת חשמל (למשל מדעי המחשב, מתמטיקה או מכונות). לכן המשרה לא סווגה כמתאימה ללא ניסיון.';
+ else if(!ee && fit==='uncertain')reason+=' התאמת התואר לא אומתה.';
  const classificationEvidence=[...new Set(evidence)].slice(0,4);
  if(student||senior||(/\b(?:junior|jr\.?|graduate|entry.level)\b/i.test(title)&&fit==='entry'))classificationEvidence.unshift(title);
  if(fit==='entry'&&job.careerLevel==='graduate')classificationEvidence.unshift('סיווג המעסיק: New College Graduate');
