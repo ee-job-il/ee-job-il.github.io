@@ -28,7 +28,7 @@ export async function sendAlerts(jobs, companyName, {endpoint = 'https://ntfy.sh
   for (const [topic, list] of byTopic) {
     const messages = list.length > MAX_PER_TOPIC
       ? [{title: `${list.length} משרות חדשות`, message: list.slice(0, 6).map(j => `• ${j.t} · ${companyName(j.c)}`).join('\n') + '\n…', click: siteUrl}]
-      : list.map(j => ({title: `${companyName(j.c)}: ${j.t}`.slice(0, 200), message: [j.l, j.y || '', 'לחצו לפתיחת המשרה באתר החברה'].filter(Boolean).join(' · '), click: j.u}));
+      : list.map(j => ({title: String(companyName(j.c)).slice(0, 200), message: String(j.t).slice(0, 300), click: j.u}));
     for (const m of messages) {
       try {
         const r = await fetch(endpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: AbortSignal.timeout(15000),
