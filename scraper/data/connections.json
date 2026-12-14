@@ -351,7 +351,8 @@
   "cardSelector": "a[href]",
   "linkPattern": "/career/|/careers/[^/]+",
   "contentSelector": ".career-description",
-  "completeListing": true
+  "completeListing": true,
+  "verifiedLocation": "ישראל (העיר לא צוינה במודעה)"
  },
  "radwin": {
   "kind": "html",
@@ -627,7 +628,8 @@
   "cardLocationSelector": ".no-location-element",
   "locationPattern": "(?:Location\\s*:\\s*([^\\n]{2,90})|משגב|כרמיאל)",
   "contentSelector": ".job_acc .jb",
-  "completeListing": true
+  "completeListing": true,
+  "verifiedLocation": "ישראל (העיר לא צוינה במודעה)"
  },
  "telit": {
   "kind": "html",
@@ -686,7 +688,8 @@
     "source": "https://il.linkedin.com/jobs/view/npi-engineer-%E2%80%93-electronics-867868-at-spearuav-4484352448"
    }
   },
-  "completeListing": true
+  "completeListing": true,
+  "verifiedLocation": "ישראל (העיר לא צוינה במודעה)"
  },
  "thirdeye": {
   "kind": "html",

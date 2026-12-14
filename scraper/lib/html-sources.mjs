@@ -43,14 +43,22 @@ export async function collectHTML(source,config){
  if(!candidates.has(url.href)||title.length>(candidates.get(url.href).title||'').length)candidates.set(url.href,{url:url.href,title,location:loc,cardHTML:$.html(card)});
  });
  if(!candidates.size){if(config.emptySelector&&$(config.emptySelector).length)return {jobs:[],total:0,complete:true,seenIds:[]};if(config.emptyPattern&&new RegExp(config.emptyPattern,'i').test(clean($.root().text())))return {jobs:[],total:0,complete:true,seenIds:[]};throw new Error('לא זוהו כרטיסי משרות במבנה המאומת. נדרש לבדוק שינוי באתר.');}
- let failed=0,unlocated=0,documents=0;const entries=[...candidates.values()];const jobs=(await pooled(entries.slice(0,config.limit||100),3,async entry=>{
+ let failed=0,unlocated=0,documents=0;const entries=[...candidates.values()];
+ // Polite detail reading: a job page already read is reused from the last scan; only new pages and the 3 oldest-read ones are fetched each run.
+ const cachedByUrl=new Map((source.existingJobs||[]).filter(j=>j.url&&j.description&&j.detailComplete).map(j=>[j.url,j]));
+ const refresh=new Set(entries.map(e=>e.url).filter(u=>cachedByUrl.has(u)).sort((x,y)=>(cachedByUrl.get(x).detailCheckedAt||'').localeCompare(cachedByUrl.get(y).detailCheckedAt||'')).slice(0,3));
+ const reuse=u=>{const j=cachedByUrl.get(u);return j?{id:j.id,sourceId:j.sourceId,title:j.title,location:j.location,...(j.locationSourceUrl?{locationSourceUrl:j.locationSourceUrl}:{}),url:j.url,description:j.description,requirements:j.requirements||null,publishedAt:j.publishedAt||null,detailComplete:true,detailCheckedAt:j.detailCheckedAt||null}:null;};const jobs=(await pooled(entries.slice(0,config.limit||100),3,async entry=>{
  if(entry.location&&!isIsraeli(entry.location)&&!/(?:^|[,\s])IL(?:$|[,\s])/.test(entry.location))return null;
  if(config.documentLinks&&/\.pdf$/i.test(new URL(entry.url).pathname)){
   if(!entry.location){unlocated++;return null;}
   let description='';try{description=await readJobPDF(entry.url);}catch{documents++;}
   return {id:source.id+':'+entry.url,sourceId:source.id,title:entry.title,location:entry.location,url:entry.url,description,requirements:null,publishedAt:null,detailComplete:!!description};
  }
- let detail,posting;try{const response=await fetchText(entry.url);detail=load(response.text);posting=ldJobs(detail)[0];}catch{failed++;return null;}
+ if(cachedByUrl.has(entry.url)&&!refresh.has(entry.url))return reuse(entry.url);
+ let detail,posting;try{const response=await fetchText(entry.url);
+  // A job link that now redirects back to the board was taken down: it is not a failed read.
+  if(response.url&&response.url!==entry.url&&new URL(response.url).pathname.replace(/\/$/,'')===new URL(boardURL).pathname.replace(/\/$/,''))return null;
+  detail=load(response.text);posting=ldJobs(detail)[0];}catch{const kept=reuse(entry.url);if(kept)return kept;failed++;return null;}
  detail('script,style,noscript,nav,footer,header,form').remove();
  if(!posting&&detail('[itemscope][itemtype*="JobPosting"]').length){const scope=detail('[itemscope][itemtype*="JobPosting"]').first();posting={title:scope.find('[itemprop=title]').first().text(),description:scope.find('[itemprop=description]').first().html(),jobLocation:scope.find('[itemprop=jobLocation]').first().text()||scope.find('[itemprop=jobLocation] meta[content]').map((_,e)=>detail(e).attr('content')).get().join(', '),datePosted:scope.find('[itemprop=datePosted]').attr('content')};}
  const title=clean(posting?.title||(config.detailTitleSelector?detail(config.detailTitleSelector).first().text():detail('h1').first().text())||entry.title);
@@ -61,7 +69,7 @@ export async function collectHTML(source,config){
  if(!location){unlocated++;return null;}if(!isIsraeli(location)&&!/(?:^|[,\s])IL(?:$|[,\s])/.test(location))return null;
  const content=plain(posting?.description||'').length>100?posting.description:(config.contentSelector?(config.contentAll?detail(config.contentSelector).map((_,e)=>detail.html(e)).get().join('\n'):detail(config.contentSelector).first().html()):detail('main,article').first().html())||posting?.description;const description=plain(content||'').trim();
  if(!description){failed++;return null;}
- return {id:source.id+':'+(posting?.identifier?.value||entry.url),sourceId:source.id,title,location:clean(location),...(locEvidence?{locationSourceUrl:locEvidence.source}:{}),url:entry.url,description,requirements:null,publishedAt:posting?.datePosted||null,detailComplete:description.length>100};
+ return {id:source.id+':'+(posting?.identifier?.value||entry.url),sourceId:source.id,title,location:clean(location),...(locEvidence?{locationSourceUrl:locEvidence.source}:{}),url:entry.url,description,requirements:null,publishedAt:posting?.datePosted||null,detailComplete:description.length>100,detailCheckedAt:new Date().toISOString()};
  })).filter(Boolean);
  return {jobs,total:entries.length,complete:paginationComplete&&!failed&&!unlocated&&!documents&&entries.length<=(config.limit||100)&&!!config.completeListing,seenIds:jobs.map(j=>j.id),detailFailures:failed,unknownLocations:unlocated};
 }

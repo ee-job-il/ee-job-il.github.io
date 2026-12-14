@@ -18,14 +18,14 @@ export function parseYael(html){
  cards.each((_,el)=>{
   const card=$(el),title=card.find('.job_title').first().text().trim();
   const info=new Map();card.find('.more_info span').each((_,e)=>{const t=$(e).text();const at=t.indexOf(':');if(at>=0)info.set(t.slice(0,at).trim(),t.slice(at+1).trim());});
-  const url=card.find('[data-copy]').first().attr('data-copy'),id=info.get('מספר משרה');
+  const url=card.find('[data-copy]').first().attr('data-copy'),id=info.get('מספר משרה')||info.get('Job number');
   if(!id||!title||!url||!new RegExp('^https://yaelgroup\\.com/jobs/(?:order|korn_order)/'+id+'/$').test(url)){invalid++;return;}
   seenIds.push('yaelgroup:'+id);
   const description=plain(card.find('.job_description').first().html()||'');
   if(!hardwareServiceRole(title,description))return;
-  const place=info.get('מיקום')||info.get('אזור');
+  const place=info.get('מיקום')||info.get('אזור')||info.get('Location')||info.get('Area');
   if(!place||description.length<80){invalid++;return;}
-  jobs.push({id:'yaelgroup:'+id,sourceId:'yaelgroup',title,location:place+' · ישראל',url,description,requirements:null,publishedAt:dateDMY(info.get('תאריך פרסום')),detailComplete:true,recruitingCompany:info.get('חברה מגייסת')||null});
+  jobs.push({id:'yaelgroup:'+id,sourceId:'yaelgroup',title,location:place+' · ישראל',url,description,requirements:null,publishedAt:dateDMY(info.get('תאריך פרסום')||info.get('Date published')),detailComplete:true,recruitingCompany:info.get('חברה מגייסת')||info.get('Recruitment company')||null});
  });
  return {jobs,total:cards.length,seenIds,complete:!invalid};
 }

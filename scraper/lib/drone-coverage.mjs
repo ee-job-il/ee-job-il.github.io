@@ -25,5 +25,5 @@ export const droneConnections = {
  bluebird:{kind:'html',url:'https://bluebird-uav.com/career/',cardSelector:'h2 a[href*="/career/"]',linkPattern:'/career/[^/]+/$',contentSelector:'main',contentAll:true,nextPageSelector:'a.next',pagePathPattern:'/career/page/',completeListing:true,
  // The official employer page supplies only its Israeli site, not a job-specific city.
  verifiedLocation:'ישראל - כתובת החברה בעמק חפר; מיקום המשרה לא צוין בנפרד'},
- sightec:{kind:'html',url:'https://sightec.com/career/',cardSelector:'a[href*="/career/"]',linkPattern:'/career/[^/]+/$',contentSelector:'main',contentAll:true,locationPattern:'(Ramat Gan, Israel)',completeListing:true}
+ sightec:{kind:'html',url:'https://sightec.com/career/',cardSelector:'a[href*="/career/"]',linkPattern:'/career/[^/]+/$',contentSelector:'.entry-content',locationPattern:'(Ramat Gan, Israel)',verifiedLocation:'רמת גן, ישראל',completeListing:true}
 };

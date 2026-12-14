@@ -49,7 +49,7 @@ export async function collectApple(source){
    }
    if(description.length<100)throw Error('תיאור Apple חסר');
    detailCheckedAt=new Date().toISOString();
-  }catch{description='';requirements=null;complete=false;}
+  }catch{description='';requirements=null;if(!previous?.description)complete=false;}
   return {id,sourceId:source.id,title:row.postingTitle,location:(row.locations||[]).map(l=>l.name).join(' · ')||'Israel',url,
    description:description||previous?.description||plain(row.jobSummary),requirements:requirements||previous?.requirements||null,
    publishedAt:row.postingDate||previous?.publishedAt||null,detailComplete:!!description||!!previous?.detailComplete,detailCheckedAt};
