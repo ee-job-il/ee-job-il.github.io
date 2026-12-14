@@ -32,7 +32,7 @@ export async function sendAlerts(jobs, companyName, {endpoint = 'https://ntfy.sh
     for (const m of messages) {
       try {
         const r = await fetch(endpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: AbortSignal.timeout(15000),
-          body: JSON.stringify({topic, title: m.title, message: m.message, click: m.click, tags: ['zap']})});
+          body: JSON.stringify({topic, title: m.title, message: m.message, click: m.click, tags: ['zap'], priority: 4})});
         r.ok ? sent++ : failed++;
         await r.body?.cancel();
       } catch { failed++; }
