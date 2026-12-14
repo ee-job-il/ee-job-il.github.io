@@ -21,9 +21,9 @@ function render() {
   $('rows').replaceChildren(...s.filter(x => !q || x.name.toLowerCase().includes(q) || x.sector.includes(q)).map(x => {
     const tr = document.createElement('tr');
     const name = document.createElement('td');
-    const a = document.createElement('a'); a.textContent = x.name; a.href = 'company.html?id=' + encodeURIComponent(x.id);
+    const a = document.createElement('a'); a.textContent = x.name; a.rel = 'noopener noreferrer'; a.target = '_blank';
+    if (x.url && /^https?:/.test(x.url)) a.href = x.url;
     name.append(a);
-    if (x.url && /^https?:/.test(x.url)) { const ext = document.createElement('a'); ext.textContent = ' ↗'; ext.href = x.url; ext.rel = 'noopener noreferrer'; ext.target = '_blank'; ext.title = 'אתר הקריירה'; ext.setAttribute('aria-label', 'אתר הקריירה של ' + x.name); name.append(ext); }
     tr.append(name, td(x.sector), td(LABEL[x.state] || x.state, 'st st-' + x.state), td(String(x.jobs)), td(cadence(x)),
       td(x.lastSuccessAt ? fmt.format(Date.parse(x.lastSuccessAt)) : '-'), td(x.state === 'ok' ? '' : x.message));
     return tr;
