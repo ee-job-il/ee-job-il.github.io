@@ -1554,5 +1554,29 @@
   "url": "https://www.comeet.com/jobs/enlightenergy/99.006",
   "type": "discover",
   "color": "#475569"
+ },
+ {
+  "id": "betshemesh",
+  "name": "Bet Shemesh Engines",
+  "sector": "מנועי תעופה ובקרה",
+  "url": "https://www.comeet.com/jobs/betshemeshengines/1A.002",
+  "type": "discover",
+  "color": "#475569"
+ },
+ {
+  "id": "variscite",
+  "name": "Variscite",
+  "sector": "מערכות Embedded וחומרה",
+  "url": "https://variscite.com/careers/",
+  "type": "discover",
+  "color": "#475569"
+ },
+ {
+  "id": "elspec",
+  "name": "Elspec",
+  "sector": "איכות חשמל ומערכות הספק",
+  "url": "https://www.elspec-ltd.com/careers/",
+  "type": "discover",
+  "color": "#475569"
  }
 ]

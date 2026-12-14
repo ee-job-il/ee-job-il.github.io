@@ -137,7 +137,7 @@ export async function collectDiscovered(source){
   const {text:html,url}=await fetchText(connection.url);
   const candidates=[...new Set(links(html,url).filter(u=>{try{return new URL(u).origin===new URL(url).origin&&/\/(?:position|job|careers|career|jobs)\/[^/?#]+\/?$/i.test(new URL(u).pathname)&&!/(?:feed|thank|privacy|working-at|open-positions)/i.test(u)&&u!==url}catch{return false}}))];
   let valid=0;total=candidates.length;complete=false;
-  list=(await pooled(candidates.slice(0,60),3,async link=>{try{const {text}=await fetchText(link);return jsonLD(text).map(j=>{valid++;if(!isIsraeli(JSON.stringify(j.jobLocation||{})))return null;return mk(j.identifier?.value||link,j.title,JSON.stringify(j.jobLocation||{}),j.url||link,j.description,null,j.datePosted||null,!!j.description)})}catch{return []}})).flat().filter(Boolean);
+  list=(await pooled(candidates.slice(0,60),3,async link=>{try{const {text}=await fetchText(link);if(!jsonLD(text).length){const page=pageJob(text);if(!page)return [];valid++;const where=page.text.match(ISRAEL)?.[0];if(!where&&!source.israelOnly)return [];return [mk(link,page.title,where||'Israel',link,page.text,null,null,true)];}return jsonLD(text).map(j=>{valid++;if(!isIsraeli(JSON.stringify(j.jobLocation||{})))return null;return mk(j.identifier?.value||link,j.title,JSON.stringify(j.jobLocation||{}),j.url||link,j.description,null,j.datePosted||null,!!j.description)})}catch{return []}})).flat().filter(Boolean);
   if(!valid)throw new Error('עמודי המשרות נגישים, אך לא נמצא מידע מובנה לאימות. נדרש מחבר מותאם.');
  }
  if(connection.kind==='jsonld'){
@@ -148,5 +148,16 @@ export async function collectDiscovered(source){
  const noJobs=jobs.length===0;
  return {sourceId:source.id,state:complete?'ok':'partial',checkedAt,message:noJobs?(complete?'המקור נסרק. לא נמצאו כרגע משרות הנדסה רלוונטיות בישראל.':'המקור נסרק חלקית. ייתכן שמשרות נוספות חסרות בגלל תיאור או מיקום שלא אומתו.'):complete?'המקור נאסף בהצלחה.':'המקור נאסף באופן חלקי.',jobs,complete,total,seenIds,resolved:connection};
  }catch(e){return {sourceId:source.id,state:'error',checkedAt,message:String(e.message||e),...(e.retryAt?{retryAt:e.retryAt}:{}),jobs:[],complete:false};}
+}
+
+// A plain job page without structured data: title from <h1>, text from the main content.
+// Accepted only when it reads like a job ad (responsibilities / requirements).
+function pageJob(html){
+ const title=plain(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'').trim();
+ const body=html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1]||html.match(/<article[^>]*>([\s\S]*?)<\/article>/i)?.[1]||'';
+ const text=plain(body).slice(0,20000);
+ if(!title||title.length>150||text.length<300)return null;
+ if(!/requirements|responsibilit|qualifications|what you.ll do|דרישות|תיאור המשרה|תחומי אחריות/i.test(text))return null;
+ return {title,text};
 }
 export async function pooled(items,n,fn){const out=[];let index=0;await Promise.all(Array.from({length:Math.min(items.length,n)},async()=>{while(index<items.length){const i=index++;out[i]=await fn(items[i],i)}}));return out;}

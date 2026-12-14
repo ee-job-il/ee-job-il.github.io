@@ -792,5 +792,9 @@
  "medtronic": {
   "kind": "phenom",
   "base": "https://careers.medtronic.com/global/en/"
+ },
+ "betshemesh": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/betshemeshengines/1A.002"
  }
 }
