@@ -250,6 +250,9 @@ const publicSources = sources.map(s => {
     // a short rate-limit pause after a recent success is not a broken connection
     ...(st.state === 'error' && ['rate_limit', 'temporary'].includes(st.failureKind) && now - (Date.parse(st.lastSuccessAt || 0) || 0) < 3 * 3600000
       ? {state: 'ok', message: 'נאסף בהצלחה; הבדיקה האחרונה נדחתה זמנית על ידי האתר וננסה שוב בקרוב.'}
+      // Rate-limited for longer, but it worked within the last day and its jobs are still listed: limited, not broken.
+      : st.state === 'error' && st.failureKind === 'rate_limit' && now - (Date.parse(st.lastSuccessAt || 0) || 0) < 24 * 3600000
+      ? {state: 'limited', message: 'האתר מגביל כרגע את קצב הבדיקות (HTTP 429). המשרות מהסריקה המוצלחת האחרונה ממשיכות להופיע, וננסה שוב בזמן שהאתר מבקש.'}
       : {state: st.state || 'new', message: st.message || ''}), checkedAt: st.checkedAt || null,
     lastSuccessAt: st.lastSuccessAt || null, nextRetryAt: st.nextRetryAt || null,
     // minutes between scans; 0 = every run (about every 10 minutes)

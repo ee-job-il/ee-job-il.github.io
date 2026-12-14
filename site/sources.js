@@ -1,8 +1,8 @@
 import {loadData} from './data-source.js';
 const $ = id => document.getElementById(id);
 const fmt = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
-const LABEL = {ok: 'תקין', partial: 'מחובר, לא מאומת במלואו', error: 'נכשל', pending: 'ממתין לחיבור', noboard: 'אין לוח משרות ציבורי', alias: 'חלק מחברת אם', new: 'טרם נסרק'};
-const rank = {error: 0, pending: 1, partial: 2, new: 3, ok: 4, noboard: 5, alias: 6};
+const LABEL = {ok: 'תקין', partial: 'מחובר, לא מאומת במלואו', error: 'נכשל', pending: 'ממתין לחיבור', noboard: 'אין לוח משרות ציבורי', limited: 'מחובר, מוגבל זמנית', alias: 'חלק מחברת אם', new: 'טרם נסרק'};
+const rank = {error: 0, pending: 1, limited: 2, partial: 2, new: 3, ok: 4, noboard: 5, alias: 6};
 const hm = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit'});
 function cadence(x) {
   if (x.state === 'alias') return '-';
