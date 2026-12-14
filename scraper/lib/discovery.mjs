@@ -7,7 +7,7 @@ import {listedAshbyRows} from './ashby-postings.mjs';
 import {collectComeetPublic} from './comeet-public.mjs';
 import {collectPhenom} from './phenom.mjs';
 const ISRAEL=/\bIsrael\b|ישראל|\bHaifa\b|Herzliya|Tel.?Aviv|Yokne.?am|Petah|Jerusalem|Raanana|Rehovot|Netanya|Caesarea|Kfar.?Saba|Ramat.?Gan|Giv.?at.?Shmuel|Givatayim|Or.?Yehuda|Nes.?Ziona|Rosh.?Ha.?ayin|Tirat.?Carmel|Omer|Misgav|Karmiel|Dimona|Binyamina|Hod.?Hasharon|Kiryat|Holon|Modiin|Migdal.?Haemek|Be.?er.?Sheva|Beersheba|חיפה|תל אביב|הרצליה|יקנעם|ירושלים|רחובות|נתניה|פתח תקווה|כפר סבא|גבעת שמואל|גבעתיים|אור יהודה|ראש העין|הוד השרון|באר שבע|מודיעין|נס ציונה|משגב|כרמיאל|דימונה|עומר|טירת כרמל/i;
-const RELEVANT=/flight test|test specialist|prototyp|lab technician|development technician|מעבדה|optics|optical|photonics|integration|\bintegrators?\b|אינטגרטור|אלקטרואופטיקה|אופטיקה|אינטגרציה|engineer|algorithm developer|signal analyst|design|verification|validation|fpga|firmware|hardware|electrical|electronics|embedded|מהנדס|מהנדסת|אלקטרוניקה|חשמל|בקרה|הנדסאי/i;
+const RELEVANT=/flight test|test specialist|prototyp|lab technician|development technician|מעבדה|optics|optical|photonics|integration|\bintegrators?\b|אינטגרטור|אלקטרואופטיקה|אופטיקה|אינטגרציה|engineer|algorithm developer|signal analyst|design|verification|validation|fpga|firmware|hardware|\bHW\b|system architect|hardware architect|chip architect|soc architect|electrical|electronics|embedded|מהנדס|מהנדסת|אלקטרוניקה|חשמל|בקרה|הנדסאי/i;
 export const isEngineeringTitle=title=>RELEVANT.test(title||'');
 export const isIsraeli=value=>ISRAEL.test(value||'');
 export function isIsraeliLocation(location){
