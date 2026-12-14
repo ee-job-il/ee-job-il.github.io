@@ -269,7 +269,10 @@ if (args.notify) {
   const pendingPath = join(STATE_DIR, 'notify-pending.json');
   const pending = new Set(readJSON(pendingPath, []) || []);
   // a fresh state would make every job look new; never alert on the first run
-  if (prevJobs.size) for (const j of publicJobs) if (j.f === nowIso) pending.add(j.id);
+  // Only genuinely new postings: a job the company published days ago and we only now
+  // found (e.g. after fixing a connector) is not news and would flood the phone.
+  const freshPost = j => !j.p || now - Date.parse(j.p) < 3 * DAY;
+  if (prevJobs.size) for (const j of publicJobs) if (j.f === nowIso && freshPost(j)) pending.add(j.id);
   const ready = publicJobs.filter(j => pending.has(j.id));
   if (ready.length && !quietNow()) {
     const result = await sendAlerts(ready, id => byId.get(id)?.name || id);
