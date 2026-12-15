@@ -43,3 +43,8 @@ test('jobs that name only non-EE degrees are removed',()=>assert.equal(classify(
 test('jobs that accept EE among several degrees are kept',()=>assert.notEqual(classify({title:'Embedded Software Engineer',description:'Requirements\nB.Sc. in Computer Science or Electrical Engineering\nC++ and embedded Linux',detailComplete:true}).fit,'irrelevant'));
 test('a generic engineering degree is kept',()=>assert.notEqual(classify({title:'Hardware Engineer',description:'דרישות\nתואר הנדסי B.Sc – חובה\nהכרת מעגלים אלקטרוניים',detailComplete:true}).fit,'irrelevant'));
 test('jobs without any degree requirement are kept',()=>assert.notEqual(classify({title:'FPGA Engineer',description:'Requirements\nVHDL and Verilog\nLab debugging',detailComplete:true}).fit,'irrelevant'));
+
+test('graduate title without a description is entry, from the title', () => {
+  const r = classify({title: 'System Engineer – PhD Graduates', description: '', detailComplete: false});
+  assert.equal(r.fit, 'entry');
+});

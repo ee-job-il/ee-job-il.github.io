@@ -196,6 +196,26 @@ for (const [id, job] of jobs) {
 
 const all = markDuplicates([...jobs.values()]);
 writeJSON(join(STATE_DIR, 'jobs.json'), all);
+// ---------- health watch: tell the site owner when a working company stops being scanned ----------
+const healthMessages = [];
+if (args.notify && !quietNow()) {
+  for (const source of sources) {
+    const st = sourceState[source.id], prev = prevSources[source.id] || {};
+    if (!st || source.aliasOf) continue;
+    const r = results.get(source.id);
+    const brokenFor = now - (Date.parse(st.incidentStartedAt || '') || now);
+    if (st.state === 'error' && st.lastSuccessAt && !st.healthAlertAt && brokenFor > 2 * 3600000) {
+      healthMessages.push(`⚠️ ${source.name} לא נסרקת מאז ${new Date(st.lastSuccessAt).toLocaleString('he-IL', {timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'})}: ${clip(st.message, 120)}`);
+      st.healthAlertAt = nowIso;
+    } else if (['ok', 'partial'].includes(st.state) && st.healthAlertAt) {
+      healthMessages.push(`✅ ${source.name} חזרה להיסרק`);
+      delete st.healthAlertAt;
+    }
+    // a sudden drop usually means the company changed its site and the reader needs fixing
+    if (r && ['ok', 'partial'].includes(r.state) && (prev.found || 0) >= 6 && (st.found || 0) < prev.found * 0.4)
+      healthMessages.push(`📉 ${source.name}: מספר המשרות ירד מ-${prev.found} ל-${st.found}. ייתכן שהאתר שלהם השתנה.`);
+  }
+}
 writeJSON(join(STATE_DIR, 'sources.json'), sourceState, true);
 
 // ---------- public files ----------
@@ -309,6 +329,13 @@ if (args.notify) {
     const result = await sendAlerts(ready, id => byId.get(id)?.name || id);
     console.log('alerts', result);
     pending.clear();
+  }
+  if (healthMessages.length) {
+    try {
+      const r = await fetch('https://ntfy.sh/', {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({topic: 'eejobil-admin', title: 'מצב הסריקה', message: healthMessages.slice(0, 12).join('\n'), click: 'https://ee-job-il.github.io/sources.html', tags: ['warning'], priority: 3})});
+      console.log('health alert', r.status, healthMessages.length);
+    } catch (e) { console.log('health alert failed', String(e)); }
   }
   // forget anything that is no longer listed
   writeJSON(pendingPath, [...pending].filter(id => publicJobs.some(j => j.id === id)));

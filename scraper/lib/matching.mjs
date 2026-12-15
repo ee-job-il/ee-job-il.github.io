@@ -40,7 +40,9 @@ export function classify(job) {
  else if(student){fit='student';reason='מיועדת לסטודנטים או להתמחות.';}
  else if(senior || /\bExperienced\b/i.test(title) || job.careerLevel==='experienced' || (minYears!==null && minYears>0)){fit='experienced';reason=minYears?`נדרשות לפחות ${minYears} שנות ניסיון לפי הטקסט שנאסף.`:'המעסיק מציין תפקיד מנוסה או מוביל.';}
  else if((qualitative||/resource for colleagues with less experience/i.test(text))&&!explicitZero&&(!graduate||professionalExperience)){fit='experienced';reason='נדרש ניסיון מקצועי או מעשי, אך מספר השנים לא צוין.';}
- else if(!full){fit='uncertain';reason='תיאור מלא לא נאסף. אי אפשר לקבוע התאמה ללא ניסיון.';}
+ // Without the full description, a title that names graduates is still the employer's own statement.
+ else if(!full&&/\b(new grad(?:uate)?s?|graduates?)\b/i.test(title)){fit='entry';reason='כותרת המשרה מיועדת לבוגרים. תיאור המשרה המלא לא נאסף, כדאי לבדוק את יתר הדרישות במקור.';}
+ else if(!full){fit='uncertain';reason='אתר החברה לא איפשר לקרוא את תיאור המשרה, ולכן אי אפשר לקבוע את דרישת הניסיון. פתחו את המודעה במקור.';}
  else if((explicitZero || graduate || optionalOnly) && (ee || !/computer science|מדעי המחשב|software engineering|mechanical engineering|הנדסת מכונות|civil engineering/i.test(text)) && !conditionalGraduate){fit='entry';reason=explicitZero?'הטקסט מאפשר מועמדות ללא ניסיון קודם. יש לבדוק גם את יתר הדרישות.':optionalOnly?(optionalExperience?'הניסיון מצוין כיתרון בלבד, ולא זוהתה דרישת ניסיון מחייבת. יש לבדוק גם את יתר הדרישות.':'בדרישות החובה מופיע רק תואר, בלי דרישת ניסיון. יש לבדוק גם את יתר הדרישות.'):job.careerLevel==='graduate'?'המעסיק מסווג את המשרה כמיועדת לבוגרים (New College Graduate).':'המשרה מיועדת לג׳וניור או לבוגרים, ולא זוהתה דרישת ניסיון מספרית.';}
  if(conditionalGraduate&&minYears===null){fit='uncertain';reason='אפשרות ללא ניסיון הוזכרה לבעלי תואר שני בלבד. יש לבדוק התאמה להשכלה וליתר הדרישות.';}
  if(experienceConflict){fit='uncertain';reason='נמצאו דרישות ניסיון סותרות. יש לבדוק את החלופות במודעה המקורית.';}
