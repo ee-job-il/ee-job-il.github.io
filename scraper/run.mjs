@@ -206,7 +206,9 @@ if (args.notify && !quietNow()) {
     if (!st || source.aliasOf) continue;
     const r = results.get(source.id);
     const brokenFor = now - (Date.parse(st.incidentStartedAt || '') || now);
-    if (st.state === 'error' && st.lastSuccessAt && !st.healthAlertAt && brokenFor > 2 * 3600000) {
+    // Workday-style rate limits come and go during the day; only a full day without a scan is worth a message.
+    const alertAfter = st.failureKind === 'rate_limit' ? 24 * 3600000 : 2 * 3600000;
+    if (st.state === 'error' && st.lastSuccessAt && !st.healthAlertAt && brokenFor > alertAfter) {
       healthMessages.push(`⚠️ ${source.name} לא נסרקת מאז ${new Date(st.lastSuccessAt).toLocaleString('he-IL', {timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'})}: ${clip(st.message, 120)}`);
       st.healthAlertAt = nowIso;
     } else if (['ok', 'partial'].includes(st.state) && st.healthAlertAt) {
