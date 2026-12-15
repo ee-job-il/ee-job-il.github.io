@@ -784,5 +784,10 @@
  "philips": {
   "kind": "phenom",
   "base": "https://www.careers.philips.com/global/en/"
+ },
+ "microsoft": {
+  "kind": "eightfold",
+  "host": "https://apply.careers.microsoft.com",
+  "domain": "microsoft.com"
  }
 }

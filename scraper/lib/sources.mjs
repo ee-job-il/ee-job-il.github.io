@@ -91,7 +91,8 @@ async function scanSourceInner(source) {
  if(source.id==='ethernity'){const r=await scanCompany(source,collectEthernity);if(r.state==='partial')r.message='כיסוי חלקי של עמודי משרות רשמיים בישראל. לוח המשרות חסום, והופעת העמודים בלוח הפעיל אינה מאומתת.';return r;}
  if(source.id==='ness')return scanCompany(source,collectNess);
  if(source.id==='google')return scanCompany(source,collectGoogle);
- if(source.id==='microsoft')return scanCompany(source,collectMicrosoft);
+ // Microsoft's full official board is on Eightfold; the Israel R&D site lists only a few jobs and is the fallback.
+ if(source.id==='microsoft'&&source.resolved?.kind!=='eightfold')return scanCompany(source,collectMicrosoft);
  if(source.id==='iai')source={...source,type:'iai'};
  if(source.aliasOf)return {sourceId:source.id,state:'alias',checkedAt:new Date().toISOString(),message:'המותג נכלל בסריקת החברה האם. המשרות מוצגות פעם אחת בלבד.',jobs:[],complete:false};
  if(['eightfold','phenom','comeet-public'].includes(source.resolved?.kind)){return collectDiscovered({...source,type:'discover'});}
