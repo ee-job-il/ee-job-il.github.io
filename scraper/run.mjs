@@ -157,7 +157,7 @@ for (const source of sources) {
       ...before,
       ...raw,
       url,
-      title: clip(raw.title, 300),
+      title: clip(String(raw.title).replace(/\\\//g, '/'), 300),
       location: clip(raw.location, 300),
       description: clip(raw.description, 20000),
       requirements: clip(raw.requirements, 8000),

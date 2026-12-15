@@ -135,7 +135,8 @@ function render(resetPaging = true) {
   for (const b of $('ages').querySelectorAll('button')) b.classList.toggle('on', b.dataset.age === age);
   const list = exp ? base.filter(j => j.g.includes(exp)) : base;
   if ($('sort').value === 'company') list.sort((a, b) => (companies.get(a.c)?.name || '').localeCompare(companies.get(b.c)?.name || '') || jobTime(b) - jobTime(a));
-  else list.sort((a, b) => jobTime(b) - jobTime(a));
+  // NEW jobs first (most recently found on top), then by date; same-day jobs by when we found them.
+  else list.sort((a, b) => isNew(b) - isNew(a) || (isNew(a) ? Date.parse(b.f) - Date.parse(a.f) : 0) || jobTime(b) - jobTime(a) || Date.parse(b.f) - Date.parse(a.f));
   $('count').textContent = `${list.length.toLocaleString('he-IL')} משרות בסינון שלך`;
   $('summary').textContent = [TILES.find(t => t[0] === exp)?.[1], $('reg').selectedOptions[0]?.textContent, catText()].filter(Boolean).join(' · ');
   const frag = document.createDocumentFragment();
