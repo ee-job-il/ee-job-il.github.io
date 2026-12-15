@@ -194,6 +194,8 @@ for (const [id, job] of jobs) {
   else if (!sources.some(s => s.id === job.sourceId)) jobs.delete(id);
 }
 
+// Every stored job is classified with the current rules, so a rule fix applies at once, also to companies that are blocked right now.
+for (const [id, j] of jobs) if (j.title) jobs.set(id, {...j, ...classify(j)});
 const all = markDuplicates([...jobs.values()]);
 writeJSON(join(STATE_DIR, 'jobs.json'), all);
 // ---------- health watch: tell the site owner when a working company stops being scanned ----------
