@@ -213,8 +213,8 @@ if (args.notify && !quietNow()) {
       healthMessages.push(`✅ ${source.name} חזרה להיסרק`);
       delete st.healthAlertAt;
     }
-    // a sudden drop usually means the company changed its site and the reader needs fixing
-    if (r && ['ok', 'partial'].includes(r.state) && (prev.found || 0) >= 6 && (st.found || 0) < prev.found * 0.4)
+    // a sudden drop in a complete scan usually means the company changed its site (a partial scan keeps the jobs it missed)
+    if (r && r.state === 'ok' && (prev.found || 0) >= 6 && (st.found || 0) < prev.found * 0.4)
       healthMessages.push(`📉 ${source.name}: מספר המשרות ירד מ-${prev.found} ל-${st.found}. ייתכן שהאתר שלהם השתנה.`);
   }
 }
