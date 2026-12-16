@@ -1,3 +1,4 @@
+// eejobil-push: separate from any other worker on the account.
 // Stores the devices that asked for job alerts from the site (Web Push subscriptions).
 // The scanner (GitHub Actions) reads them with SEND_TOKEN and sends the notifications itself.
 // Free Cloudflare Workers plan: one KV key holds all subscriptions, written only when someone subscribes.
