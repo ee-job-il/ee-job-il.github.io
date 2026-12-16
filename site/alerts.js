@@ -1,3 +1,4 @@
+import {markAdmin} from './admin-nav.js';
 import {loadData} from './data-source.js';
 import {PUSH_URL} from './push-config.js';
 const $ = id => document.getElementById(id);
@@ -36,7 +37,7 @@ else {
   if (sub) {
     try {
       const s = await call('/status', {endpoint: sub.endpoint});
-      if (s.subscribed) { setChecked('levels', s.groups); setChecked('cats', s.cats); showState(true); status(s.admin ? 'ההתראות פעילות במכשיר הזה (כולל התראות מנהל).' : 'ההתראות פעילות במכשיר הזה.'); }
+      if (s.subscribed) { if (s.admin) markAdmin(); setChecked('levels', s.groups); setChecked('cats', s.cats); showState(true); status(s.admin ? 'ההתראות פעילות במכשיר הזה (כולל התראות מנהל).' : 'ההתראות פעילות במכשיר הזה.'); }
     } catch {}
   }
 }
@@ -58,6 +59,7 @@ $('enable').addEventListener('click', async () => {
       sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey)});
     }
     const r = await call('/subscribe', {subscription: sub.toJSON(), groups, cats, ...(adminPin ? {adminPin} : {})});
+    if (r.admin) markAdmin();
     showState(true); localStorage.setItem('alertsOn', '1'); localStorage.removeItem('wantAlerts');
     status(r.admin ? 'מעולה! ההתראות פעילות, כולל התראות מנהל.' : 'מעולה! ההתראות פעילות. אפשר ללחוץ על "התראת ניסיון" כדי לבדוק.');
   } catch (e) { status(e.status === 403 ? 'קוד המנהל שגוי.' : e.status === 429 ? 'יותר מדי ניסיונות שגויים. נסו שוב בעוד שעה.' : 'ההפעלה נכשלה. נסו שוב בעוד דקה.'); }

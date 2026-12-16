@@ -1,3 +1,4 @@
+import './admin-nav.js';
 import {loadData} from './data-source.js';
 // All text is inserted with textContent; nothing from the data is parsed as HTML.
 const $ = id => document.getElementById(id);
