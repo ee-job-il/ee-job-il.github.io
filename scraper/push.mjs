@@ -3,7 +3,7 @@
 import {createHash} from 'node:crypto';
 import {buildPushPayload} from '@block65/webcrypto-web-push';
 
-export const PUSH_URL = process.env.PUSH_URL || 'https://eejobil-push.ee-job-il.workers.dev';
+export const PUSH_URL = process.env.PUSH_URL || 'https://eejobil-push.ahr795613.workers.dev';
 const MAX_PER_DEVICE = 8;
 export const sendToken = cfToken => createHash('sha256').update('eejobil-push:' + cfToken).digest('base64url');
 
