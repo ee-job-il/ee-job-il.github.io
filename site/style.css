@@ -240,3 +240,5 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,150,200,.16
 .top nav a.admin-link.off{border-color:#f59e0b;color:#fde68a;background:rgba(245,158,11,.12)}
 /* Phone rows: "לפרטים" on the right, the place on the left */
 @media (max-width:700px){.compact .card:not(.open) .loc::after{order:-1;margin-inline-start:0;margin-inline-end:auto}}
+/* Phone: lower number boxes */
+@media (max-width:700px){.hstats{gap:8px}.hstats button{padding:6px 4px;border-radius:12px}.hstats b{font-size:1.05rem}.hstats span{font-size:.7rem;display:block}}
