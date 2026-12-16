@@ -129,7 +129,7 @@ function card(j) {
   const markOpened = () => { n.classList.add('is-opened'); n.querySelector('.seenbadge').hidden = false; };
   if (opened.has(j.id)) markOpened();
   const onOpen = () => {
-    if (opened.has(j.id)) return;
+    if (opened.has(j.id) || document.body.classList.contains('compact') && !n.classList.contains('open') && matchMedia('(max-width:700px)').matches) return;
     opened.add(j.id); markOpened();
     const ids = new Set(jobs.map(x => x.id));
     localStorage.setItem('opened', JSON.stringify([...opened].filter(id => ids.has(id))));
@@ -137,7 +137,19 @@ function card(j) {
   for (const link of n.querySelectorAll('a[href]')) { link.addEventListener('click', onOpen); link.addEventListener('auxclick', onOpen); }
   const share = `https://ee-job-il.github.io/#job=${encodeURIComponent(j.id)}`;
   const level = TILES.find(t => t[0] === primaryGroup(j))?.[1];
-  n.querySelector('.wa').href = 'https://wa.me/?text=' + encodeURIComponent(`${j.t}\n${name} · ${j.l || 'ישראל'}${level ? '\nרמת ניסיון: ' + level : ''}\n${share}`);
+  const msg = `${j.t}\n${name} · ${j.l || 'ישראל'}${level ? '\nרמת ניסיון: ' + level : ''}`;
+  const wa = n.querySelector('.wa');
+  wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg + '\n' + share);
+  // On phones the share sheet keeps the message (a wa.me link from a home-screen app opens WhatsApp empty).
+  wa.addEventListener('click', e => {
+    if (!navigator.share || !matchMedia('(pointer:coarse)').matches) return;
+    e.preventDefault();
+    navigator.share({title: j.t, text: msg, url: share}).catch(() => {});
+  });
+  n.addEventListener('click', e => {
+    if (!document.body.classList.contains('compact') || !matchMedia('(max-width:700px)').matches || n.classList.contains('open') || e.target.closest('button,.wa,summary')) return;
+    e.preventDefault(); n.classList.add('open');
+  });
   const star = n.querySelector('.star');
   const paint = () => { const on = saved.has(j.id); star.textContent = on ? '★' : '☆'; star.setAttribute('aria-pressed', on); };
   paint();
@@ -202,6 +214,7 @@ function askLevel() {
 // The search box and filters fold into one line (closed by default on phones), so the jobs are right below the level tiles.
 function setFilters(open) {
   document.body.classList.toggle('fclosed', !open);
+  document.body.classList.remove('fpending');
   $('ftoggle').setAttribute('aria-expanded', String(open));
 }
 const catText = () => [...cats].map(c => catLabels.get(c)).join(' + ');
@@ -239,6 +252,9 @@ async function main() {
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   readState();
+  const setView = full => { document.body.classList.toggle('compact', !full); $('viewtoggle').textContent = full ? '☰ תצוגה מקוצרת' : '☰ תצוגה מלאה'; };
+  setView(localStorage.getItem('view') === 'full');
+  $('viewtoggle').addEventListener('click', () => { const full = document.body.classList.contains('compact'); localStorage.setItem('view', full ? 'full' : 'compact'); setView(full); });
   setLevels(false);
   $('lvtoggle').addEventListener('click', () => setLevels($('tiles').hidden));
   setFilters((localStorage.getItem('fopen') ?? (matchMedia('(min-width:701px)').matches ? '1' : '0')) === '1');

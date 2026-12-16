@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#14315e">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="fpending compact">
 <header class="top">
   <div class="wrap hero">
     <div>
@@ -28,9 +28,9 @@
 <main class="wrap">
   <p id="sharedbar" class="sharedbar" hidden>📩 משרה ששלחו לך <button type="button" id="showall">להצגת כל המשרות</button></p>
   <button type="button" id="lvtoggle" class="ftoggle" aria-expanded="false" aria-controls="tiles"><span>🎓 רמת ניסיון</span><span id="lvsum" class="fsum"></span><span class="chev" aria-hidden="true">▾</span></button>
-  <div class="tiles" id="tiles" role="radiogroup" aria-label="רמת ניסיון"></div>
+  <div class="tiles" id="tiles" role="radiogroup" aria-label="רמת ניסיון" hidden></div>
 
-  <button type="button" id="ftoggle" class="ftoggle" aria-expanded="true" aria-controls="fpanel"><span>🔍 חיפוש וסינון</span><span id="fsum" class="fsum"></span><span class="chev" aria-hidden="true">▾</span></button>
+  <button type="button" id="ftoggle" class="ftoggle" aria-expanded="false" aria-controls="fpanel"><span>🔍 חיפוש וסינון</span><span id="fsum" class="fsum"></span><span class="chev" aria-hidden="true">▾</span></button>
   <div id="fpanel">
   <section class="panel search" aria-label="חיפוש">
     <label class="grow">מה מחפשים?
@@ -60,6 +60,7 @@
   <div class="bar">
     <div><h2 id="count" aria-live="polite"></h2><p id="summary" class="muted"></p></div>
     <div class="bar-actions">
+      <button type="button" id="viewtoggle" class="viewtoggle">☰ תצוגה מלאה</button>
       <label class="check"><input type="checkbox" id="saved"> רק שמורות</label>
       <label class="inline">מיון <select id="sort"><option value="new">פורסמו לאחרונה</option><option value="company">לפי חברה</option></select></label>
       <button type="button" id="share" title="מעתיק קישור שפותח את האתר עם אותם מסננים">🔗 העתקת קישור לחיפוש</button>
