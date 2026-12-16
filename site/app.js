@@ -5,8 +5,8 @@ const DAY = 86400000;
 const PAGE = 40;
 const fmt = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric'});
 const fmtTime = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
-const TILES = [['', 'כל הרמות'], ['student', 'סטודנטים'], ['entry', 'ללא ניסיון'], ['oneTwo', '1–2 שנים'], ['threePlus', '+3 שנים'], ['unspecified', 'נדרש ניסיון · ללא שנים'], ['unknown', 'ניסיון לא ברור']];
-const FIT = {student: 'מתאימה לסטודנטים', entry: 'מתאימה לבוגרים ללא ניסיון', oneTwo: 'מתאימה ל-1–2 שנות ניסיון', threePlus: 'נדרש ניסיון של 3 שנים ומעלה', unspecified: 'נדרש ניסיון, מספר השנים לא צוין', unknown: 'דרישת הניסיון לא ברורה'};
+const TILES = [['', 'כל הרמות'], ['student', 'סטודנטים'], ['entry', 'ללא ניסיון'], ['oneTwo', '1–2 שנים'], ['threePlus', '+3 שנים'], ['unspecified', 'נדרש ניסיון · ללא שנים'], ['unknown', 'ניסיון לא ברור'], ['blocked', 'לא סווגו · תיאור חסום']];
+const FIT = {student: 'מתאימה לסטודנטים', entry: 'מתאימה לבוגרים ללא ניסיון', oneTwo: 'מתאימה ל-1–2 שנות ניסיון', threePlus: 'נדרש ניסיון של 3 שנים ומעלה', unspecified: 'נדרש ניסיון, מספר השנים לא צוין', unknown: 'דרישת הניסיון לא ברורה', blocked: 'לא סווגה: אתר החברה לא איפשר לקרוא את תיאור המשרה. פתחו את המודעה במקור'};
 const REGIONS = {
   north: /haifa|חיפה|yokneam|יקנעם|nazareth|נצרת|karmiel|כרמיאל|migdal|מגדל העמק|tirat|טירת|misgav|משגב|caesarea|קיסריה|nesher|נשר|afula|עפולה|kiryat (?:shmona|bialik|ata|motzkin)|matam|מת"ם|bar.?lev|zichron|זכרון|maalot|מעלות|tefen|תפן|acre|עכו|nahariya|נהריה|binyamina|בנימינה/i,
   center: /tel.?aviv|תל.?אביב|ramat.?gan|רמת.?גן|petah|petach|פתח|holon|חולון|rishon|ראשון|rehovot|רחובות|ness.?ziona|נס.?ציונה|bnei.?brak|בני.?ברק|or.?yehuda|אור.?יהודה|airport city|קריית שדה התעופה|givatayim|גבעתיים|lod|לוד|ramla|רמלה|yavne|יבנה|shoham|שוהם|rosh.?ha.?ayin|ראש.?העין|modiin|מודיעין|bat.?yam|בת.?ים|givat.?shmuel|yehud|יהוד|kiryat ono|קריית אונו|ashdod|אשדוד/i,

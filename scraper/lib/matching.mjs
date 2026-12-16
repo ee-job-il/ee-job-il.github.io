@@ -63,6 +63,8 @@ export function experienceGroup(job){if(job.fit==='student')return 'student';if(
 // an explicit ceiling stays open ended; absent years never invent a range.
 export function experienceGroups(job){
  if(job.fit==='student')return ['student'];
+ // The employer's site did not let us read the description: shown in its own group, not as "unclear".
+ if(job.fit==='uncertain'&&job.detailComplete===false&&plain(job.description||'').length<100)return ['blocked'];
  if(job.fit==='uncertain'||job.fit==='irrelevant')return ['unknown'];
  const groups=job.fit==='entry'?['entry']:[];
  if(Number.isFinite(job.minYears)){
