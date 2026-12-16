@@ -17,6 +17,8 @@ const REGIONS = {
 
 let jobs = [], companies = new Map(), shown = PAGE, exp = '', age = '', cats = new Set(), catLabels = new Map();
 const saved = new Set(JSON.parse(localStorage.getItem('saved') || '[]'));
+// Jobs whose ad was opened on this device; kept on this device only.
+const opened = new Set(JSON.parse(localStorage.getItem('opened') || '[]'));
 
 function israelDay(t) {
   const [d, m, y] = fmt.format(t).split('.').map(Number);
@@ -119,6 +121,15 @@ function card(j) {
   const ul = n.querySelector('.evidence');
   for (const line of j.e || []) { const li = document.createElement('li'); li.textContent = line; li.dir = 'auto'; ul.append(li); }
   const ex = n.querySelector('.excerpt'); ex.textContent = j.d || ''; ex.dir = 'auto';
+  const markOpened = () => { n.classList.add('is-opened'); n.querySelector('.seenbadge').hidden = false; };
+  if (opened.has(j.id)) markOpened();
+  const onOpen = () => {
+    if (opened.has(j.id)) return;
+    opened.add(j.id); markOpened();
+    const ids = new Set(jobs.map(x => x.id));
+    localStorage.setItem('opened', JSON.stringify([...opened].filter(id => ids.has(id))));
+  };
+  for (const link of n.querySelectorAll('a[href]')) { link.addEventListener('click', onOpen); link.addEventListener('auxclick', onOpen); }
   const star = n.querySelector('.star');
   const paint = () => { const on = saved.has(j.id); star.textContent = on ? '★' : '☆'; star.setAttribute('aria-pressed', on); };
   paint();
