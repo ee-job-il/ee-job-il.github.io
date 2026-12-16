@@ -91,7 +91,7 @@ function renderTiles(base) {
     const l = document.createElement('span'); l.textContent = label;
     const n = document.createElement('b'); n.textContent = (counts[id] || 0).toLocaleString('he-IL');
     b.append(l, n);
-    b.addEventListener('click', () => { exp = id; render(); });
+    b.addEventListener('click', () => { exp = id; setLevels(false); render(); });
     return b;
   }));
 }
@@ -114,6 +114,8 @@ function card(j) {
   n.querySelector('.seen-label').textContent = dateLabel(j) + (j.st === 'stale' ? ' · לא אומתה מול אתר החברה ב-12 השעות האחרונות' : '');
   n.querySelector('.seen-date').textContent = 'נבדקה ' + fmtTime.format(Date.parse(j.s));
   if (isNew(j)) { n.querySelector('.newbadge').hidden = false; n.classList.add('is-new'); }
+  const openDays = jobTime(j) ? israelDay(Date.now()) - israelDay(jobTime(j)) : 0;
+  if (openDays > 30) { const o = n.querySelector('.oldtag'); o.hidden = false; o.textContent = `⏳ המשרה פתוחה כבר ${openDays} ימים · ייתכן שהגיוס כבר בשלבים מתקדמים`; }
   const g = primaryGroup(j);
   const box = n.querySelector('.fitbox'); box.dataset.g = g;
   n.querySelector('.fit-title').textContent = FIT[g] + (j.y ? ` · ${j.y}` : '');
@@ -153,6 +155,8 @@ function render(resetPaging = true) {
   // NEW jobs first (most recently found on top), then by date; same-day jobs by when we found them.
   else list.sort((a, b) => isNew(b) - isNew(a) || (isNew(a) ? Date.parse(b.f) - Date.parse(a.f) : 0) || jobTime(b) - jobTime(a) || Date.parse(b.f) - Date.parse(a.f));
   $('count').textContent = `${list.length.toLocaleString('he-IL')} משרות בסינון שלך`;
+  const tile = TILES.find(t => t[0] === exp);
+  $('lvsum').textContent = `${tile?.[1] || 'כל הרמות'} · ${list.length.toLocaleString('he-IL')} משרות`;
   const ageTxt = age ? $('ages').querySelector(`[data-age="${age}"]`)?.textContent : '';
   $('fsum').textContent = [$('q').value.trim() && `"${$('q').value.trim()}"`, catText(), $('co').value && $('co').selectedOptions[0]?.textContent.replace(/ \(\d+\)$/, ''), $('reg').value && $('reg').selectedOptions[0]?.textContent, ageTxt].filter(Boolean).join(' · ') || 'הכל';
   $('summary').textContent = [TILES.find(t => t[0] === exp)?.[1], $('reg').selectedOptions[0]?.textContent, catText()].filter(Boolean).join(' · ');
@@ -162,6 +166,20 @@ function render(resetPaging = true) {
   $('more').hidden = list.length <= shown;
 }
 
+// The experience tiles stay folded into one line; they open only when someone wants to change level.
+function setLevels(open) {
+  $('tiles').hidden = !open;
+  $('lvtoggle').setAttribute('aria-expanded', String(open));
+}
+// First visit: ask about experience once, so the list opens on jobs that fit.
+function askLevel() {
+  const d = $('onboard');
+  if (localStorage.getItem('onboarded') || location.hash || /(^|&)exp=/.test(localStorage.getItem('filters') || '') || !d.showModal) return;
+  const done = value => { localStorage.setItem('onboarded', '1'); exp = value; render(); };
+  d.addEventListener('click', e => { const b = e.target.closest('button[data-exp]'); if (b) { d.close(); done(b.dataset.exp); } });
+  d.addEventListener('cancel', () => done(exp));
+  d.showModal();
+}
 // The search box and filters fold into one line (closed by default on phones), so the jobs are right below the level tiles.
 function setFilters(open) {
   document.body.classList.toggle('fclosed', !open);
@@ -202,9 +220,12 @@ async function main() {
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   readState();
+  setLevels(false);
+  $('lvtoggle').addEventListener('click', () => setLevels($('tiles').hidden));
   setFilters((localStorage.getItem('fopen') ?? (matchMedia('(min-width:701px)').matches ? '1' : '0')) === '1');
   $('ftoggle').addEventListener('click', () => { const open = $('ftoggle').getAttribute('aria-expanded') !== 'true'; setFilters(open); localStorage.setItem('fopen', open ? '1' : '0'); });
   render();
+  askLevel();
   // Excerpts and evidence arrive after the list is on screen.
   loadData('details').then(details => {
     for (const j of jobs) { const x = details[j.id]; if (x) { j.d = x[0]; j.e = x[1]; j._hay = null; } }

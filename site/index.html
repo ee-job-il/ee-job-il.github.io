@@ -26,6 +26,7 @@
 </header>
 
 <main class="wrap">
+  <button type="button" id="lvtoggle" class="ftoggle" aria-expanded="false" aria-controls="tiles"><span>🎓 רמת ניסיון</span><span id="lvsum" class="fsum"></span><span class="chev" aria-hidden="true">▾</span></button>
   <div class="tiles" id="tiles" role="radiogroup" aria-label="רמת ניסיון"></div>
 
   <button type="button" id="ftoggle" class="ftoggle" aria-expanded="true" aria-controls="fpanel"><span>🔍 חיפוש וסינון</span><span id="fsum" class="fsum"></span><span class="chev" aria-hidden="true">▾</span></button>
@@ -69,6 +70,18 @@
   <button type="button" id="more" class="more" hidden>הצג עוד משרות</button>
 </main>
 
+<dialog id="onboard" aria-labelledby="ob-title">
+  <h2 id="ob-title">כמה ניסיון יש לך?</h2>
+  <p class="muted">נציג לך קודם את המשרות שמתאימות לך. אפשר לשנות בכל רגע בשורה "רמת ניסיון".</p>
+  <div class="ob-choices">
+    <button type="button" data-exp="student">🎓 אני סטודנט/ית</button>
+    <button type="button" data-exp="entry">🌱 בוגר/ת, ללא ניסיון</button>
+    <button type="button" data-exp="oneTwo">1–2 שנות ניסיון</button>
+    <button type="button" data-exp="threePlus">3 שנים ומעלה</button>
+    <button type="button" data-exp="" class="ob-all">הצג את כל המשרות</button>
+  </div>
+</dialog>
+
 <template id="card">
   <li class="card">
     <div class="card-top">
@@ -79,6 +92,7 @@
     </div>
     <h3><a class="title" target="_blank" rel="noopener noreferrer nofollow"></a></h3>
     <p class="loc"></p>
+    <p class="oldtag" hidden></p>
     <p class="seen"><span class="seen-label"></span><span class="seen-date"></span></p>
     <div class="fitbox">
       <b class="fit-title"></b>
