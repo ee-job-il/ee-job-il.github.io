@@ -196,3 +196,22 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,150,200,.16
 
 /* admin alert log */
 .alog{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 12px}.alog time{color:#facc15;font-weight:700;font-size:.9rem}.alog-lines{margin:6px 0 0;padding-inline-start:18px;line-height:1.6}.alog-now{margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.alog-now summary{cursor:pointer;font-weight:700}
+
+/* Header: student headline, big search, quick chips and live numbers */
+.top .hero2{display:block;padding-top:14px;padding-bottom:26px;text-align:center}
+.hero2 .hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;text-align:start}
+.hero2 .kicker{margin:0}
+.hero2 h1{font-size:2.1rem;line-height:1.2;margin:18px 0 16px;color:#fff}
+.hsearch{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:6px 14px 6px 6px;max-width:620px;margin:0 auto 12px}
+.hsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#0b1220;font:inherit;font-size:1rem;padding:10px 0}
+.hsearch input::placeholder{color:#64748b}
+.hsearch button{background:#facc15;color:#0b1220;border:0;border-radius:12px;padding:10px 20px;font:inherit;font-weight:800;cursor:pointer}
+.qc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+.qc button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);color:#e2e8f0;border-radius:999px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+.qc button:hover{border-color:#facc15}
+.hstats{display:flex;justify-content:center;gap:12px}
+.hstats div{background:rgba(255,255,255,.07);border:1px solid rgba(250,204,21,.35);border-radius:14px;padding:12px 18px;min-width:110px}
+.hstats b{display:block;color:#facc15;font-size:1.6rem;font-weight:800}
+.hstats span{color:#c7d6f2;font-size:.85rem}
+@media (max-width:700px){.hero2 h1{font-size:1.6rem}.hstats{gap:8px}.hstats div{min-width:0;flex:1;padding:8px 6px}.hstats b{font-size:1.15rem}.hstats span{font-size:.75rem}.qc button{font-size:.82rem;padding:5px 11px}}
+@media (max-width:700px){.hero2 nav{width:100%;flex-wrap:wrap}.hero2 nav a{padding:6px 9px;font-size:.8rem;white-space:nowrap}}

@@ -10,8 +10,7 @@
 <meta property="og:site_name" content="משרות הנדסת חשמל בישראל">
 <meta property="og:title" content="משרות הנדסת חשמל, שבבים וחומרה בישראל">
 <meta property="og:description" content="משרות מעשרות חברות במקום אחד, מתעדכן כל כמה דקות. גם משרות לסטודנטים ולבוגרים ללא ניסיון.">
-<meta property="og:url" content="https://ee-job-il.github.io/">
-<meta property="og:image" content="https://ee-job-il.github.io/og-image.jpg">
+<meta property="og:image" content="https://ee-job-il.github.io/og-image.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,13 +25,15 @@
 </head>
 <body class="fpending compact">
 <header class="top">
-  <div class="wrap hero">
-    <div>
+  <div class="wrap hero2">
+    <div class="hrow">
       <p class="kicker"><img src="logo.svg?v=2" alt="" class="klogo"> הנדסת חשמל, שבבים וחומרה</p>
-      <h1><em>המשרה הבאה שלך</em> מחכה כאן.</h1>
-      <p class="sub">משרות <span id="cocount">מעשרות חברות</span> במקום אחד, מתעדכן כל כמה דקות. בוחרים רמת ניסיון ומגישים ישר לחברה.</p>
+      <nav><a href="index.html" aria-current="page">משרות</a><a href="alerts.html">התראות</a><a href="sources.html">מצב החיבורים</a><a href="about.html">איך זה עובד</a></nav>
     </div>
-    <nav><a href="index.html" aria-current="page">משרות</a><a href="alerts.html">התראות</a><a href="sources.html">מצב החיבורים</a><a href="about.html">איך זה עובד</a></nav>
+    <h1>המשרה הראשונה שלך<br><em>בהנדסת חשמל</em> מתחילה כאן</h1>
+    <form class="hsearch" id="hsearch" role="search"><span aria-hidden="true">🔍</span><input id="hq" type="search" placeholder="משרה, חברה או תחום" autocomplete="off" aria-label="חיפוש משרה"><button type="submit">חיפוש</button></form>
+    <div class="qc" id="qc"><button type="button" data-exp="student">🎓 סטודנטים</button><button type="button" data-exp="entry">🌱 ללא ניסיון</button><button type="button" data-q="FPGA">FPGA</button><button type="button" data-q="Verification">Verification</button><button type="button" data-q="Board">Board Design</button><button type="button" data-q="RF">RF</button></div>
+    <div class="hstats"><div><b id="hs-total">–</b><span>משרות פתוחות</span></div><div><b id="hs-new">–</b><span>חדשות היום</span></div><div><b id="hs-entry">–</b><span>לסטודנטים ובוגרים</span></div></div>
   </div>
 </header>
 

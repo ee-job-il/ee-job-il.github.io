@@ -170,6 +170,7 @@ function card(j) {
 }
 
 function render(resetPaging = true) {
+  if (document.activeElement !== $('hq')) $('hq').value = $('q').value;
   if (resetPaging) shown = PAGE;
   $('catsum').textContent = cats.size ? catText() : 'כל התחומים';
   writeState();
@@ -253,7 +254,10 @@ async function main() {
     const ok = s.filter(x => x.state === 'ok' || x.state === 'partial').length;
     $('meta').textContent = `עודכן ${fmtTime.format(Date.parse(m.generatedAt))} · ${m.jobs.toLocaleString('he-IL')} משרות מ-${m.companies} חברות · ${ok} מתוך ${s.length} חיבורים פעילים`;
     // Count only companies that have jobs on the site right now.
-    $('cocount').textContent = `מ-${new Set(jobs.map(x => x.c)).size} חברות`;
+    const he = n => n.toLocaleString('he-IL');
+    $('hs-total').textContent = he(jobs.length);
+    $('hs-new').textContent = he(jobs.filter(isNew).length);
+    $('hs-entry').textContent = he(jobs.filter(x => x.g.includes('student') || x.g.includes('entry')).length);
     const usedCats = new Set(jobs.flatMap(x => x.cat));
     fillCats(m.categories.filter(c => usedCats.has(c.id)).map(c => [c.id, c.label]));
     const counts = jobs.reduce((a, x) => (a[x.c] = (a[x.c] || 0) + 1, a), {});
@@ -285,6 +289,15 @@ async function main() {
   }).catch(() => {});
   let t;
   $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 200); });
+  // The big search in the header drives the same search box as the filters, then jumps to the results.
+  const toResults = () => $('count').scrollIntoView({behavior: 'smooth', block: 'start'});
+  $('hq').addEventListener('input', () => { $('q').value = $('hq').value; clearTimeout(t); t = setTimeout(render, 200); });
+  $('hsearch').addEventListener('submit', e => { e.preventDefault(); $('q').value = $('hq').value; render(); toResults(); });
+  $('qc').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.exp) { exp = b.dataset.exp; $('q').value = $('hq').value = ''; } else { $('q').value = $('hq').value = b.dataset.q; }
+    render(); toResults();
+  });
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') render(); });
   $('go').addEventListener('click', () => render());
   for (const id of ['co', 'reg', 'sort', 'saved']) $(id).addEventListener('change', () => render());
@@ -292,12 +305,14 @@ async function main() {
   $('reset').addEventListener('click', () => { for (const id of ['q', 'co', 'reg']) $(id).value = ''; cats.clear(); for (const b of $('catlist').querySelectorAll('input')) b.checked = false; exp = ''; age = ''; $('sort').value = 'new'; $('saved').checked = false; render(); });
   document.addEventListener('click', e => { if (!$('catbox').contains(e.target)) $('catbox').open = false; });
   // Share the whole site (not one job) with friends.
+  // A link of its own, so WhatsApp builds a fresh preview with the logo instead of an old cached one.
+  const SITE_SHARE = 'https://ee-job-il.github.io/?s=1';
   const siteText = 'אתר משרות להנדסת חשמל, שבבים וחומרה בישראל ⚡\nמשרות מעשרות חברות במקום אחד, כולל משרות לסטודנטים ולבוגרים ללא ניסיון.\n\n';
-  $('share').href = 'https://wa.me/?text=' + encodeURIComponent(siteText + 'https://ee-job-il.github.io/');
+  $('share').href = 'https://wa.me/?text=' + encodeURIComponent(siteText + SITE_SHARE);
   $('share').addEventListener('click', e => {
     if (!navigator.share || !matchMedia('(pointer:coarse)').matches) return;
     e.preventDefault();
-    navigator.share({text: siteText, url: 'https://ee-job-il.github.io/'}).catch(() => {});
+    navigator.share({text: siteText, url: SITE_SHARE}).catch(() => {});
   });
   $('more').addEventListener('click', () => { shown += PAGE; render(false); });
 }
