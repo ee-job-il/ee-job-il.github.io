@@ -251,6 +251,8 @@ async function main() {
     jobs = j; companies = new Map(s.map(x => [x.id, x]));
     const ok = s.filter(x => x.state === 'ok' || x.state === 'partial').length;
     $('meta').textContent = `עודכן ${fmtTime.format(Date.parse(m.generatedAt))} · ${m.jobs.toLocaleString('he-IL')} משרות מ-${m.companies} חברות · ${ok} מתוך ${s.length} חיבורים פעילים`;
+    // Count only companies that have jobs on the site right now.
+    $('cocount').textContent = `מ-${new Set(jobs.map(x => x.c)).size} חברות`;
     const usedCats = new Set(jobs.flatMap(x => x.cat));
     fillCats(m.categories.filter(c => usedCats.has(c.id)).map(c => [c.id, c.label]));
     const counts = jobs.reduce((a, x) => (a[x.c] = (a[x.c] || 0) + 1, a), {});
