@@ -17,8 +17,11 @@ for (const c of m.categories) {
   const l = document.createElement('label'), i = document.createElement('input');
   i.type = 'checkbox'; i.value = c.id; l.append(i, ' ' + c.label); $('cats').append(l);
 }
+// The 20 fields stay folded; the line shows what is chosen.
+const catSummary = () => { const n = $('cats').querySelectorAll('input:checked').length; $('catsum').textContent = `בחירת תחומים · כרגע: ${n ? n + ' תחומים נבחרו' : 'כל התחומים'}`; };
+$('cats').addEventListener('change', catSummary);
 const checked = id => [...$(id).querySelectorAll('input:checked')].map(i => i.value);
-const setChecked = (id, values) => { for (const i of $(id).querySelectorAll('input')) i.checked = values.includes(i.value); };
+const setChecked = (id, values) => { for (const i of $(id).querySelectorAll('input')) i.checked = values.includes(i.value); catSummary(); };
 
 async function call(path, body) {
   const r = await fetch(PUSH_URL + path, {method: body ? 'POST' : 'GET', headers: body ? {'Content-Type': 'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
@@ -58,7 +61,10 @@ $('enable').addEventListener('click', async () => {
       const {publicKey} = await call('/vapid');
       sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey)});
     }
-    const r = await call('/subscribe', {subscription: sub.toJSON(), groups, cats, ...(adminPin ? {adminPin} : {})});
+    const adminToken = localStorage.getItem('adminToken') || undefined;
+    const r = await call('/subscribe', {subscription: sub.toJSON(), groups, cats, ...(adminPin ? {adminPin} : {adminToken})});
+    if (r.adminToken) localStorage.setItem('adminToken', r.adminToken);
+    localStorage.setItem('alertChoice', JSON.stringify({groups, cats}));
     if (r.admin) markAdmin();
     showState(true); localStorage.setItem('alertsOn', '1'); localStorage.removeItem('wantAlerts');
     status(r.admin ? 'מעולה! ההתראות פעילות, כולל התראות מנהל.' : 'מעולה! ההתראות פעילות. אפשר ללחוץ על "התראת ניסיון" כדי לבדוק.');

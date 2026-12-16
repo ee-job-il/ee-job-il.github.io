@@ -231,3 +231,12 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,150,200,.16
 @media (max-width:700px){.hstats button{min-width:0;flex:1;padding:8px 6px}}
 /* Phone: one-line headline and one scrolling row of topic buttons */
 @media (max-width:700px){.hero2 h1{font-size:min(1.3rem,4.15vw);margin:14px 0 12px;white-space:nowrap}.hero2 h1 br{display:none}.qc{display:flex;flex-wrap:nowrap}}
+/* Folded fields on the alerts page */
+.catfold{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 16px;background:rgba(255,255,255,.03)}
+.catfold summary{cursor:pointer;font-weight:700}
+.catfold[open] summary{margin-bottom:10px}
+/* Admin badge (only on the admin's device) */
+.top nav a.admin-link.ok{border-color:#22c55e;color:#bbf7d0;background:rgba(34,197,94,.12)}
+.top nav a.admin-link.off{border-color:#f59e0b;color:#fde68a;background:rgba(245,158,11,.12)}
+/* Phone rows: "לפרטים" on the right, the place on the left */
+@media (max-width:700px){.compact .card:not(.open) .loc::after{order:-1;margin-inline-start:0;margin-inline-end:auto}}

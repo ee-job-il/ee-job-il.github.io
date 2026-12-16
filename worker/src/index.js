@@ -43,7 +43,10 @@ export default {
         const groups = (body.groups || []).filter(g => GROUPS.includes(g)).slice(0, 5);
         const cats = (body.cats || []).filter(c => typeof c === 'string' && c.length < 80).slice(0, 40);
         const subs = await loadSubs(env), id = await sha256(body.subscription.endpoint);
-        let admin = !!subs[id]?.admin;
+        let admin = !!subs[id]?.admin, adminToken;
+        // A device that once entered the admin code keeps a token, so it is made admin again if its push address changes.
+        const tokens = JSON.parse(await env.SUBS.get('adminTokens') || '[]');
+        if (!admin && typeof body.adminToken === 'string' && tokens.includes(await sha256('tok:' + body.adminToken))) admin = true;
         if (body.adminPin) {
           // Guessing protection: after 5 wrong codes in an hour, admin sign-up is locked for that hour.
           const fails = Number(await env.SUBS.get('pinFails')) || 0;
@@ -52,12 +55,14 @@ export default {
           if (!stored) await env.SUBS.put('adminPin', pin);
           else if (stored !== pin) { await env.SUBS.put('pinFails', String(fails + 1), {expirationTtl: 3600}); return json({error: 'wrong pin'}, 403); }
           admin = true;
+          adminToken = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
+          await env.SUBS.put('adminTokens', JSON.stringify([await sha256('tok:' + adminToken), ...tokens].slice(0, 10)));
         }
         if (!groups.length && !admin) return json({error: 'choose a level'}, 400);
         if (!subs[id] && Object.keys(subs).length >= 5000) return json({error: 'full'}, 503);
         subs[id] = {subscription: {endpoint: body.subscription.endpoint, keys: body.subscription.keys}, groups, cats, admin, at: new Date().toISOString()};
         await saveSubs(env, subs);
-        return json({ok: true, admin});
+        return json({ok: true, admin, ...(adminToken ? {adminToken} : {})});
       }
 
       if (url.pathname === '/unsubscribe' && request.method === 'POST') {

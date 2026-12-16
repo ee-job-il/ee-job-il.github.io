@@ -1,7 +1,7 @@
-import {markAdmin} from './admin-nav.js';
+import {rememberAdmin} from './admin-nav.js';
 import {loadData} from './data-source.js';
 // Opening the log (for example from an admin alert) also puts the link in the menu on this device.
-markAdmin();
+rememberAdmin();
 const $ = id => document.getElementById(id);
 const fmt = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
