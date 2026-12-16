@@ -86,7 +86,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          sleep 480
+          sleep 200
           mine=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --jq .created_at)
           # A queued run, or a newer running one, will start the next scan itself.
           others=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/scan.yml/runs?per_page=20" \

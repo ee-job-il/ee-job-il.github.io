@@ -301,8 +301,10 @@ const publicSources = sources.map(s => {
       ? {state: 'limited', message: 'האתר מגביל כרגע את קצב הבדיקות (HTTP 429). המשרות מהסריקה המוצלחת האחרונה ממשיכות להופיע, וננסה שוב בזמן שהאתר מבקש.'}
       : {state: st.state || 'new', message: st.message || ''}), checkedAt: st.checkedAt || null,
     lastSuccessAt: st.lastSuccessAt || null, nextRetryAt: st.nextRetryAt || null,
-    // minutes between scans; 0 = every run (about every 10 minutes)
+    // minutes between scans; 0 = every run (about every 5 minutes)
     every: scanGapMin(s),
+    // Eightfold boards also get a one-request check for new postings on every run
+    quick: s.resolved?.kind === 'eightfold' && scanGapMin(s) === 25,
     jobs: publicJobs.filter(j => j.c === s.id).length,
   };
 });

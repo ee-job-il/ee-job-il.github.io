@@ -6,7 +6,7 @@ const rank = {error: 0, pending: 1, limited: 2, partial: 2, new: 3, ok: 4, noboa
 const hm = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit'});
 function cadence(x) {
   if (x.state === 'alias') return '-';
-  const every = x.every === undefined ? null : x.every === 0 ? 'כל 10 דקות' : x.every <= 30 ? 'כל 30 דקות' : 'כל שעה';
+  const every = x.every === undefined ? null : x.every === 0 ? 'כל 5 דקות' : x.quick ? 'משרות חדשות: כל 5 דקות · סריקה מלאה: כל 30 דקות' : x.every <= 30 ? 'כל 30 דקות' : 'כל שעה';
   const next = Date.parse(x.nextRetryAt || '');
   const wait = next > Date.now() ? `ניסיון הבא ב-${hm.format(next)}` : '';
   return [every, wait].filter(Boolean).join(' · ') || '-';
