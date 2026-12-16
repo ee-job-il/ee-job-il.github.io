@@ -16,7 +16,7 @@ import {sources, scanSource} from './lib/sources.mjs';
 import {withCollectionBudget} from './lib/collection-budget.mjs';
 import {classify, experienceGroups, experienceLabel} from './lib/matching.mjs';
 import {preservePublication, publicationTime} from './lib/job-dates.mjs';
-import {collectionPolicy, deferredCollection} from './lib/source-policy.mjs';
+import {collectionPolicy, deferredCollection, failureKind} from './lib/source-policy.mjs';
 import {markDuplicates} from './lib/job-tools.mjs';
 import {categories} from './lib/categories.mjs';
 import {sendAlerts, quietNow} from './notify.mjs';
@@ -122,6 +122,12 @@ async function worker() {
 await Promise.all(Array.from({length: CONCURRENCY}, worker));
 
 // ---------- merge ----------
+// When several unrelated sites that worked last time refuse us (403/captcha) in the same run, the block is on
+// this run's GitHub server address, not on us at each site. Those sites are simply tried again on a later run.
+const runnerBlocked = new Set([...results].filter(([id, r]) => r.state === 'error' && failureKind(r.message) === 'access'
+  && ['ok', 'partial'].includes(prevSources[id]?.state)).map(([id]) => id));
+if (runnerBlocked.size < 4) runnerBlocked.clear();
+else console.log('runner-wide access block', [...runnerBlocked].join(','));
 const jobs = new Map(prevJobs);
 const sourceState = {...prevSources};
 for (const source of sources) {
@@ -134,6 +140,7 @@ for (const source of sources) {
   }
   const ok = r.state === 'ok' || r.state === 'partial';
   const policy = collectionPolicy(r, prev, now);
+  if (runnerBlocked.has(source.id)) policy.nextRetryAt = new Date(now + 20 * 60000).toISOString();
   sourceState[source.id] = {
     ...prev, ...policy,
     state: r.state,
@@ -214,7 +221,7 @@ if (args.notify && !quietNow()) {
     const brokenFor = now - (Date.parse(st.incidentStartedAt || '') || now);
     // Workday-style rate limits come and go during the day; only a full day without a scan is worth a message.
     const alertAfter = st.failureKind === 'rate_limit' ? 24 * 3600000 : 2 * 3600000;
-    if (st.state === 'error' && st.lastSuccessAt && !st.healthAlertAt && brokenFor > alertAfter) {
+    if (st.state === 'error' && st.lastSuccessAt && !st.healthAlertAt && brokenFor > alertAfter && (st.consecutiveFailures || 0) >= 3) {
       healthMessages.push(`⚠️ ${source.name} לא נסרקת מאז ${new Date(st.lastSuccessAt).toLocaleString('he-IL', {timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'})}: ${clip(st.message, 120)}`);
       st.healthAlertAt = nowIso;
     } else if (['ok', 'partial'].includes(st.state) && st.healthAlertAt) {
