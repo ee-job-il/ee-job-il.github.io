@@ -74,6 +74,15 @@ const CHIPS = {
   Verification: /verif|\bdv\b|formal|וריפיקציה/i,
   Board: /\bboard\b|\bpcb\b|schematic|\bhardware (design )?engineer\b|\bhw (design )?engineer\b|מהנדס.? חומרה|תכנון חומרה|מתכנן.? חומרה|כרטיסים/i,
   RF: /\brf\b|\bradio\b|antenna|microwave|mmwave|\bradar\b|אנטנ|רדיו|מיקרוגל/i,
+  ASIC: /\basic\b|logic design|digital design|\brtl\b|microarchitect|תכנון לוגי/i,
+  Physical: /physical design|\blayout\b|\bpnr\b|place.{0,5}route|\bsta\b|תכנון פיזי/i,
+  Embedded: /embedded|firmware|\bfw\b|\bbsp\b|device driver|קושחה|משובצ/i,
+  Analog: /\banalog|mixed.?signal|אנלוג/i,
+  DFT: /\bdft\b|design for test/i,
+  Validation: /validation|\btest(ing)?\b|בדיקות|ולידציה/i,
+  Algo: /algorithm|signal processing|\bdsp\b|image processing|אלגוריתמ|עיבוד אותות/i,
+  Optics: /optic|photonic|\blaser|אופטי|לייזר/i,
+  Tech: /technician|טכנאי|הנדסאי/i,
 };
 let chip = '';
 function baseFiltered() {
