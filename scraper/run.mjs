@@ -20,7 +20,7 @@ import {collectionPolicy, deferredCollection, failureKind} from './lib/source-po
 import {locationWithCity} from './lib/city.mjs';
 import {markDuplicates} from './lib/job-tools.mjs';
 import {categories} from './lib/categories.mjs';
-import {sendAlerts, quietNow} from './notify.mjs';
+import {quietNow} from './notify.mjs';
 import {pushAll, jobMessages, matches} from './push.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -335,7 +335,7 @@ writeJSON(join(SITE_DIR, 'data', 'sources.json'), publicSources);
 writeJSON(join(SITE_DIR, 'data', 'meta.json'), meta, true);
 console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)}s. listed=${publicJobs.length} stored=${all.length}`, counts);
 
-// ---------- phone alerts (ntfy) ----------
+// ---------- phone alerts (Web Push from the site) ----------
 if (args.notify) {
   const pendingPath = join(STATE_DIR, 'notify-pending.json');
   const pending = new Set(readJSON(pendingPath, []) || []);
@@ -346,17 +346,10 @@ if (args.notify) {
   if (prevJobs.size) for (const j of publicJobs) if (j.f === nowIso && freshPost(j)) pending.add(j.id);
   const companyName = id => byId.get(id)?.name || id;
   const ready = quietNow() ? [] : publicJobs.filter(j => pending.has(j.id));
-  if (ready.length) {
-    console.log('alerts', await sendAlerts(ready, companyName));
-    pending.clear();
-  }
-  if (healthMessages.length) {
-    try {
-      const r = await fetch('https://ntfy.sh/', {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({topic: 'eejobil-admin', title: 'מצב הסריקה', message: healthMessages.slice(0, 12).join('\n'), click: 'https://ee-job-il.github.io/sources.html', tags: ['warning'], priority: 3})});
-      console.log('health alert', r.status, healthMessages.length);
-    } catch (e) { console.log('health alert failed', String(e)); }
-  }
+  // Admin alert history, shown on admin.html. Kept for 30 days, newest first.
+  const adminLog = (readJSON(join(STATE_DIR, 'public', 'admin-log.json'), []) || []).filter(x => now - Date.parse(x.t) < 30 * DAY);
+  if (healthMessages.length) adminLog.unshift({t: nowIso, m: healthMessages});
+  writeJSON(join(SITE_DIR, 'data', 'admin-log.json'), adminLog.slice(0, 500));
   // Weekly summary: on Sunday morning (Israel time), each level gets the number of new jobs from the past week.
   const weeklyPath = join(STATE_DIR, 'weekly.json');
   const weekly = readJSON(weeklyPath, {}) || {};
@@ -368,28 +361,14 @@ if (args.notify) {
   const topCompanies = list => Object.entries(list.reduce((a, j) => (a[j.c] = (a[j.c] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 5)
     .map(([c, n]) => `${companyName(c)} (${n})`).join(', ');
   if (weeklyDue) {
-    const LEVELS = [['student', 'לסטודנטים'], ['entry', 'ללא ניסיון'], ['oneTwo', 'ל-1–2 שנות ניסיון'], ['threePlus', 'ל-3+ שנות ניסיון'], ['all', '']];
-    let sent = 0;
-    for (const [g, label] of LEVELS) {
-      const list = g === 'all' ? week : week.filter(j => j.g.includes(g));
-      if (!list.length) continue;
-      try {
-        const r = await fetch('https://ntfy.sh/', {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: AbortSignal.timeout(15000),
-          body: JSON.stringify({topic: `eejobil-${g.toLowerCase()}`, title: 'סיכום שבועי', tags: ['calendar'], priority: 3,
-            message: `השבוע נוספו ${list.length} משרות${label ? ' ' + label : ''}.\nהכי הרבה: ${topCompanies(list)}`,
-            click: `https://ee-job-il.github.io/#${g === 'all' ? '' : 'exp=' + g + '&'}age=7`})});
-        if (r.ok) sent++;
-      } catch {}
-    }
-    console.log('weekly summary', sent);
     writeJSON(weeklyPath, {lastSent: today});
   }
-  // The same alerts as notifications from the site itself, for devices that subscribed on the alerts page.
+  // Notifications from the site itself, for devices that subscribed on the alerts page.
   if (ready.length || healthMessages.length || weeklyDue) {
     try {
       const result = await pushAll(process.env.CF_TOKEN, sub => {
         const out = jobMessages(sub, ready, companyName);
-        if (sub.admin && healthMessages.length) out.push({title: 'מצב הסריקה', body: healthMessages.slice(0, 12).join('\n'), url: 'https://ee-job-il.github.io/sources.html'});
+        if (sub.admin && healthMessages.length) out.push({title: 'מצב הסריקה', body: healthMessages.slice(0, 12).join('\n'), url: 'https://ee-job-il.github.io/admin.html'});
         if (weeklyDue) {
           const list = week.filter(j => matches(sub, j));
           if (list.length) out.push({title: 'סיכום שבועי', body: `השבוע נוספו ${list.length} משרות שמתאימות להתראות שלך.\nהכי הרבה: ${topCompanies(list)}`, url: 'https://ee-job-il.github.io/#age=7'});
@@ -399,6 +378,7 @@ if (args.notify) {
       console.log('site push', result);
     } catch (e) { console.log('site push failed', String(e)); }
   }
+  if (ready.length) pending.clear();
   // forget anything that is no longer listed
   writeJSON(pendingPath, [...pending].filter(id => publicJobs.some(j => j.id === id)));
 }
