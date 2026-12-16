@@ -153,6 +153,8 @@ for (const source of sources) {
     if (!url) continue;
     seen.add(raw.id);
     const before = jobs.get(raw.id) || {};
+    // A job that was closed for over a day and is published again is a new opening: it gets the NEW badge and an alert.
+    const reopened = before.status === 'missing' && now - (Date.parse(before.missingSince || '') || now) > DAY;
     const merged = preservePublication({
       ...before,
       ...raw,
@@ -164,9 +166,10 @@ for (const source of sources) {
       sourceId: source.id,
       status: 'open',
       missingSince: null,
-      firstSeenAt: [before.firstSeenAt, seedFirstSeen[raw.id]].filter(Boolean).sort()[0] || nowIso,
+      firstSeenAt: reopened ? nowIso : [before.firstSeenAt, seedFirstSeen[raw.id]].filter(Boolean).sort()[0] || nowIso,
+      ...(reopened ? {reopenedAt: nowIso, originalFirstSeenAt: before.originalFirstSeenAt || before.firstSeenAt} : {}),
       lastSeenAt: nowIso,
-    }, before, nowIso);
+    }, reopened ? {...before, publishedAt: null} : before, nowIso);
     jobs.set(raw.id, {...merged, ...classify(merged)});
   }
   for (const id of r.seenIds || []) seen.add(id);
