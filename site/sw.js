@@ -1,6 +1,12 @@
 // Service worker: shows job alerts sent to this device and opens the job when tapped.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+// Pages are always checked with the server, so the app on the home screen shows the newest version.
+self.addEventListener('fetch', event => {
+  const r = event.request;
+  if (r.mode !== 'navigate' || r.method !== 'GET') return;
+  event.respondWith(fetch(r.url, {cache: 'no-cache', credentials: 'same-origin'}).catch(() => fetch(r)));
+});
 self.addEventListener('push', event => {
   let m = {};
   try { m = event.data ? event.data.json() : {}; } catch { m = {body: event.data?.text() || ''}; }

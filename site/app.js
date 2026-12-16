@@ -151,7 +151,7 @@ function render(resetPaging = true) {
   $('more').hidden = list.length <= shown;
 }
 
-// On phones the search box and filters fold into one line, so the jobs are right below the level tiles.
+// The search box and filters fold into one line (closed by default on phones), so the jobs are right below the level tiles.
 function setFilters(open) {
   document.body.classList.toggle('fclosed', !open);
   $('ftoggle').setAttribute('aria-expanded', String(open));
@@ -189,8 +189,9 @@ async function main() {
     $('meta').textContent = 'שגיאה בטעינת הנתונים. נסו לרענן.';
     return;
   }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   readState();
-  setFilters(localStorage.getItem('fopen') === '1');
+  setFilters((localStorage.getItem('fopen') ?? (matchMedia('(min-width:701px)').matches ? '1' : '0')) === '1');
   $('ftoggle').addEventListener('click', () => { const open = $('ftoggle').getAttribute('aria-expanded') !== 'true'; setFilters(open); localStorage.setItem('fopen', open ? '1' : '0'); });
   render();
   // Excerpts and evidence arrive after the list is on screen.
