@@ -9,9 +9,9 @@ const fmtTime = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', da
 const TILES = [['', 'כל הרמות'], ['student', 'סטודנטים'], ['entry', 'ללא ניסיון'], ['oneTwo', '1–2 שנים'], ['threePlus', '+3 שנים'], ['unspecified', 'נדרש ניסיון · ללא שנים'], ['unknown', 'ניסיון לא ברור'], ['blocked', 'לא סווגו · תיאור חסום']];
 const FIT = {student: 'מתאימה לסטודנטים', entry: 'מתאימה לבוגרים ללא ניסיון', oneTwo: 'מתאימה ל-1–2 שנות ניסיון', threePlus: 'נדרש ניסיון של 3 שנים ומעלה', unspecified: 'נדרש ניסיון, מספר השנים לא צוין', unknown: 'דרישת הניסיון לא ברורה', blocked: 'לא סווגה: אתר החברה לא איפשר לקרוא את תיאור המשרה. פתחו את המודעה במקור'};
 const REGIONS = {
-  north: /haifa|חיפה|yokneam|יקנעם|nazareth|נצרת|karmiel|כרמיאל|migdal|מגדל העמק|tirat|טירת|misgav|משגב|caesarea|קיסריה|nesher|נשר|afula|עפולה|kiryat (?:shmona|bialik|ata|motzkin)|matam|מת"ם|bar.?lev|zichron|זכרון|maalot|מעלות|tefen|תפן|acre|עכו|nahariya|נהריה|binyamina|בנימינה/i,
-  center: /tel.?aviv|תל.?אביב|ramat.?gan|רמת.?גן|petah|petach|פתח|holon|חולון|rishon|ראשון|rehovot|רחובות|ness.?ziona|נס.?ציונה|bnei.?brak|בני.?ברק|or.?yehuda|אור.?יהודה|airport city|קריית שדה התעופה|givatayim|גבעתיים|lod|לוד|ramla|רמלה|yavne|יבנה|shoham|שוהם|rosh.?ha.?ayin|ראש.?העין|modiin|מודיעין|bat.?yam|בת.?ים|givat.?shmuel|yehud|יהוד|kiryat ono|קריית אונו|ashdod|אשדוד/i,
-  sharon: /herzliya|הרצליה|ramat.?hasharon|רמת.?השרון|ra.?anana|רעננה|kfar.?saba|כפר.?סבא|netanya|נתניה|hod.?hasharon|הוד.?השרון|kadima|קדימה|even.?yehuda|אבן.?יהודה|tzur.?yigal|צור.?יגאל|kfar.?yona|כפר.?יונה|hadera|חדרה/i,
+  north: /\bnorth\b|krayot|haifa|חיפה|yokneam|יקנעם|nazareth|נצרת|karmiel|כרמיאל|migdal|מגדל העמק|tirat|טירת|misgav|משגב|caesarea|קיסריה|nesher|נשר|afula|עפולה|kiryat (?:shmona|bialik|ata|motzkin)|matam|מת"ם|bar.?lev|zichron|זכרון|maalot|מעלות|tefen|תפן|acre|עכו|nahariya|נהריה|binyamina|בנימינה/i,
+  center: /\bcenter\b|gush.?dan|shfela|yehud|be.?er.?ya.?akov|tel.?aviv|תל.?אביב|ramat.?gan|רמת.?גן|petah|petach|פתח|holon|חולון|rishon|ראשון|rehovot|רחובות|ness.?ziona|נס.?ציונה|bnei.?brak|בני.?ברק|or.?yehuda|אור.?יהודה|airport city|קריית שדה התעופה|givatayim|גבעתיים|lod|לוד|ramla|רמלה|yavne|יבנה|shoham|שוהם|rosh.?ha.?ayin|ראש.?העין|modiin|מודיעין|bat.?yam|בת.?ים|givat.?shmuel|yehud|יהוד|kiryat ono|קריית אונו|ashdod|אשדוד/i,
+  sharon: /\bsharon\b|emek.?hefer|herzliya|הרצליה|ramat.?hasharon|רמת.?השרון|ra.?anana|רעננה|kfar.?saba|כפר.?סבא|netanya|נתניה|hod.?hasharon|הוד.?השרון|kadima|קדימה|even.?yehuda|אבן.?יהודה|tzur.?yigal|צור.?יגאל|kfar.?yona|כפר.?יונה|hadera|חדרה/i,
   jerusalem: /jerusalem|ירושלים|beit.?shemesh|בית.?שמש|mevaseret|מבשרת|har.?hotzvim|הר.?חוצבים/i,
   south: /be.?er.?sheva|beersheba|באר.?שבע|omer|עומר|dimona|דימונה|sderot|שדרות|ashkelon|אשקלון|kiryat.?gat|קריית.?גת|eilat|אילת|yeruham|ירוחם|arad|ערד|ofakim|אופקים|negev|נגב/i,
 };
@@ -137,7 +137,8 @@ function card(j) {
   const a = n.querySelector('.title');
   a.textContent = j.t; a.dir = 'auto';
   try { const u = new URL(j.u); if (u.protocol === 'https:' || u.protocol === 'http:') a.href = u.href; } catch {}
-  const loc = n.querySelector('.loc'); loc.textContent = j.l || 'ישראל'; loc.dir = 'auto';
+  // The place sits in its own isolated span, so the row keeps one direction and "לפרטים" stays on the same side.
+  const loc = n.querySelector('.loc'); const place = document.createElement('bdi'); place.textContent = j.l || 'Israel'; loc.append(place);
   const seen = n.querySelector('.seen');
   if (j.st === 'stale') seen.classList.add('stale');
   n.querySelector('.seen-label').textContent = dateLabel(j) + (j.st === 'stale' ? ' · לא אומתה מול אתר החברה ב-12 השעות האחרונות' : '');

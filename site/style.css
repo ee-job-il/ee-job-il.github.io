@@ -229,3 +229,5 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,150,200,.16
 .hstats button:hover{border-color:#facc15}
 .hstats button.on{background:rgba(250,204,21,.18);border-color:#facc15}
 @media (max-width:700px){.hstats button{min-width:0;flex:1;padding:8px 6px}}
+/* Phone: one-line headline and one scrolling row of topic buttons */
+@media (max-width:700px){.hero2 h1{font-size:min(1.3rem,4.15vw);margin:14px 0 12px;white-space:nowrap}.hero2 h1 br{display:none}.qc{display:flex;flex-wrap:nowrap}}
