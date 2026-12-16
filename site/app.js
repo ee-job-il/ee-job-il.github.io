@@ -274,7 +274,7 @@ async function main() {
     const [j, s, m] = await Promise.all(['jobs', 'sources', 'meta'].map(loadData));
     jobs = j; companies = new Map(s.map(x => [x.id, x]));
     const ok = s.filter(x => x.state === 'ok' || x.state === 'partial').length;
-    $('meta').textContent = `עודכן ${fmtTime.format(Date.parse(m.generatedAt))} · ${m.jobs.toLocaleString('he-IL')} משרות מ-${m.companies} חברות · ${ok} מתוך ${s.length} חיבורים פעילים`;
+    $('meta').textContent = `עודכן ${fmtTime.format(Date.parse(m.generatedAt))} · ${ok} מתוך ${s.length} חיבורים פעילים`;
     // Count only companies that have jobs on the site right now.
     const he = n => n.toLocaleString('he-IL');
     $('hs-total').textContent = he(jobs.length);

@@ -218,3 +218,10 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,150,200,.16
 .qc button.on{background:#facc15;color:#0b1220;border-color:#facc15;font-weight:700}
 @media (max-width:700px){.qc{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}.qc::-webkit-scrollbar{display:none}.qc button{flex:none;white-space:nowrap}}
 @media (max-width:700px){.qc{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content}}
+.search{grid-template-columns:1fr 1fr 1fr auto}
+@media (max-width:980px){.search{grid-template-columns:1fr 1fr}}
+@media (max-width:700px){.search{grid-template-columns:1fr}}
+/* Site share: yellow outline, apart from the green per-job WhatsApp buttons */
+#share.wa{background:transparent;color:#facc15;border:1.5px solid #facc15}
+#share.wa:hover{background:rgba(250,204,21,.12)}
+#share.wa::before{filter:brightness(0) saturate(100%) invert(82%) sepia(52%) saturate(1200%) hue-rotate(353deg) brightness(103%)}
