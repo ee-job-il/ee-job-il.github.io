@@ -41,6 +41,10 @@ else {
   }
 }
 
+// Coming from the first-visit question: the level chosen there is already ticked.
+const wanted = new URLSearchParams(location.hash.slice(1)).get('levels');
+if (wanted && !checked('levels').length) { setChecked('levels', wanted.split(',')); $('enable').scrollIntoView({block: 'center'}); $('enable').classList.add('pulse'); }
+
 $('enable').addEventListener('click', async () => {
   const groups = checked('levels'), cats = checked('cats'), adminPin = $('admin-pin').value.trim();
   if (!groups.length && !adminPin) { status('בחרו לפחות רמת ניסיון אחת.'); return; }
@@ -54,7 +58,7 @@ $('enable').addEventListener('click', async () => {
       sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey)});
     }
     const r = await call('/subscribe', {subscription: sub.toJSON(), groups, cats, ...(adminPin ? {adminPin} : {})});
-    showState(true);
+    showState(true); localStorage.setItem('alertsOn', '1'); localStorage.removeItem('wantAlerts');
     status(r.admin ? 'מעולה! ההתראות פעילות, כולל התראות מנהל.' : 'מעולה! ההתראות פעילות. אפשר ללחוץ על "התראת ניסיון" כדי לבדוק.');
   } catch (e) { status(e.status === 403 ? 'קוד המנהל שגוי.' : e.status === 429 ? 'יותר מדי ניסיונות שגויים. נסו שוב בעוד שעה.' : 'ההפעלה נכשלה. נסו שוב בעוד דקה.'); }
 });

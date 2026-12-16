@@ -10,12 +10,12 @@ const FIT = {student: 'מתאימה לסטודנטים', entry: 'מתאימה ל
 const REGIONS = {
   north: /haifa|חיפה|yokneam|יקנעם|nazareth|נצרת|karmiel|כרמיאל|migdal|מגדל העמק|tirat|טירת|misgav|משגב|caesarea|קיסריה|nesher|נשר|afula|עפולה|kiryat (?:shmona|bialik|ata|motzkin)|matam|מת"ם|bar.?lev|zichron|זכרון|maalot|מעלות|tefen|תפן|acre|עכו|nahariya|נהריה|binyamina|בנימינה/i,
   center: /tel.?aviv|תל.?אביב|ramat.?gan|רמת.?גן|petah|petach|פתח|holon|חולון|rishon|ראשון|rehovot|רחובות|ness.?ziona|נס.?ציונה|bnei.?brak|בני.?ברק|or.?yehuda|אור.?יהודה|airport city|קריית שדה התעופה|givatayim|גבעתיים|lod|לוד|ramla|רמלה|yavne|יבנה|shoham|שוהם|rosh.?ha.?ayin|ראש.?העין|modiin|מודיעין|bat.?yam|בת.?ים|givat.?shmuel|yehud|יהוד|kiryat ono|קריית אונו|ashdod|אשדוד/i,
-  sharon: /herzliya|הרצליה|ra.?anana|רעננה|kfar.?saba|כפר.?סבא|netanya|נתניה|hod.?hasharon|הוד.?השרון|kadima|קדימה|even.?yehuda|אבן.?יהודה|tzur.?yigal|צור.?יגאל|kfar.?yona|כפר.?יונה|hadera|חדרה/i,
+  sharon: /herzliya|הרצליה|ramat.?hasharon|רמת.?השרון|ra.?anana|רעננה|kfar.?saba|כפר.?סבא|netanya|נתניה|hod.?hasharon|הוד.?השרון|kadima|קדימה|even.?yehuda|אבן.?יהודה|tzur.?yigal|צור.?יגאל|kfar.?yona|כפר.?יונה|hadera|חדרה/i,
   jerusalem: /jerusalem|ירושלים|beit.?shemesh|בית.?שמש|mevaseret|מבשרת|har.?hotzvim|הר.?חוצבים/i,
   south: /be.?er.?sheva|beersheba|באר.?שבע|omer|עומר|dimona|דימונה|sderot|שדרות|ashkelon|אשקלון|kiryat.?gat|קריית.?גת|eilat|אילת|yeruham|ירוחם|arad|ערד|ofakim|אופקים|negev|נגב/i,
 };
 
-let jobs = [], companies = new Map(), shown = PAGE, exp = '', age = '', cats = new Set(), catLabels = new Map();
+let jobs = [], companies = new Map(), shown = PAGE, exp = '', age = '', sharedJob = '', cats = new Set(), catLabels = new Map();
 const saved = new Set(JSON.parse(localStorage.getItem('saved') || '[]'));
 // Jobs whose ad was opened on this device; kept on this device only.
 const opened = new Set(JSON.parse(localStorage.getItem('opened') || '[]'));
@@ -46,12 +46,14 @@ function readState() {
   cats = new Set((p.get('cat') || '').split(',').filter(c => catLabels.has(c)));
   for (const box of $('catlist').querySelectorAll('input')) box.checked = cats.has(box.value);
   exp = p.get('exp') || ''; age = p.get('age') || '';
+  sharedJob = new URLSearchParams(location.hash.slice(1)).get('job') || '';
   $('saved').checked = p.get('saved') === '1';
 }
 function writeState() {
   const p = new URLSearchParams();
   for (const k of ['q', 'co', 'reg']) if ($(k).value) p.set(k, $(k).value);
   if (cats.size) p.set('cat', [...cats].join(','));
+  if (sharedJob) p.set('job', sharedJob);
   if (exp) p.set('exp', exp);
   if (age) p.set('age', age);
   if ($('sort').value !== 'new') p.set('sort', $('sort').value);
@@ -67,6 +69,7 @@ function baseFiltered() {
   const terms = norm($('q').value).split(/\s+/).filter(Boolean);
   const co = $('co').value, reg = REGIONS[$('reg').value], days = Number(age);
   const today = israelDay(Date.now());
+  if (sharedJob) return jobs.filter(j => j.id === sharedJob);
   return jobs.filter(j => {
     if (days && today - israelDay(jobTime(j)) >= days) return false;
     if (cats.size && !j.cat.some(c => cats.has(c))) return false;
@@ -132,6 +135,9 @@ function card(j) {
     localStorage.setItem('opened', JSON.stringify([...opened].filter(id => ids.has(id))));
   };
   for (const link of n.querySelectorAll('a[href]')) { link.addEventListener('click', onOpen); link.addEventListener('auxclick', onOpen); }
+  const share = `https://ee-job-il.github.io/#job=${encodeURIComponent(j.id)}`;
+  const level = TILES.find(t => t[0] === primaryGroup(j))?.[1];
+  n.querySelector('.wa').href = 'https://wa.me/?text=' + encodeURIComponent(`${j.t}\n${name} · ${j.l || 'ישראל'}${level ? '\nרמת ניסיון: ' + level : ''}\n${share}`);
   const star = n.querySelector('.star');
   const paint = () => { const on = saved.has(j.id); star.textContent = on ? '★' : '☆'; star.setAttribute('aria-pressed', on); };
   paint();
@@ -150,7 +156,9 @@ function render(resetPaging = true) {
   const base = baseFiltered();
   renderTiles(base);
   for (const b of $('ages').querySelectorAll('button')) b.classList.toggle('on', b.dataset.age === age);
-  const list = exp ? base.filter(j => j.g.includes(exp)) : base;
+  $('sharedbar').hidden = !sharedJob;
+  if (sharedJob && !base.length) $('sharedbar').firstChild.textContent = '📩 המשרה ששלחו לך כבר לא מופיעה באתר, כנראה שנסגרה. ';
+  const list = exp && !sharedJob ? base.filter(j => j.g.includes(exp)) : base;
   if ($('sort').value === 'company') list.sort((a, b) => (companies.get(a.c)?.name || '').localeCompare(companies.get(b.c)?.name || '') || jobTime(b) - jobTime(a));
   // NEW jobs first (most recently found on top), then by date; same-day jobs by when we found them.
   else list.sort((a, b) => isNew(b) - isNew(a) || (isNew(a) ? Date.parse(b.f) - Date.parse(a.f) : 0) || jobTime(b) - jobTime(a) || Date.parse(b.f) - Date.parse(a.f));
@@ -176,7 +184,18 @@ function askLevel() {
   const d = $('onboard');
   if (localStorage.getItem('onboarded') || location.hash || /(^|&)exp=/.test(localStorage.getItem('filters') || '') || !d.showModal) return;
   const done = value => { localStorage.setItem('onboarded', '1'); exp = value; render(); };
-  d.addEventListener('click', e => { const b = e.target.closest('button[data-exp]'); if (b) { d.close(); done(b.dataset.exp); } });
+  d.addEventListener('click', e => {
+    const b = e.target.closest('button[data-exp]'); if (!b) return;
+    done(b.dataset.exp);
+    // Then offer alerts for the level just chosen.
+    const level = b.dataset.exp || 'all', label = TILES.find(t => t[0] === b.dataset.exp)?.[1];
+    $('ob-title').textContent = 'לקבל התראה כשעולה משרה חדשה?';
+    d.querySelector('p').textContent = `נשלח התראה לטלפון או למחשב ברגע שעולה משרה ${b.dataset.exp ? 'ברמה "' + label + '"' : 'חדשה'}. אפשר לבטל בכל רגע.`;
+    $('ob-step1').hidden = true; $('ob-step2').hidden = false;
+    $('ob-alerts').href = 'alerts.html#levels=' + level;
+    $('ob-alerts').addEventListener('click', () => localStorage.setItem('wantAlerts', level));
+  });
+  $('ob-skip').addEventListener('click', () => d.close());
   d.addEventListener('cancel', () => done(exp));
   d.showModal();
 }
@@ -226,6 +245,11 @@ async function main() {
   $('ftoggle').addEventListener('click', () => { const open = $('ftoggle').getAttribute('aria-expanded') !== 'true'; setFilters(open); localStorage.setItem('fopen', open ? '1' : '0'); });
   render();
   askLevel();
+  // Someone who asked for alerts on iPhone must first add the site to the home screen; remind them there.
+  if (localStorage.getItem('wantAlerts') && !localStorage.getItem('alertsOn') && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) {
+    $('alertbar').hidden = false; $('alertbar').querySelector('a').href = 'alerts.html#levels=' + localStorage.getItem('wantAlerts');
+  }
+  $('showall').addEventListener('click', () => { sharedJob = ''; render(); });
   // Excerpts and evidence arrive after the list is on screen.
   loadData('details').then(details => {
     for (const j of jobs) { const x = details[j.id]; if (x) { j.d = x[0]; j.e = x[1]; j._hay = null; } }

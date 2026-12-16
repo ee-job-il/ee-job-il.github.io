@@ -26,6 +26,7 @@
 </header>
 
 <main class="wrap">
+  <p id="sharedbar" class="sharedbar" hidden>📩 משרה ששלחו לך <button type="button" id="showall">להצגת כל המשרות</button></p>
   <button type="button" id="lvtoggle" class="ftoggle" aria-expanded="false" aria-controls="tiles"><span>🎓 רמת ניסיון</span><span id="lvsum" class="fsum"></span><span class="chev" aria-hidden="true">▾</span></button>
   <div class="tiles" id="tiles" role="radiogroup" aria-label="רמת ניסיון"></div>
 
@@ -66,6 +67,7 @@
     </div>
   </div>
   <p class="meta muted" id="meta">טוען…</p>
+  <p id="alertbar" class="sharedbar" hidden>🔔 עוד צעד אחד להתראות: <a href="alerts.html">להפעלת ההתראות לחצו כאן</a></p>
   <ol id="list" class="list"></ol>
   <button type="button" id="more" class="more" hidden>הצג עוד משרות</button>
 </main>
@@ -73,12 +75,16 @@
 <dialog id="onboard" aria-labelledby="ob-title">
   <h2 id="ob-title">כמה ניסיון יש לך?</h2>
   <p class="muted">נציג לך קודם את המשרות שמתאימות לך. אפשר לשנות בכל רגע בשורה "רמת ניסיון".</p>
-  <div class="ob-choices">
+  <div class="ob-choices" id="ob-step1">
     <button type="button" data-exp="student">🎓 אני סטודנט/ית</button>
     <button type="button" data-exp="entry">🌱 בוגר/ת, ללא ניסיון</button>
     <button type="button" data-exp="oneTwo">1–2 שנות ניסיון</button>
     <button type="button" data-exp="threePlus">3 שנים ומעלה</button>
     <button type="button" data-exp="" class="ob-all">הצג את כל המשרות</button>
+  </div>
+  <div class="ob-choices" id="ob-step2" hidden>
+    <a id="ob-alerts" class="ob-yes" href="alerts.html">🔔 כן, שלחו לי התראות</a>
+    <button type="button" id="ob-skip" class="ob-all">לא עכשיו</button>
   </div>
 </dialog>
 
@@ -88,7 +94,7 @@
       <span class="newbadge" hidden dir="ltr">NEW</span>
       <span class="seenbadge" hidden>✓ כבר פתחת</span>
       <div class="co"><span class="avatar"></span><div><b class="company"></b><small class="sector"></small></div></div>
-      <button type="button" class="star" aria-label="שמירת משרה" title="שמירה">☆</button>
+      <div class="card-actions"><a class="wa" target="_blank" rel="noopener" aria-label="שליחה לחבר בוואטסאפ" title="שליחה לחבר בוואטסאפ">שליחה לחבר</a><button type="button" class="star" aria-label="שמירת משרה" title="שמירה">☆</button></div>
     </div>
     <h3><a class="title" target="_blank" rel="noopener noreferrer nofollow"></a></h3>
     <p class="loc"></p>

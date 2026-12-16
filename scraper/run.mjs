@@ -17,6 +17,7 @@ import {withCollectionBudget} from './lib/collection-budget.mjs';
 import {classify, experienceGroups, experienceLabel} from './lib/matching.mjs';
 import {preservePublication, publicationTime} from './lib/job-dates.mjs';
 import {collectionPolicy, deferredCollection, failureKind} from './lib/source-policy.mjs';
+import {locationWithCity} from './lib/city.mjs';
 import {markDuplicates} from './lib/job-tools.mjs';
 import {categories} from './lib/categories.mjs';
 import {sendAlerts, quietNow} from './notify.mjs';
@@ -258,7 +259,7 @@ const publicJobs = listed.map(j => {
     id: j.id,
     c: j.sourceId,
     t: j.title,
-    l: readableLocation(j.location),
+    l: locationWithCity(readableLocation(j.location), j.description),
     u: j.url,
     p: publicationTime(j.publishedAt) ? j.publishedAt : null,
     pp: j.publicationPrecision || null,
