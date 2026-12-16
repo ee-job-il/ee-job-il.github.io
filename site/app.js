@@ -38,7 +38,8 @@ const primaryGroup = j => j.g.includes('entry') ? 'entry' : j.g[0] || 'unknown';
 const norm = s => String(s || '').toLowerCase().replace(/[֑-ׇ]/g, '');
 
 function readState() {
-  const p = new URLSearchParams(location.hash.slice(1));
+  // A shared link wins; otherwise the page opens with the level, fields and region chosen last time on this device.
+  const p = new URLSearchParams(location.hash.slice(1) || localStorage.getItem('filters') || '');
   for (const k of ['q', 'co', 'reg', 'sort']) if (p.has(k)) $(k).value = p.get(k);
   cats = new Set((p.get('cat') || '').split(',').filter(c => catLabels.has(c)));
   for (const box of $('catlist').querySelectorAll('input')) box.checked = cats.has(box.value);
@@ -54,6 +55,9 @@ function writeState() {
   if ($('sort').value !== 'new') p.set('sort', $('sort').value);
   if ($('saved').checked) p.set('saved', '1');
   history.replaceState(null, '', p.toString() ? '#' + p : location.pathname);
+  const keep = new URLSearchParams();
+  for (const k of ['exp', 'cat', 'reg']) if (p.has(k)) keep.set(k, p.get(k));
+  localStorage.setItem('filters', keep.toString());
 }
 
 // every filter except experience; the tiles show counts for the other filters
