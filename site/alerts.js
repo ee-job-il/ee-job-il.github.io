@@ -5,7 +5,11 @@ const status = t => { $('status').textContent = t; };
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-if (location.hash.includes('admin')) $('admin-row').open = true;
+// The admin field is hidden: it opens with #admin in the address, or 5 quick taps on the page title.
+const showAdmin = () => { $('admin-row').hidden = false; $('admin-row').open = true; };
+if (location.hash.includes('admin')) showAdmin();
+let taps = 0, tapTimer;
+document.querySelector('h1').addEventListener('click', () => { clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 1500); if (++taps >= 5) showAdmin(); });
 
 const m = await loadData('meta').catch(() => ({categories: []}));
 for (const c of m.categories) {
@@ -52,7 +56,7 @@ $('enable').addEventListener('click', async () => {
     const r = await call('/subscribe', {subscription: sub.toJSON(), groups, cats, ...(adminPin ? {adminPin} : {})});
     showState(true);
     status(r.admin ? 'מעולה! ההתראות פעילות, כולל התראות מנהל.' : 'מעולה! ההתראות פעילות. אפשר ללחוץ על "התראת ניסיון" כדי לבדוק.');
-  } catch (e) { status(e.status === 403 ? 'קוד המנהל שגוי.' : 'ההפעלה נכשלה. נסו שוב בעוד דקה.'); }
+  } catch (e) { status(e.status === 403 ? 'קוד המנהל שגוי.' : e.status === 429 ? 'יותר מדי ניסיונות שגויים. נסו שוב בעוד שעה.' : 'ההפעלה נכשלה. נסו שוב בעוד דקה.'); }
 });
 $('test').addEventListener('click', async () => {
   status('שולח…');

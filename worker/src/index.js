@@ -45,8 +45,12 @@ export default {
         const subs = await loadSubs(env), id = await sha256(body.subscription.endpoint);
         let admin = !!subs[id]?.admin;
         if (body.adminPin) {
+          // Guessing protection: after 5 wrong codes in an hour, admin sign-up is locked for that hour.
+          const fails = Number(await env.SUBS.get('pinFails')) || 0;
+          if (fails >= 5) return json({error: 'locked'}, 429);
           const pin = await sha256('pin:' + body.adminPin), stored = await env.SUBS.get('adminPin');
-          if (!stored) await env.SUBS.put('adminPin', pin); else if (stored !== pin) return json({error: 'wrong pin'}, 403);
+          if (!stored) await env.SUBS.put('adminPin', pin);
+          else if (stored !== pin) { await env.SUBS.put('pinFails', String(fails + 1), {expirationTtl: 3600}); return json({error: 'wrong pin'}, 403); }
           admin = true;
         }
         if (!groups.length && !admin) return json({error: 'choose a level'}, 400);
