@@ -5,7 +5,7 @@ const status = t => { $('status').textContent = t; };
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-if (location.hash.includes('admin')) $('admin-row').hidden = false;
+if (location.hash.includes('admin')) $('admin-row').open = true;
 
 const m = await loadData('meta').catch(() => ({categories: []}));
 for (const c of m.categories) {
