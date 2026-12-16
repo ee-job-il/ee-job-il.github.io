@@ -790,15 +790,6 @@
   "host": "https://apply.careers.microsoft.com",
   "domain": "microsoft.com"
  },
- "quamcore": {
-  "kind": "html",
-  "url": "https://www.quamcore.com/careers",
-  "cardSelector": "a[href*=\"/careers/\"]",
-  "linkPattern": "/careers/[^/]+/$",
-  "contentSelector": "body",
-  "locationPattern": "(Herzliya|Tel Aviv|Israel)",
-  "completeListing": true
- },
  "weebit": {
   "kind": "html",
   "url": "https://www.weebit-nano.com/company/careers/",
@@ -825,8 +816,8 @@
   "inline": true,
   "cardSelector": ".wpb_column:has(h1)",
   "titleSelector": "h1",
-  "contentSelector": ".wpb_text_column",
-  "locationPattern": "Location:\\s*([^.\\n]*?Israel)",
+  "contentSelector": ".wpb_wrapper:has(> h1)",
+  "locationPattern": "Location:\\s*([^.\\n]*?Israel)|\\((?:US|USA)\\)",
   "completeListing": true,
   "verifiedLocation": "Airport City, Israel"
  },

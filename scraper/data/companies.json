@@ -1588,14 +1588,6 @@
   "color": "#e5007d"
  },
  {
-  "id": "quamcore",
-  "name": "QuamCore",
-  "sector": "מחשוב קוונטי",
-  "url": "https://www.quamcore.com/careers",
-  "type": "discover",
-  "color": "#3b2a8f"
- },
- {
   "id": "weebit",
   "name": "Weebit Nano",
   "sector": "זיכרונות ושבבים",
