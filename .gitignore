@@ -1,4 +1,7 @@
-node_modules/
-state/
-site/data/
 *.tmp
+node_modules/
+site/data/
+state/
+worker/node_modules/
+worker/package-lock.json
+worker/wrangler.toml

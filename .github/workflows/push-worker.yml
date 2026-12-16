@@ -1,0 +1,50 @@
+name: deploy-push-worker
+
+# Deploys the small Cloudflare Worker that keeps the devices subscribed to alerts.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/push-worker.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - name: Check the Cloudflare secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as repository secrets"; exit 1; fi
+      - name: Make sure the storage exists
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          id=$(curl -sf -H "$auth" "$api/storage/kv/namespaces?per_page=100" | jq -r '.result[] | select(.title=="eejobil-push-subs") | .id')
+          if [ -z "$id" ]; then
+            id=$(curl -sf -X POST -H "$auth" -H "Content-Type: application/json" -d '{"title":"eejobil-push-subs"}' "$api/storage/kv/namespaces" | jq -r .result.id)
+          fi
+          [ -n "$id" ] && [ "$id" != null ] || { echo "::error::Could not create the KV storage"; exit 1; }
+          printf 'name = "eejobil-push"\nmain = "src/index.js"\ncompatibility_date = "2026-12-01"\nworkers_dev = true\n\n[[kv_namespaces]]\nbinding = "SUBS"\nid = "%s"\n' "$id" > worker/wrangler.toml
+      - name: Deploy
+        working-directory: worker
+        run: |
+          npm install --no-audit --no-fund --ignore-scripts
+          npx --yes wrangler@4.174.0 deploy
+          # The scanner proves itself with a token derived from the same Cloudflare secret, so no extra secret is needed.
+          node -e 'process.stdout.write(require("crypto").createHash("sha256").update("eejobil-push:"+process.env.CLOUDFLARE_API_TOKEN).digest("base64url"))' | npx --yes wrangler@4.174.0 secret put SEND_TOKEN
+      - name: Show the address
+        run: |
+          sub=$(curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r .result.subdomain)
+          echo "Worker: https://eejobil-push.$sub.workers.dev"
+          curl -s "https://eejobil-push.$sub.workers.dev/vapid" | head -c 200

@@ -39,6 +39,8 @@ jobs:
             git --work-tree=state checkout FETCH_HEAD -- .
           fi
       - name: Scan employer career sites
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scraper/run.mjs --state state --site site --budget-min 12 --notify
       - name: Save state to the data branch
         env:

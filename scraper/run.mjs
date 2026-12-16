@@ -20,6 +20,7 @@ import {collectionPolicy, deferredCollection} from './lib/source-policy.mjs';
 import {markDuplicates} from './lib/job-tools.mjs';
 import {categories} from './lib/categories.mjs';
 import {sendAlerts, quietNow} from './notify.mjs';
+import {pushAll, jobMessages, matches} from './push.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]);
@@ -333,10 +334,10 @@ if (args.notify) {
   // found (e.g. after fixing a connector) is not news and would flood the phone.
   const freshPost = j => !j.p || now - Date.parse(j.p) < 3 * DAY;
   if (prevJobs.size) for (const j of publicJobs) if (j.f === nowIso && freshPost(j)) pending.add(j.id);
-  const ready = publicJobs.filter(j => pending.has(j.id));
-  if (ready.length && !quietNow()) {
-    const result = await sendAlerts(ready, id => byId.get(id)?.name || id);
-    console.log('alerts', result);
+  const companyName = id => byId.get(id)?.name || id;
+  const ready = quietNow() ? [] : publicJobs.filter(j => pending.has(j.id));
+  if (ready.length) {
+    console.log('alerts', await sendAlerts(ready, companyName));
     pending.clear();
   }
   if (healthMessages.length) {
@@ -346,31 +347,47 @@ if (args.notify) {
       console.log('health alert', r.status, healthMessages.length);
     } catch (e) { console.log('health alert failed', String(e)); }
   }
-  // Weekly summary: on Sunday morning (Israel time), each level's topic gets the number of new jobs from the past week.
+  // Weekly summary: on Sunday morning (Israel time), each level gets the number of new jobs from the past week.
   const weeklyPath = join(STATE_DIR, 'weekly.json');
   const weekly = readJSON(weeklyPath, {}) || {};
   const il = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(now);
   const part = t => il.find(x => x.type === t)?.value;
   const today = `${part('year')}-${part('month')}-${part('day')}`;
-  if (part('weekday') === 'Sun' && Number(part('hour')) >= 9 && weekly.lastSent !== today) {
-    const week = publicJobs.filter(j => now - Date.parse(j.f) < 7 * DAY && (!j.p || now - Date.parse(j.p) < 10 * DAY));
+  const weeklyDue = part('weekday') === 'Sun' && Number(part('hour')) >= 9 && weekly.lastSent !== today;
+  const week = weeklyDue ? publicJobs.filter(j => now - Date.parse(j.f) < 7 * DAY && (!j.p || now - Date.parse(j.p) < 10 * DAY)) : [];
+  const topCompanies = list => Object.entries(list.reduce((a, j) => (a[j.c] = (a[j.c] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 5)
+    .map(([c, n]) => `${companyName(c)} (${n})`).join(', ');
+  if (weeklyDue) {
     const LEVELS = [['student', 'לסטודנטים'], ['entry', 'ללא ניסיון'], ['oneTwo', 'ל-1–2 שנות ניסיון'], ['threePlus', 'ל-3+ שנות ניסיון'], ['all', '']];
     let sent = 0;
     for (const [g, label] of LEVELS) {
       const list = g === 'all' ? week : week.filter(j => j.g.includes(g));
       if (!list.length) continue;
-      const byCompany = Object.entries(list.reduce((a, j) => (a[j.c] = (a[j.c] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 5)
-        .map(([c, n]) => `${byId.get(c)?.name || c} (${n})`).join(', ');
       try {
         const r = await fetch('https://ntfy.sh/', {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: AbortSignal.timeout(15000),
           body: JSON.stringify({topic: `eejobil-${g.toLowerCase()}`, title: 'סיכום שבועי', tags: ['calendar'], priority: 3,
-            message: `השבוע נוספו ${list.length} משרות${label ? ' ' + label : ''}.\nהכי הרבה: ${byCompany}`,
+            message: `השבוע נוספו ${list.length} משרות${label ? ' ' + label : ''}.\nהכי הרבה: ${topCompanies(list)}`,
             click: `https://ee-job-il.github.io/#${g === 'all' ? '' : 'exp=' + g + '&'}age=7`})});
         if (r.ok) sent++;
       } catch {}
     }
     console.log('weekly summary', sent);
     writeJSON(weeklyPath, {lastSent: today});
+  }
+  // The same alerts as notifications from the site itself, for devices that subscribed on the alerts page.
+  if (ready.length || healthMessages.length || weeklyDue) {
+    try {
+      const result = await pushAll(process.env.CF_TOKEN, sub => {
+        const out = jobMessages(sub, ready, companyName);
+        if (sub.admin && healthMessages.length) out.push({title: 'מצב הסריקה', body: healthMessages.slice(0, 12).join('\n'), url: 'https://ee-job-il.github.io/sources.html'});
+        if (weeklyDue) {
+          const list = week.filter(j => matches(sub, j));
+          if (list.length) out.push({title: 'סיכום שבועי', body: `השבוע נוספו ${list.length} משרות שמתאימות להתראות שלך.\nהכי הרבה: ${topCompanies(list)}`, url: 'https://ee-job-il.github.io/#age=7'});
+        }
+        return out;
+      });
+      console.log('site push', result);
+    } catch (e) { console.log('site push failed', String(e)); }
   }
   // forget anything that is no longer listed
   writeJSON(pendingPath, [...pending].filter(id => publicJobs.some(j => j.id === id)));
