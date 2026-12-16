@@ -142,6 +142,8 @@ function render(resetPaging = true) {
   // NEW jobs first (most recently found on top), then by date; same-day jobs by when we found them.
   else list.sort((a, b) => isNew(b) - isNew(a) || (isNew(a) ? Date.parse(b.f) - Date.parse(a.f) : 0) || jobTime(b) - jobTime(a) || Date.parse(b.f) - Date.parse(a.f));
   $('count').textContent = `${list.length.toLocaleString('he-IL')} משרות בסינון שלך`;
+  const ageTxt = age ? $('ages').querySelector(`[data-age="${age}"]`)?.textContent : '';
+  $('fsum').textContent = [$('q').value.trim() && `"${$('q').value.trim()}"`, catText(), $('co').value && $('co').selectedOptions[0]?.textContent.replace(/ \(\d+\)$/, ''), $('reg').value && $('reg').selectedOptions[0]?.textContent, ageTxt].filter(Boolean).join(' · ') || 'הכל';
   $('summary').textContent = [TILES.find(t => t[0] === exp)?.[1], $('reg').selectedOptions[0]?.textContent, catText()].filter(Boolean).join(' · ');
   const frag = document.createDocumentFragment();
   for (const j of list.slice(0, shown)) frag.append(card(j));
@@ -149,6 +151,11 @@ function render(resetPaging = true) {
   $('more').hidden = list.length <= shown;
 }
 
+// On phones the search box and filters fold into one line, so the jobs are right below the level tiles.
+function setFilters(open) {
+  document.body.classList.toggle('fclosed', !open);
+  $('ftoggle').setAttribute('aria-expanded', String(open));
+}
 const catText = () => [...cats].map(c => catLabels.get(c)).join(' + ');
 // "new" = first found here in the last 24 hours, and not an old posting by the company's own date
 function isNew(j) {
@@ -183,6 +190,8 @@ async function main() {
     return;
   }
   readState();
+  setFilters(localStorage.getItem('fopen') === '1');
+  $('ftoggle').addEventListener('click', () => { const open = $('ftoggle').getAttribute('aria-expanded') !== 'true'; setFilters(open); localStorage.setItem('fopen', open ? '1' : '0'); });
   render();
   // Excerpts and evidence arrive after the list is on screen.
   loadData('details').then(details => {

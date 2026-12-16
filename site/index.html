@@ -28,6 +28,8 @@
 <main class="wrap">
   <div class="tiles" id="tiles" role="radiogroup" aria-label="רמת ניסיון"></div>
 
+  <button type="button" id="ftoggle" class="ftoggle" aria-expanded="true" aria-controls="fpanel"><span>🔍 חיפוש וסינון</span><span id="fsum" class="fsum"></span><span class="chev" aria-hidden="true">▾</span></button>
+  <div id="fpanel">
   <section class="panel search" aria-label="חיפוש">
     <label class="grow">מה מחפשים?
       <input id="q" type="search" placeholder="תפקיד, חברה, מיומנות או מספר משרה" autocomplete="off">
@@ -50,6 +52,7 @@
     <button type="button" data-age="7">שבוע אחרון</button>
     <button type="button" data-age="30">חודש אחרון</button>
     <span class="hint">לפי תאריך הפרסום של החברה, ואם אין כזה לפי הגילוי הראשון באתר.</span>
+  </div>
   </div>
 
   <div class="bar">
