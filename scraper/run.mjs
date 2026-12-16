@@ -65,6 +65,7 @@ const queue = sources
   .sort((a, b) => (Date.parse(prevSources[a.id]?.checkedAt || 0) || 0) - (Date.parse(prevSources[b.id]?.checkedAt || 0) || 0));
 
 const results = new Map();
+const QUICK_CHECK = new Set(['nvidia']);
 async function newestEightfold(source) {
   const c = source.resolved;
   if (c?.kind !== 'eightfold') return null;
@@ -92,7 +93,8 @@ async function worker() {
     if (gapMin && now - (Date.parse(previous.checkedAt || 0) || 0) < gapMin * 60000) {
       // Between full scans, an Eightfold board is checked with a single request for its newest postings;
       // only an unknown posting there triggers a full scan now.
-      quickSeen = gapMin === 25 && previous.state === 'ok' ? await newestEightfold(source) : null;
+      // Microsoft's board answers 429 to a request every 5 minutes, so only NVIDIA gets the quick check.
+      quickSeen = QUICK_CHECK.has(source.id) && previous.state === 'ok' ? await newestEightfold(source) : null;
       const known = new Set(previous.quickSeen || []);
       if (!quickSeen || quickSeen.every(id => known.has(id) || prevJobs.has(source.id + ':' + id))) {
         results.set(source.id, {sourceId: source.id, state: 'deferred', message: 'נבדק בתדירות נמוכה יותר כדי לא להעמיס על האתר.', ...(quickSeen ? {quickSeen} : {})});
@@ -305,7 +307,7 @@ const publicSources = sources.map(s => {
     // minutes between scans; 0 = every run (about every 5 minutes)
     every: scanGapMin(s),
     // Eightfold boards also get a one-request check for new postings on every run
-    quick: s.resolved?.kind === 'eightfold' && scanGapMin(s) === 25,
+    quick: QUICK_CHECK.has(s.id),
     jobs: publicJobs.filter(j => j.c === s.id).length,
   };
 });
