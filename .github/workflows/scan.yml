@@ -49,7 +49,7 @@ jobs:
           git config user.name "scan-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p public && cp ../site/data/*.json public/
-          git add jobs.json sources.json notify-pending.json public
+          git add jobs.json sources.json notify-pending.json weekly.json public 2>/dev/null || git add jobs.json sources.json notify-pending.json public
           git commit -q -m "state $(date -u +%FT%TZ)"
           for i in 1 2 3 4; do git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data && break; [ "$i" = 4 ] && exit 1; sleep $((i*10)); done
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4

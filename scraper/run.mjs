@@ -346,6 +346,32 @@ if (args.notify) {
       console.log('health alert', r.status, healthMessages.length);
     } catch (e) { console.log('health alert failed', String(e)); }
   }
+  // Weekly summary: on Sunday morning (Israel time), each level's topic gets the number of new jobs from the past week.
+  const weeklyPath = join(STATE_DIR, 'weekly.json');
+  const weekly = readJSON(weeklyPath, {}) || {};
+  const il = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(now);
+  const part = t => il.find(x => x.type === t)?.value;
+  const today = `${part('year')}-${part('month')}-${part('day')}`;
+  if (part('weekday') === 'Sun' && Number(part('hour')) >= 9 && weekly.lastSent !== today) {
+    const week = publicJobs.filter(j => now - Date.parse(j.f) < 7 * DAY && (!j.p || now - Date.parse(j.p) < 10 * DAY));
+    const LEVELS = [['student', 'לסטודנטים'], ['entry', 'ללא ניסיון'], ['oneTwo', 'ל-1–2 שנות ניסיון'], ['threePlus', 'ל-3+ שנות ניסיון'], ['all', '']];
+    let sent = 0;
+    for (const [g, label] of LEVELS) {
+      const list = g === 'all' ? week : week.filter(j => j.g.includes(g));
+      if (!list.length) continue;
+      const byCompany = Object.entries(list.reduce((a, j) => (a[j.c] = (a[j.c] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 5)
+        .map(([c, n]) => `${byId.get(c)?.name || c} (${n})`).join(', ');
+      try {
+        const r = await fetch('https://ntfy.sh/', {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: AbortSignal.timeout(15000),
+          body: JSON.stringify({topic: `eejobil-${g.toLowerCase()}`, title: 'סיכום שבועי', tags: ['calendar'], priority: 3,
+            message: `השבוע נוספו ${list.length} משרות${label ? ' ' + label : ''}.\nהכי הרבה: ${byCompany}`,
+            click: `https://ee-job-il.github.io/#${g === 'all' ? '' : 'exp=' + g + '&'}age=7`})});
+        if (r.ok) sent++;
+      } catch {}
+    }
+    console.log('weekly summary', sent);
+    writeJSON(weeklyPath, {lastSent: today});
+  }
   // forget anything that is no longer listed
   writeJSON(pendingPath, [...pending].filter(id => publicJobs.some(j => j.id === id)));
 }
