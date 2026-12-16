@@ -149,7 +149,8 @@ function card(j) {
   wa.addEventListener('click', e => {
     if (!navigator.share || !matchMedia('(pointer:coarse)').matches) return;
     e.preventDefault();
-    navigator.share({text}).catch(() => {});
+    // Text ends with a blank line and the link goes as the shared URL: WhatsApp then shows the site's preview card.
+    navigator.share({text: msg + '\n\n', url: share}).catch(() => {});
   });
   n.querySelector('.fold').addEventListener('click', e => { e.stopPropagation(); n.classList.remove('open'); n.scrollIntoView({block: 'nearest'}); });
   n.addEventListener('click', e => {

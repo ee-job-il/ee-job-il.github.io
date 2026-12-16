@@ -50,7 +50,7 @@ button{font:inherit;cursor:pointer}
 .bar-actions label.inline{flex-direction:row;align-items:center;gap:6px;font-weight:400;color:var(--muted)}
 .bar-actions select{width:auto;padding:8px 10px}
 label.check{flex-direction:row;align-items:center;gap:6px;font-weight:400}
-#reset,#share{padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:.88rem}
+#reset,#share,#viewtoggle{padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:.88rem}
 .meta{font-size:.82rem;margin:0 0 12px}
 
 /* cards */
@@ -174,3 +174,13 @@ html,body{overflow-x:hidden}
 }
 .fold{display:none}
 @media (max-width:700px){.compact .card.open .fold{display:block;align-self:center;font:inherit;font-weight:700;font-size:.9rem;color:var(--blue);background:none;border:1px solid var(--line);border-radius:10px;padding:6px 18px;cursor:pointer}}
+/* Design A: circuit-board header */
+.top{background:linear-gradient(135deg,#0b1f3f 0%,#14315e 55%,#1d4ed8 100%);border:none;color:#fff;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23ffffff' stroke-opacity='.10' stroke-width='2'%3E%3Cpath d='M0 30h40l10 10v40h30l10-10h30M60 0v20l10 10h50M20 120V90l10-10h20M90 120v-20l10-10h20'/%3E%3Ccircle cx='40' cy='30' r='4'/%3E%3Ccircle cx='80' cy='80' r='4'/%3E%3Ccircle cx='30' cy='80' r='4'/%3E%3Ccircle cx='100' cy='90' r='4'/%3E%3C/svg%3E");pointer-events:none}
+.top .hero{position:relative}
+.top .kicker{color:#facc15;font-weight:800;letter-spacing:.04em}
+.top .sub,.top p{color:#c7d6f2}
+.top h1 em{font-style:normal;color:#facc15}
+.top nav a{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff}
+.top nav a[aria-current]{background:#facc15;color:#0b1f3f;border-color:#facc15}
+body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,140,170,.28) 1px,transparent 0) 0 0/22px 22px}
