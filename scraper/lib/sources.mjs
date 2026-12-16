@@ -80,7 +80,7 @@ async function scanSourceInner(source) {
  if(source.id==='satixfy')return scanCompany(source,collectMDA);
  if(source.id==='iec')return scanCompany(source,collectIEC);
  if(source.id==='aeronautics')return scanCompany(source,collectAeronautics);
- if(['ormat','qualitest'].includes(source.id))return scanCompany(source,()=>collectSuccessFactors(source));
+ if(['ormat','qualitest','novocure'].includes(source.id))return scanCompany(source,()=>collectSuccessFactors(source));
  if(source.id==='windriver')return scanCompany(source,collectWindRiver);
  if(source.id==='siemens')return scanCompany(source,collectSiemens);
  if(['synaptics','sanmina'].includes(source.id))return scanCompany(source,()=>collectTalemetry(source));

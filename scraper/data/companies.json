@@ -1578,5 +1578,101 @@
   "url": "https://www.elspec-ltd.com/careers/",
   "type": "discover",
   "color": "#475569"
+ },
+ {
+  "id": "novocure",
+  "name": "Novocure",
+  "sector": "מכשור רפואי",
+  "url": "https://careers.novocure.com/search/",
+  "type": "discover",
+  "color": "#e5007d"
+ },
+ {
+  "id": "quamcore",
+  "name": "QuamCore",
+  "sector": "מחשוב קוונטי",
+  "url": "https://www.quamcore.com/careers",
+  "type": "discover",
+  "color": "#3b2a8f"
+ },
+ {
+  "id": "weebit",
+  "name": "Weebit Nano",
+  "sector": "זיכרונות ושבבים",
+  "url": "https://www.weebit-nano.com/company/careers/",
+  "type": "discover",
+  "color": "#00a3e0"
+ },
+ {
+  "id": "quantumart",
+  "name": "Quantum Art",
+  "sector": "מחשוב קוונטי",
+  "url": "https://www.quantum-art.tech/careers",
+  "type": "discover",
+  "color": "#5b21b6"
+ },
+ {
+  "id": "unitronics",
+  "name": "Unitronics",
+  "sector": "בקרים ואוטומציה",
+  "url": "https://www.unitronicsplc.com/careers/",
+  "type": "discover",
+  "color": "#c8102e"
+ },
+ {
+  "id": "cisystems",
+  "name": "CI Systems",
+  "sector": "אלקטרואופטיקה",
+  "url": "https://www.ci-systems.com/careers",
+  "type": "discover",
+  "color": "#1f4e79"
+ },
+ {
+  "id": "imagry",
+  "name": "Imagry",
+  "sector": "רכב אוטונומי",
+  "url": "https://imagry.co/careers/",
+  "type": "discover",
+  "color": "#0f766e"
+ },
+ {
+  "id": "railvision",
+  "name": "Rail Vision",
+  "sector": "מערכות ראייה לרכבות",
+  "url": "https://www.railvision.io/careers",
+  "type": "discover",
+  "color": "#1d4ed8"
+ },
+ {
+  "id": "mobilicom",
+  "name": "Mobilicom",
+  "sector": "תקשורת לרחפנים",
+  "url": "https://mobilicom.com/careers/",
+  "type": "discover",
+  "color": "#0e7490"
+ },
+ {
+  "id": "supercom",
+  "name": "SuperCom",
+  "sector": "מערכות אלקטרוניות ו-IoT",
+  "url": "https://www.supercom.com/careers/",
+  "type": "discover",
+  "color": "#334155"
+ },
+ {
+  "id": "nanodimension",
+  "name": "Nano Dimension",
+  "sector": "אלקטרוניקה מודפסת",
+  "url": "https://www.nano-di.com/job-openings",
+  "type": "discover",
+  "color": "#111827"
+ },
+ {
+  "id": "juganu",
+  "name": "Juganu",
+  "sector": "תאורה חכמה ו-IoT",
+  "url": "https://apply.workable.com/juganu/",
+  "type": "discover",
+  "color": "#16a34a"
  }
 ]
