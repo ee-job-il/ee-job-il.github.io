@@ -225,3 +225,7 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,150,200,.16
 #share.wa{background:transparent;color:#facc15;border:1.5px solid #facc15}
 #share.wa:hover{background:rgba(250,204,21,.12)}
 #share.wa::before{filter:brightness(0) saturate(100%) invert(82%) sepia(52%) saturate(1200%) hue-rotate(353deg) brightness(103%)}
+.hstats button{background:rgba(255,255,255,.07);border:1px solid rgba(250,204,21,.35);border-radius:14px;padding:12px 18px;min-width:110px;font:inherit;cursor:pointer;color:inherit}
+.hstats button:hover{border-color:#facc15}
+.hstats button.on{background:rgba(250,204,21,.18);border-color:#facc15}
+@media (max-width:700px){.hstats button{min-width:0;flex:1;padding:8px 6px}}
