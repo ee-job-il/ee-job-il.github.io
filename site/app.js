@@ -15,7 +15,7 @@ const REGIONS = {
   south: /be.?er.?sheva|beersheba|באר.?שבע|omer|עומר|dimona|דימונה|sderot|שדרות|ashkelon|אשקלון|kiryat.?gat|קריית.?גת|eilat|אילת|yeruham|ירוחם|arad|ערד|ofakim|אופקים|negev|נגב/i,
 };
 
-let jobs = [], companies = new Map(), shown = PAGE, exp = '', age = '', sharedJob = '', cats = new Set(), catLabels = new Map();
+let jobs = [], companies = new Map(), shown = PAGE, exp = '', age = '', sharedJob = '', sharedCode = '', cats = new Set(), catLabels = new Map();
 const saved = new Set(JSON.parse(localStorage.getItem('saved') || '[]'));
 // Jobs whose ad was opened on this device; kept on this device only.
 const opened = new Set(JSON.parse(localStorage.getItem('opened') || '[]'));
@@ -46,14 +46,16 @@ function readState() {
   cats = new Set((p.get('cat') || '').split(',').filter(c => catLabels.has(c)));
   for (const box of $('catlist').querySelectorAll('input')) box.checked = cats.has(box.value);
   exp = p.get('exp') || ''; age = p.get('age') || '';
-  sharedJob = new URLSearchParams(location.hash.slice(1)).get('job') || '';
+  const h = new URLSearchParams(location.hash.slice(1));
+  sharedCode = h.get('j') || (h.get('job') ? shortId(h.get('job')) : '');
+  sharedJob = sharedCode ? jobs.find(j => shortId(j.id) === sharedCode)?.id || 'missing' : '';
   $('saved').checked = p.get('saved') === '1';
 }
 function writeState() {
   const p = new URLSearchParams();
   for (const k of ['q', 'co', 'reg']) if ($(k).value) p.set(k, $(k).value);
   if (cats.size) p.set('cat', [...cats].join(','));
-  if (sharedJob) p.set('job', sharedJob);
+  if (sharedJob) p.set('j', sharedCode);
   if (exp) p.set('exp', exp);
   if (age) p.set('age', age);
   if ($('sort').value !== 'new') p.set('sort', $('sort').value);
@@ -135,17 +137,21 @@ function card(j) {
     localStorage.setItem('opened', JSON.stringify([...opened].filter(id => ids.has(id))));
   };
   for (const link of n.querySelectorAll('a[href]')) { link.addEventListener('click', onOpen); link.addEventListener('auxclick', onOpen); }
-  const share = `https://ee-job-il.github.io/#job=${encodeURIComponent(j.id)}`;
+  const share = `https://ee-job-il.github.io/#j=${shortId(j.id)}`;
   const level = TILES.find(t => t[0] === primaryGroup(j))?.[1];
-  const msg = `${j.t}\n${name} · ${j.l || 'ישראל'}${level ? '\nרמת ניסיון: ' + level : ''}`;
+  // One fact per line and the link alone on the last line, so Hebrew and English never run together.
+  const msg = ['משרה שאולי תתאים לך 👇', `*${j.t}*`, `🏢 ${name}`, `📍 ${j.l || 'ישראל'}`, level ? `🎓 ${level}` : ''].filter(Boolean).join('\n');
+  const text = msg + '\n\n' + share;
   const wa = n.querySelector('.wa');
-  wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg + '\n' + share);
+  wa.href = 'https://wa.me/?text=' + encodeURIComponent(text);
   // On phones the share sheet keeps the message (a wa.me link from a home-screen app opens WhatsApp empty).
+  // The link goes inside the text: passed separately, iPhone glues it to the last line.
   wa.addEventListener('click', e => {
     if (!navigator.share || !matchMedia('(pointer:coarse)').matches) return;
     e.preventDefault();
-    navigator.share({title: j.t, text: msg, url: share}).catch(() => {});
+    navigator.share({text}).catch(() => {});
   });
+  n.querySelector('.fold').addEventListener('click', e => { e.stopPropagation(); n.classList.remove('open'); n.scrollIntoView({block: 'nearest'}); });
   n.addEventListener('click', e => {
     if (!document.body.classList.contains('compact') || !matchMedia('(max-width:700px)').matches || n.classList.contains('open') || e.target.closest('button,.wa,summary')) return;
     e.preventDefault(); n.classList.add('open');
@@ -217,6 +223,8 @@ function setFilters(open) {
   document.body.classList.remove('fpending');
   $('ftoggle').setAttribute('aria-expanded', String(open));
 }
+// Short, stable code for a job's shared link (#j=...), so the link stays one short line.
+function shortId(id) { let h = 2166136261; for (const ch of id) h = Math.imul(h ^ ch.codePointAt(0), 16777619); return (h >>> 0).toString(36); }
 const catText = () => [...cats].map(c => catLabels.get(c)).join(' + ');
 // "new" = first found here in the last 24 hours, and not an old posting by the company's own date
 function isNew(j) {
@@ -265,7 +273,7 @@ async function main() {
   if (localStorage.getItem('wantAlerts') && !localStorage.getItem('alertsOn') && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) {
     $('alertbar').hidden = false; $('alertbar').querySelector('a').href = 'alerts.html#levels=' + localStorage.getItem('wantAlerts');
   }
-  $('showall').addEventListener('click', () => { sharedJob = ''; render(); });
+  $('showall').addEventListener('click', () => { sharedJob = sharedCode = ''; render(); });
   // Excerpts and evidence arrive after the list is on screen.
   loadData('details').then(details => {
     for (const j of jobs) { const x = details[j.id]; if (x) { j.d = x[0]; j.e = x[1]; j._hay = null; } }

@@ -172,3 +172,5 @@ html,body{overflow-x:hidden}
  .compact .card:not(.open) .loc::after{content:"לפרטים ▾";margin-inline-start:auto;font-size:.78rem;font-weight:600;color:var(--blue);white-space:nowrap}
  .compact .card:not(.open) .wa{padding:5px 8px}
 }
+.fold{display:none}
+@media (max-width:700px){.compact .card.open .fold{display:block;align-self:center;font:inherit;font-weight:700;font-size:.9rem;color:var(--blue);background:none;border:1px solid var(--line);border-radius:10px;padding:6px 18px;cursor:pointer}}
