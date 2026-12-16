@@ -9,7 +9,7 @@ const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'No
 const showAdmin = () => { $('admin-row').hidden = false; $('admin-row').open = true; };
 if (location.hash.includes('admin')) showAdmin();
 let taps = 0, tapTimer;
-document.querySelector('h1').addEventListener('click', () => { clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 1500); if (++taps >= 5) showAdmin(); });
+document.querySelector('h1').addEventListener('click', () => { clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 3000); if (++taps >= 5) showAdmin(); });
 
 const m = await loadData('meta').catch(() => ({categories: []}));
 for (const c of m.categories) {
