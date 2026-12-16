@@ -290,11 +290,13 @@ async function main() {
   $('ages').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { age = b.dataset.age; render(); } });
   $('reset').addEventListener('click', () => { for (const id of ['q', 'co', 'reg']) $(id).value = ''; cats.clear(); for (const b of $('catlist').querySelectorAll('input')) b.checked = false; exp = ''; age = ''; $('sort').value = 'new'; $('saved').checked = false; render(); });
   document.addEventListener('click', e => { if (!$('catbox').contains(e.target)) $('catbox').open = false; });
-  $('share').addEventListener('click', async () => {
-    const b = $('share');
-    try { await navigator.clipboard.writeText(location.href); b.textContent = '✓ הקישור הועתק'; }
-    catch { prompt('העתיקו את הקישור:', location.href); }
-    setTimeout(() => { b.textContent = '🔗 העתקת קישור לחיפוש'; }, 2500);
+  // Share the whole site (not one job) with friends.
+  const siteText = 'אתר משרות להנדסת חשמל, שבבים וחומרה בישראל ⚡\nמשרות מעשרות חברות במקום אחד, כולל משרות לסטודנטים ולבוגרים ללא ניסיון.\n\n';
+  $('share').href = 'https://wa.me/?text=' + encodeURIComponent(siteText + 'https://ee-job-il.github.io/');
+  $('share').addEventListener('click', e => {
+    if (!navigator.share || !matchMedia('(pointer:coarse)').matches) return;
+    e.preventDefault();
+    navigator.share({text: siteText, url: 'https://ee-job-il.github.io/'}).catch(() => {});
   });
   $('more').addEventListener('click', () => { shown += PAGE; render(false); });
 }

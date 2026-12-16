@@ -50,7 +50,7 @@ button{font:inherit;cursor:pointer}
 .bar-actions label.inline{flex-direction:row;align-items:center;gap:6px;font-weight:400;color:var(--muted)}
 .bar-actions select{width:auto;padding:8px 10px}
 label.check{flex-direction:row;align-items:center;gap:6px;font-weight:400}
-#reset,#share,#viewtoggle{padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:.88rem}
+#reset,#viewtoggle{padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:.88rem}
 .meta{font-size:.82rem;margin:0 0 12px}
 
 /* cards */
