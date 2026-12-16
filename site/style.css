@@ -215,3 +215,4 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,150,200,.16
 .hstats span{color:#c7d6f2;font-size:.85rem}
 @media (max-width:700px){.hero2 h1{font-size:1.6rem}.hstats{gap:8px}.hstats div{min-width:0;flex:1;padding:8px 6px}.hstats b{font-size:1.15rem}.hstats span{font-size:.75rem}.qc button{font-size:.82rem;padding:5px 11px}}
 @media (max-width:700px){.hero2 nav{width:100%;flex-wrap:wrap}.hero2 nav a{padding:6px 9px;font-size:.8rem;white-space:nowrap}}
+.qc button.on{background:#facc15;color:#0b1220;border-color:#facc15;font-weight:700}

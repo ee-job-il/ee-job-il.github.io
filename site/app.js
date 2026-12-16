@@ -68,8 +68,19 @@ function writeState() {
 }
 
 // every filter except experience; the tiles show counts for the other filters
+// Quick topic buttons in the header match the job title only, so a word deep in a description can't pull in unrelated jobs.
+const CHIPS = {
+  FPGA: /\bfpga\b/i,
+  Verification: /verif|\bdv\b|formal|וריפיקציה/i,
+  Board: /\bboard\b|\bpcb\b|schematic|\bhardware (design )?engineer\b|\bhw (design )?engineer\b|מהנדס.? חומרה|תכנון חומרה|מתכנן.? חומרה|כרטיסים/i,
+  RF: /\brf\b|\bradio\b|antenna|microwave|mmwave|\bradar\b|אנטנ|רדיו|מיקרוגל/i,
+};
+let chip = '';
 function baseFiltered() {
   const terms = norm($('q').value).split(/\s+/).filter(Boolean);
+  // Short words (RF, DV, IC...) must stand alone, so "rf" doesn't match inside "perform".
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const tests = terms.map(t => t.length <= 3 ? (re => h => re.test(h))(new RegExp(`(^|[^a-z0-9\u05d0-\u05ea])${esc(t)}($|[^a-z0-9\u05d0-\u05ea])`)) : h => h.includes(t));
   const co = $('co').value, reg = REGIONS[$('reg').value], days = Number(age);
   const today = israelDay(Date.now());
   if (sharedJob) return jobs.filter(j => j.id === sharedJob);
@@ -77,11 +88,12 @@ function baseFiltered() {
     if (days && today - israelDay(jobTime(j)) >= days) return false;
     if (cats.size && !j.cat.some(c => cats.has(c))) return false;
     if (co && j.c !== co) return false;
+    if (chip && !CHIPS[chip].test(j.t)) return false;
     if (reg && !reg.test(j.l)) return false;
     if ($('saved').checked && !saved.has(j.id)) return false;
     if (terms.length) {
       const hay = j._hay ||= norm([j.t, j.l, companies.get(j.c)?.name, j.cat.join(' '), j.id, j.d].join(' '));
-      if (!terms.every(t => hay.includes(t))) return false;
+      if (!tests.every(t => t(hay))) return false;
     }
     return true;
   });
@@ -187,7 +199,8 @@ function render(resetPaging = true) {
   const tile = TILES.find(t => t[0] === exp);
   $('lvsum').textContent = `${tile?.[1] || 'כל הרמות'} · ${list.length.toLocaleString('he-IL')} משרות`;
   const ageTxt = age ? $('ages').querySelector(`[data-age="${age}"]`)?.textContent : '';
-  $('fsum').textContent = [$('q').value.trim() && `"${$('q').value.trim()}"`, catText(), $('co').value && $('co').selectedOptions[0]?.textContent.replace(/ \(\d+\)$/, ''), $('reg').value && $('reg').selectedOptions[0]?.textContent, ageTxt].filter(Boolean).join(' · ') || 'הכל';
+  for (const b of $('qc').querySelectorAll('[data-q]')) b.classList.toggle('on', b.dataset.q === chip);
+  $('fsum').textContent = [chip && $('qc').querySelector(`[data-q="${chip}"]`)?.textContent, $('q').value.trim() && `"${$('q').value.trim()}"`, catText(), $('co').value && $('co').selectedOptions[0]?.textContent.replace(/ \(\d+\)$/, ''), $('reg').value && $('reg').selectedOptions[0]?.textContent, ageTxt].filter(Boolean).join(' · ') || 'הכל';
   $('summary').textContent = [TILES.find(t => t[0] === exp)?.[1], $('reg').selectedOptions[0]?.textContent, catText()].filter(Boolean).join(' · ');
   const frag = document.createDocumentFragment();
   for (const j of list.slice(0, shown)) frag.append(card(j));
@@ -295,14 +308,15 @@ async function main() {
   $('hsearch').addEventListener('submit', e => { e.preventDefault(); $('q').value = $('hq').value; render(); toResults(); });
   $('qc').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.exp) { exp = b.dataset.exp; $('q').value = $('hq').value = ''; } else { $('q').value = $('hq').value = b.dataset.q; }
+    $('q').value = $('hq').value = '';
+    if (b.dataset.exp) { exp = b.dataset.exp; chip = ''; } else chip = chip === b.dataset.q ? '' : b.dataset.q;
     render(); toResults();
   });
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') render(); });
   $('go').addEventListener('click', () => render());
   for (const id of ['co', 'reg', 'sort', 'saved']) $(id).addEventListener('change', () => render());
   $('ages').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { age = b.dataset.age; render(); } });
-  $('reset').addEventListener('click', () => { for (const id of ['q', 'co', 'reg']) $(id).value = ''; cats.clear(); for (const b of $('catlist').querySelectorAll('input')) b.checked = false; exp = ''; age = ''; $('sort').value = 'new'; $('saved').checked = false; render(); });
+  $('reset').addEventListener('click', () => { for (const id of ['q', 'co', 'reg']) $(id).value = ''; cats.clear(); for (const b of $('catlist').querySelectorAll('input')) b.checked = false; exp = ''; chip = ''; age = ''; $('sort').value = 'new'; $('saved').checked = false; render(); });
   document.addEventListener('click', e => { if (!$('catbox').contains(e.target)) $('catbox').open = false; });
   // Share the whole site (not one job) with friends.
   // A link of its own, so WhatsApp builds a fresh preview with the logo instead of an old cached one.
