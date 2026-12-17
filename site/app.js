@@ -98,7 +98,7 @@ function baseFiltered() {
     if (cats.size && !j.cat.some(c => cats.has(c))) return false;
     if (co && j.c !== co) return false;
     if (chip && !CHIPS[chip].test(j.t)) return false;
-    if (stat === 'new' && !isNew(j)) return false;
+    if (stat === 'new' && !isToday(j)) return false;
     if (stat === 'junior' && !j.g.includes('student') && !j.g.includes('entry')) return false;
     if (reg && !reg.test(j.l)) return false;
     if ($('saved').checked && !saved.has(j.id)) return false;
@@ -260,6 +260,11 @@ function isNew(j) {
   const f = Date.parse(j.f) || 0, p = Date.parse(j.p || '') || 0;
   return Date.now() - f < DAY && (!p || Date.now() - p < 3 * DAY);
 }
+// "today" = first found here on today's Israel date (and not an old posting by the company's own date)
+function isToday(j) {
+  const f = Date.parse(j.f) || 0, p = Date.parse(j.p || '') || 0;
+  return israelDay(f) === israelDay(Date.now()) && (!p || Date.now() - p < 3 * DAY);
+}
 function fillCats(items) {
   for (const [id, label] of items) {
     catLabels.set(id, label);
@@ -282,7 +287,7 @@ async function main() {
     // Count only companies that have jobs on the site right now.
     const he = n => n.toLocaleString('he-IL');
     $('hs-total').textContent = he(jobs.length);
-    $('hs-new').textContent = he(jobs.filter(isNew).length);
+    $('hs-new').textContent = he(jobs.filter(isToday).length);
     $('hs-entry').textContent = he(jobs.filter(x => x.g.includes('student') || x.g.includes('entry')).length);
     const usedCats = new Set(jobs.flatMap(x => x.cat));
     fillCats(m.categories.filter(c => usedCats.has(c.id)).map(c => [c.id, c.label]));

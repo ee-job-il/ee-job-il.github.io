@@ -300,7 +300,8 @@ function scanGapMin(source) {
   const FAST = new Set(['greenhouse', 'lever', 'ashby', 'comeet-public', 'comeet', 'smartrecruiters', 'workable', 'phenom', 'breezy', 'apple', 'amazon', 'elbit', 'google', 'microsoft']);
   return slow ? 55 : kind === 'eightfold' ? 25 : FAST.has(kind) || FAST.has(source.id) ? 0 : 25;
 }
-const publicSources = sources.map(s => {
+// Companies with no careers board are not shown at all; they are still checked daily and appear once a board exists.
+const publicSources = sources.filter(s => sourceState[s.id]?.state !== 'noboard').map(s => {
   const st = sourceState[s.id] || {};
   return {
     id: s.id, name: s.name, sector: s.sector || '', url: safeUrl(s.url), color: s.color || null,
@@ -344,6 +345,12 @@ if (args.notify) {
   // found (e.g. after fixing a connector) is not news and would flood the phone.
   const freshPost = j => !j.p || now - Date.parse(j.p) < 3 * DAY;
   if (prevJobs.size) for (const j of publicJobs) if (j.f === nowIso && freshPost(j)) pending.add(j.id);
+  // A recent job that was just reclassified as student/entry (e.g. by the employer's graduate tag) is news for those levels.
+  const junior = f => f === 'student' || f === 'entry';
+  if (prevJobs.size) for (const j of publicJobs) {
+    const before = prevJobs.get(j.id);
+    if (before && !junior(before.fit) && junior(j.fit) && now - Date.parse(j.f) < 3 * DAY && freshPost(j)) pending.add(j.id);
+  }
   const companyName = id => byId.get(id)?.name || id;
   const ready = quietNow() ? [] : publicJobs.filter(j => pending.has(j.id));
   // Admin alert history, shown on admin.html. Kept for 30 days, newest first.

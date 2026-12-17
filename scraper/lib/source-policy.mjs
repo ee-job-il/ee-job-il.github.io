@@ -11,6 +11,8 @@ export function collectionPolicy(result,previous={},now=Date.now()){
  if(!['error','attention','pending','noboard'].includes(result.state))return {};
  const consecutiveFailures=Math.min(20,Math.max(0,Number(previous.consecutiveFailures)||0)+1);
  const kind=['pending','noboard'].includes(result.state)?'connection':failureKind(result.message);
+ // Companies with no careers board are hidden from the site and rechecked once a day.
+ if(result.state==='noboard')return {consecutiveFailures,nextRetryAt:new Date(now+24*HOUR).toISOString(),failureKind:kind,partialSince:null,incidentStartedAt:previous.incidentStartedAt||new Date(now).toISOString()};
  const base=kind==='connection'?6*HOUR:kind==='access'?2*HOUR:kind==='rate_limit'?HOUR:15*60000;
  // Blocked sources are retried at least every two hours, so they reconnect soon after a block lifts.
  const delay=Math.min(kind==='connection'?6*HOUR:2*HOUR,base*2**Math.min(consecutiveFailures-1,5));
