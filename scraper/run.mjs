@@ -22,6 +22,7 @@ import {markDuplicates} from './lib/job-tools.mjs';
 import {categories} from './lib/categories.mjs';
 import {quietNow} from './notify.mjs';
 import {pushAll, jobMessages, matches} from './push.mjs';
+import {workdayGraduateIds} from './lib/workday-graduate.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]);
@@ -66,6 +67,7 @@ const queue = sources
   .sort((a, b) => (Date.parse(prevSources[a.id]?.checkedAt || 0) || 0) - (Date.parse(prevSources[b.id]?.checkedAt || 0) || 0));
 
 const results = new Map();
+const levelUpdates = new Map(); // employer level tags read outside a full scan
 const QUICK_CHECK = new Set(['nvidia']);
 async function newestEightfold(source) {
   const c = source.resolved;
@@ -97,6 +99,13 @@ async function worker() {
       // Microsoft's board answers 429 to a request every 5 minutes, so only NVIDIA gets the quick check.
       quickSeen = QUICK_CHECK.has(source.id) && previous.state === 'ok' ? await newestEightfold(source) : null;
       const known = new Set(previous.quickSeen || []);
+      // NVIDIA's graduate tag sits on Workday, which often answers 429. Jobs whose tag could not be read yet
+      // get a retry of just that lookup about every 10 minutes, instead of waiting for the next full scan.
+      const unchecked = [...prevJobs.values()].filter(j => j.sourceId === source.id && j.status === 'open' && j.requisitionId && !j.levelChecked);
+      if (unchecked.length && source.resolved?.kind === 'eightfold' && Math.floor(now / 600000) % 2 === 0) {
+        const ids = await workdayGraduateIds(source);
+        if (ids) for (const j of unchecked) levelUpdates.set(j.id, {careerLevel: ids.has(j.requisitionId) ? 'graduate' : null, levelChecked: true});
+      }
       if (!quickSeen || quickSeen.every(id => known.has(id) || prevJobs.has(source.id + ':' + id))) {
         results.set(source.id, {sourceId: source.id, state: 'deferred', message: 'נבדק בתדירות נמוכה יותר כדי לא להעמיס על האתר.', ...(quickSeen ? {quickSeen} : {})});
         continue;
@@ -130,6 +139,7 @@ const runnerBlocked = new Set([...results].filter(([id, r]) => r.state === 'erro
 if (runnerBlocked.size < 4) runnerBlocked.clear();
 else console.log('runner-wide access block', [...runnerBlocked].join(','));
 const jobs = new Map(prevJobs);
+for (const [id, u] of levelUpdates) if (jobs.has(id)) jobs.set(id, {...jobs.get(id), ...u});
 const sourceState = {...prevSources};
 for (const source of sources) {
   const r = results.get(source.id);
