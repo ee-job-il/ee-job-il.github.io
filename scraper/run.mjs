@@ -100,9 +100,9 @@ async function worker() {
       quickSeen = QUICK_CHECK.has(source.id) && previous.state === 'ok' ? await newestEightfold(source) : null;
       const known = new Set(previous.quickSeen || []);
       // NVIDIA's graduate tag sits on Workday, which often answers 429. Jobs whose tag could not be read yet
-      // get a retry of just that lookup about every 10 minutes, instead of waiting for the next full scan.
+      // get a retry of just that lookup about every 30 minutes (it answers 429 to more), instead of waiting for the next full scan.
       const unchecked = [...prevJobs.values()].filter(j => j.sourceId === source.id && j.status === 'open' && j.requisitionId && !j.levelChecked);
-      if (unchecked.length && source.resolved?.kind === 'eightfold' && Math.floor(now / 600000) % 2 === 0) {
+      if (unchecked.length && source.resolved?.kind === 'eightfold' && Math.floor(now / 600000) % 3 === 0) {
         const ids = await workdayGraduateIds(source);
         if (ids) for (const j of unchecked) levelUpdates.set(j.id, {careerLevel: ids.has(j.requisitionId) ? 'graduate' : null, levelChecked: true});
       }
