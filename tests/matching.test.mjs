@@ -48,3 +48,8 @@ test('graduate title without a description is entry, from the title', () => {
   const r = classify({title: 'System Engineer – PhD Graduates', description: '', detailComplete: false});
   assert.equal(r.fit, 'entry');
 });
+test('employer graduate tag wins over "proven experience" wording', () => {
+  const r = classify({id: 'nvidia:1', sourceId: 'nvidia', title: 'Physical Design Backend Engineer', location: 'Israel, Tel Aviv', careerLevel: 'graduate', detailComplete: true,
+    description: 'What we need to see: B.SC./ M.SC. in Electrical Engineering/Computer Engineering or equivalent work experience. Proven experience in RTL2GDS flows and methodologies. Knowledge in physical design flows (PNR, STA).'});
+  assert.equal(r.fit, 'entry');
+});

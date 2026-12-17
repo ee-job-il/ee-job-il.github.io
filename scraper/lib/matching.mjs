@@ -38,6 +38,8 @@ export function classify(job) {
  // The site lists only jobs that accept an EE / electronics background (or name no specific degree).
  else if(degree==='other'){fit='irrelevant';reason='התואר הנדרש אינו הנדסת חשמל, אלקטרוניקה או הנדסת מחשבים.';}
  else if(student){fit='student';reason='מיועדת לסטודנטים או להתמחות.';}
+ // The employer's own tag (Workday "New College Graduate") wins over wording like "proven experience".
+ else if(job.careerLevel==='graduate'&&!senior){fit='entry';reason='המעסיק סימן את המשרה כמשרה לבוגרים חדשים (New College Graduate).';}
  else if(senior || /\bExperienced\b/i.test(title) || job.careerLevel==='experienced' || (minYears!==null && minYears>0)){fit='experienced';reason=minYears?`נדרשות לפחות ${minYears} שנות ניסיון לפי הטקסט שנאסף.`:'המעסיק מציין תפקיד מנוסה או מוביל.';}
  else if((qualitative||/resource for colleagues with less experience/i.test(text))&&!explicitZero&&(!graduate||professionalExperience)){fit='experienced';reason='נדרש ניסיון מקצועי או מעשי, אך מספר השנים לא צוין.';}
  // Without the full description, a title that names graduates is still the employer's own statement.
