@@ -1,5 +1,6 @@
 import {collectionFetch} from './collection-budget.mjs';
 // Some employers (NVIDIA) list jobs on Eightfold but tag "New College Graduate" only on their Workday board.
+// The tag goes by several names (New College Grad, Graduate, Entry Level...).
 // One facet lookup and one filtered listing give the job numbers (JR...) the employer itself marks for graduates.
 // Returns null when Workday can't be read, so the caller keeps what it knew before.
 async function post(url, body) {
@@ -14,7 +15,7 @@ export async function workdayGraduateIds(source) {
     const meta = await post(api, {limit: 1, offset: 0, appliedFacets: {}, searchText: ''});
     const flat = []; (function walk(list) { for (const f of list || []) { if (f.facetParameter) flat.push(f); if (f.values) walk(f.values); } })(meta.facets);
     let grad = null, country = null;
-    for (const f of flat) { const v = f.values?.find(v => /^New College Graduate$/i.test(v.descriptor || '')); if (v) { grad = [f.facetParameter, v.id]; break; } }
+    for (const f of flat) { const v = f.values?.find(v => /^(?:new college grad(?:uate)?s?|university graduates?|recent graduates?|graduates?|entry[- ]level|early career)$/i.test((v.descriptor || '').trim())); if (v) { grad = [f.facetParameter, v.id]; break; } }
     for (const f of flat) { const v = f.values?.filter(v => v.id && /^Israel$/i.test(v.descriptor || '')); if (v?.length) { country = [f.facetParameter, v.map(x => x.id)]; break; } }
     if (!grad) return new Set();
     const facets = {[grad[0]]: [grad[1]], ...(country ? {[country[0]]: country[1]} : {})};

@@ -107,7 +107,7 @@ async function scanSourceInner(source) {
   let countryFacet=null,countryValue=null,graduateFacet=null;
   try{const meta=await getJSON(api+'/jobs',{limit:20,offset:0,appliedFacets:{},searchText:''});
    const flattened=[];function facets(list){for(const f of list||[]){if(f.facetParameter)flattened.push(f);if(f.values)facets(f.values);}}facets(meta.facets);
-   for(const f of flattened){const v=f.values?.find(v=>/^New College Graduate$/i.test(v.descriptor||''));if(v){graduateFacet={parameter:f.facetParameter,id:v.id};break;}}
+   for(const f of flattened){const v=f.values?.find(v=>/^(?:new college grad(?:uate)?s?|university graduates?|recent graduates?|graduates?|entry[- ]level|early career)$/i.test((v.descriptor||'').trim()));if(v){graduateFacet={parameter:f.facetParameter,id:v.id};break;}}
    for(const f of flattened){const exact=f.values?.filter(v=>v.id&&/^Israel$/i.test(v.descriptor||''));if(exact?.length){countryFacet=f.facetParameter;countryValue=exact.map(v=>v.id);break;}}
    if(!countryFacet)for(const f of flattened.filter(f=>/location|country/i.test(f.facetParameter))){const values=f.values?.filter(v=>v.id&&isIsraeli(v.descriptor));if(values?.length){countryFacet=f.facetParameter;countryValue=values.map(v=>v.id);break;}}
   }catch(e){throw e;}

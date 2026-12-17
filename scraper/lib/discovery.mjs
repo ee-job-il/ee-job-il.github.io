@@ -120,11 +120,15 @@ export async function collectDiscovered(source){
  }
  if(connection.kind==='workable'){
  const {text}=await fetchText('https://apply.workable.com/api/v1/widget/accounts/'+connection.board);const d=JSON.parse(text);if(!Array.isArray(d.jobs))throw new Error('מבנה Workable השתנה');total=d.jobs.length;
- list=await pooled(d.jobs.filter(j=>isIsraeliLocation({country:j.country,city:j.city})),4,async j=>{let desc='';try{const {text}=await fetchText('https://apply.workable.com/api/v2/accounts/'+connection.board+'/jobs/'+j.shortcode);const d=JSON.parse(text);desc=[d.description,d.requirements].filter(Boolean).join('\n');}catch{}return mk(j.shortcode,j.title,[j.city,j.country].filter(Boolean).join(', '),j.url||'https://apply.workable.com/'+connection.board+'/j/'+j.shortcode,desc,null,j.published_on||null,!!desc)});
+ list=await pooled(d.jobs.filter(j=>isIsraeliLocation({country:j.country,city:j.city})),4,async j=>{let desc='',level=j.experience||'';try{const {text}=await fetchText('https://apply.workable.com/api/v2/accounts/'+connection.board+'/jobs/'+j.shortcode);const d=JSON.parse(text);desc=[d.description,d.requirements].filter(Boolean).join('\n');level=d.experience||level;}catch{}const job=mk(j.shortcode,j.title,[j.city,j.country].filter(Boolean).join(', '),j.url||'https://apply.workable.com/'+connection.board+'/j/'+j.shortcode,desc,null,j.published_on||null,!!desc);
+ // The employer's own experience level on Workable ('Entry level').
+ job.careerLevel=/entry|graduate/i.test(level)?'graduate':null;return job;});
  }
  if(connection.kind==='smartrecruiters'){
  let all=[];for(let offset=0;offset<1000;offset+=100){const {text}=await fetchText('https://api.smartrecruiters.com/v1/companies/'+connection.board+'/postings?limit=100&offset='+offset);const d=JSON.parse(text);if(!Array.isArray(d.content))throw new Error('מבנה SmartRecruiters השתנה');all.push(...d.content);total=d.totalFound;if(all.length>=total||!d.content.length)break;}complete=all.length>=total;
- list=await pooled(all.filter(j=>(isIsraeliLocation(j.location))&&RELEVANT.test(j.name)),4,async j=>{let desc='';try{const {text}=await fetchText('https://api.smartrecruiters.com/v1/companies/'+connection.board+'/postings/'+j.id);const d=JSON.parse(text);desc=Object.values(d.jobAd?.sections||{}).map(x=>x.title+'\n'+x.text).join('\n');}catch{}return mk(j.id,j.name,[j.location?.city,j.location?.country].filter(Boolean).join(', '),'https://jobs.smartrecruiters.com/'+connection.board+'/'+j.id,desc,null,j.releasedDate||null,!!desc)});
+ list=await pooled(all.filter(j=>(isIsraeliLocation(j.location))&&RELEVANT.test(j.name)),4,async j=>{let desc='';try{const {text}=await fetchText('https://api.smartrecruiters.com/v1/companies/'+connection.board+'/postings/'+j.id);const d=JSON.parse(text);desc=Object.values(d.jobAd?.sections||{}).map(x=>x.title+'\n'+x.text).join('\n');}catch{}const job=mk(j.id,j.name,[j.location?.city,j.location?.country].filter(Boolean).join(', '),'https://jobs.smartrecruiters.com/'+connection.board+'/'+j.id,desc,null,j.releasedDate||null,!!desc);
+ // The employer's own experience level on SmartRecruiters ('Entry Level').
+ job.careerLevel=j.experienceLevel?.id==='entry_level'?'graduate':null;return job;});
  }
  if(connection.kind==='phenom'){const result=await collectPhenom(source,connection,t=>RELEVANT.test(t));list=result.jobs;total=result.total;complete=result.complete;}
  if(connection.kind==='comeet-public'){const result=await collectComeetPublic(source,connection,t=>RELEVANT.test(t));list=result.jobs;total=result.total;complete=result.complete;}
