@@ -25,6 +25,7 @@ export async function workdayGraduateIds(source) {
       for (const j of d.jobPostings) { const m = String(j.externalPath || '').match(/_(JR\d+)(?:-\d+)?$/i) || String(j.bulletFields || '').match(/JR\d+/); if (m) ids.add((m[1] || m[0]).toUpperCase()); }
       if (offset + d.jobPostings.length >= d.total || !d.jobPostings.length) break;
     }
+    console.log('workday graduate tag', source.id, ids.size);
     return ids;
-  } catch { return null; }
+  } catch (e) { console.log('workday graduate tag unavailable', source.id, String(e.message || e)); return null; }
 }
