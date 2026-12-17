@@ -245,8 +245,10 @@ const byId = new Map(sources.map(s => [s.id, s]));
 const listed = all.filter(j => {
   if (j.status !== 'open' || j.duplicateOf || j.fit === 'irrelevant') return false;
   const last = Date.parse(j.lastSeenAt || 0) || 0;
-  if (now - last > 2 * DAY) return false;
   const st = sourceState[j.sourceId] || {};
+  // A board that only rate-limits us (HTTP 429, e.g. Workday) keeps its jobs for 4 days, marked as not recently confirmed;
+  // any other unreadable source hides them after 2 days.
+  if (now - last > (st.failureKind === 'rate_limit' ? 4 : 2) * DAY) return false;
   // Sources with a recent complete scan already mark closed jobs as missing.
   if (now - (Date.parse(st.lastCompleteAt || 0) || 0) <= DAY) return true;
   const sourceOk = Date.parse(st.lastSuccessAt || 0) || 0;
