@@ -34,9 +34,28 @@ jobs:
       - name: Load previous state
         run: |
           mkdir -p state
-          if git ls-remote --exit-code "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/data >/dev/null; then
-            git fetch --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" data
+          # A network error must never look like "no saved state": that would start from scratch and
+          # overwrite the saved jobs, dates and history. Only a branch that really does not exist starts fresh.
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          git() { command git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 "$@"; }
+          for i in 1 2 3; do rc=0; git ls-remote --exit-code "$url" refs/heads/data >/dev/null || rc=$?; [ "$rc" = 0 ] || [ "$rc" = 2 ] && break; sleep $((i*20)); done
+          if [ "$rc" = 2 ]; then echo "no saved state yet; starting fresh"
+          elif [ "$rc" = 0 ]; then
+            for i in 1 2 3; do git fetch --depth=1 "$url" data && break; [ "$i" = 3 ] && exit 1; sleep $((i*20)); done
             git --work-tree=state checkout FETCH_HEAD -- .
+            test -s state/jobs.json && test -s state/sources.json
+          else echo "could not reach the saved state; stopping without scanning"; exit 1; fi
+      - name: One-time repair of the saved state
+        # On 18.12 a run could not download the saved state and started from scratch. This merges the
+        # last good state back in once; the marker file stops it from running again.
+        continue-on-error: true
+        run: |
+          sha=e03e78f324e608f1decbf401e80019c74e406631
+          if [ ! -f state/restored-$sha ]; then
+            mkdir -p /tmp/old
+            git fetch --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" $sha
+            git --work-tree=/tmp/old checkout FETCH_HEAD -- .
+            node scraper/restore-state.mjs /tmp/old state && touch state/restored-$sha
           fi
       - name: Scan employer career sites
         env:
@@ -51,7 +70,7 @@ jobs:
           git config user.name "scan-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p public && cp ../site/data/*.json public/
-          git add jobs.json sources.json notify-pending.json weekly.json public 2>/dev/null || git add jobs.json sources.json notify-pending.json public
+          git add -A
           git commit -q -m "state $(date -u +%FT%TZ)"
           for i in 1 2 3 4; do git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data && break; [ "$i" = 4 ] && exit 1; sleep $((i*10)); done
       - name: Stamp script and style versions so browsers load the new ones
