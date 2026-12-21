@@ -304,7 +304,7 @@
   "contentSelector": ".more-details .elementor-widget-text-editor",
   "idAttribute": "data-post-id",
   "completeListing": true,
-  "emptyPattern": "No data was found"
+  "emptyPattern": "No data was found|There are currently no open positions"
  },
  "valens": {
   "kind": "html",
