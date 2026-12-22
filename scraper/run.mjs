@@ -203,10 +203,18 @@ for (const source of sources) {
   }
   // Only a complete, successful scan may say that a job has disappeared.
   if (r.state === 'ok' && r.complete !== false) {
-    for (const [id, job] of jobs) {
-      if (job.sourceId === source.id && job.status === 'open' && !seen.has(id)) {
-        jobs.set(id, {...job, status: 'missing', missingSince: nowIso});
-      }
+    const open = [...jobs.values()].filter(job => job.sourceId === source.id && job.status === 'open');
+    const gone = open.filter(job => !seen.has(job.id));
+    // Some small boards now and then serve a cut-down page (Yael Group, Matrix). When most of a board's
+    // jobs vanish at once, they are removed only if the next scans, an hour later, still don't list them.
+    const bigDrop = gone.length >= 5 && gone.length > open.length / 2;
+    const since = Date.parse(prev.shrinkSince || '') || 0;
+    if (bigDrop && (!since || now - since < 3600000)) {
+      sourceState[source.id].shrinkSince = prev.shrinkSince || nowIso;
+      console.log('big drop held back', source.id, gone.length, 'of', open.length);
+    } else {
+      sourceState[source.id].shrinkSince = null;
+      for (const job of gone) jobs.set(job.id, {...job, status: 'missing', missingSince: nowIso});
     }
   }
 }
