@@ -50,11 +50,16 @@ test('wrong admin codes sent all at once are locked after five; the scanner list
 });
 test('each device gets only the levels it chose', () => {
   const student = {t: 'a', c: 'x', g: ['student'], cat: ['FPGA']}, senior = {t: 'b', c: 'x', g: ['threePlus'], cat: ['FPGA']};
-  const titles = sub => jobMessages(sub, [student, senior], c => c).map(m => m.body);
+  const titles = sub => jobMessages(sub, [student, senior], c => c).map(m => m.body.split('\n\u200f')[1]);
   assert.deepEqual(titles({groups: ['student']}), ['a']);
   assert.deepEqual(titles({groups: ['threePlus']}), ['b']);
   assert.deepEqual(titles({groups: ['all']}), ['a', 'b']);
   assert.deepEqual(titles({groups: ['student'], cats: ['DFT']}), []);
+});
+test('an alert says "new job", then the company, then the role', () => {
+  const jobs = n => Array.from({length: n}, () => ({t: 'FPGA Engineer', c: 'nvidia', g: ['entry'], cat: [], u: 'https://a.b/1'}));
+  assert.deepEqual(jobMessages({groups: ['all']}, jobs(1), () => 'NVIDIA'), [{title: '🔔 משרה חדשה', body: '\u200fNVIDIA\n\u200fFPGA Engineer', url: 'https://a.b/1'}]);
+  assert.equal(jobMessages({groups: ['all']}, jobs(9), () => 'NVIDIA')[0].title, '🔔 9 משרות חדשות');
 });
 test('"experience required, years not stated" reaches the 3+ devices once', () => {
   const j = {g: ['unspecified'], cat: []};

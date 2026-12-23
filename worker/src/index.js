@@ -114,7 +114,7 @@ export default {
       if (url.pathname === '/test' && request.method === 'POST') {
         const body = await request.json(), sub = await getSub(env, await sha256(String(body.endpoint || '')));
         if (!sub) return json({error: 'not subscribed'}, 404);
-        const payload = await buildPushPayload({data: JSON.stringify({title: 'NVIDIA', body: 'Hardware Engineer (התראת ניסיון)', url: ORIGIN + '/'}), options: {ttl: 600, urgency: 'high'}}, sub.subscription, await vapidKeys(env));
+        const payload = await buildPushPayload({data: JSON.stringify({title: '🔔 משרה חדשה', body: '\u200fNVIDIA\n\u200fHardware Engineer (התראת ניסיון)', url: ORIGIN + '/'}), options: {ttl: 600, urgency: 'high'}}, sub.subscription, await vapidKeys(env));
         const r = await fetch(sub.subscription.endpoint, payload);
         return json({ok: r.ok, status: r.status});
       }

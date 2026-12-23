@@ -68,8 +68,12 @@ export function newsFor(job, before) {
 export const readPending = saved => new Map((Array.isArray(saved) ? saved : []).map(x => typeof x === 'string' ? [x, null] : [x.id, x.g || null]));
 export const savePending = pending => [...pending].map(([id, g]) => g ? {id, g} : id);
 
+// One job on the phone: "new job", then the company, then the role. The invisible right-to-left mark
+// keeps lines in English on the same side as the Hebrew ones.
+const NEW_JOB_TITLE = '🔔 משרה חדשה', RTL = '\u200f';
+const jobBody = (company, role) => `${RTL}${String(company).slice(0, 200)}\n${RTL}${String(role).slice(0, 300)}`;
 export function jobMessages(sub, jobs, companyName, siteUrl = 'https://ee-job-il.github.io/') {
   const list = jobs.filter(j => matches(sub, j));
-  if (list.length > MAX_PER_DEVICE) return [{title: `${list.length} משרות חדשות`, body: list.slice(0, 6).map(j => `• ${j.t} · ${companyName(j.c)}`).join('\n'), url: siteUrl}];
-  return list.map(j => ({title: String(companyName(j.c)).slice(0, 200), body: String(j.t).slice(0, 300), url: j.u}));
+  if (list.length > MAX_PER_DEVICE) return [{title: `🔔 ${list.length} משרות חדשות`, body: list.slice(0, 6).map(j => `• ${j.t} · ${companyName(j.c)}`).join('\n'), url: siteUrl}];
+  return list.map(j => ({title: NEW_JOB_TITLE, body: jobBody(companyName(j.c), j.t), url: j.u}));
 }
