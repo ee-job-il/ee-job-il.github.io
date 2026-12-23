@@ -1,0 +1,29 @@
+name: pages-test
+
+# Uses the pages like a visitor, in a real browser. It does not scan, deploy or send alerts.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ['site/**', 'tests/pages/**', '.github/workflows/pages-test.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/pages/pages.mjs

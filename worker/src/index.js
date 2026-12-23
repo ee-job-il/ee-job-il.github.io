@@ -1,7 +1,8 @@
 // eejobil-push: separate from any other worker on the account.
 // Stores the devices that asked for job alerts from the site (Web Push subscriptions).
 // The scanner (GitHub Actions) reads them with SEND_TOKEN and sends the notifications itself.
-// Free Cloudflare Workers plan: one KV key holds all subscriptions, written only when someone subscribes.
+// Each device has its own KV key (sub:<id>), so people who subscribe at the same moment never overwrite each other.
+// Devices saved in the older single "subs" key are moved over the next time the scanner reads the list.
 import {buildPushPayload} from '@block65/webcrypto-web-push';
 
 const ORIGIN = 'https://ee-job-il.github.io';
@@ -22,8 +23,39 @@ async function vapidKeys(env) {
   }
   return keys;
 }
-const loadSubs = async env => (await env.SUBS.get('subs', 'json')) || {};
-const saveSubs = (env, subs) => env.SUBS.put('subs', JSON.stringify(subs));
+const subKey = id => 'sub:' + id;
+const oldSubs = async env => (await env.SUBS.get('subs', 'json')) || {};
+const getSub = async (env, id) => (await env.SUBS.get(subKey(id), 'json')) || (await oldSubs(env))[id] || null;
+const putSub = (env, id, sub) => env.SUBS.put(subKey(id), JSON.stringify(sub));
+async function removeSub(env, id) {
+  await env.SUBS.delete(subKey(id));
+  const old = await oldSubs(env);
+  if (old[id]) { delete old[id]; await env.SUBS.put('subs', JSON.stringify(old)); }
+}
+async function subIds(env) {
+  const ids = [];
+  let cursor;
+  do {
+    const page = await env.SUBS.list({prefix: 'sub:', ...(cursor ? {cursor} : {})});
+    ids.push(...page.keys.map(k => k.name.slice(4)));
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return ids;
+}
+async function allSubs(env) {
+  const old = await oldSubs(env), ids = await subIds(env), have = new Set(ids), subs = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const part = ids.slice(i, i + 50), values = await Promise.all(part.map(id => env.SUBS.get(subKey(id), 'json')));
+    part.forEach((id, n) => { if (values[n]) subs[id] = values[n]; });
+  }
+  const moving = Object.keys(old).filter(id => !have.has(id));
+  for (const id of moving) { subs[id] = old[id]; await putSub(env, id, old[id]); }
+  // The old copy goes only once every device in it is already listed under its own key.
+  if (Object.keys(old).length && !moving.length) await env.SUBS.delete('subs');
+  return subs;
+}
+// Attempts counted in memory too: requests sent all at once would each read the stored count before it is updated.
+let pinTries = [];
 
 function validSubscription(s) {
   try { return s && new URL(s.endpoint).protocol === 'https:' && typeof s.keys?.p256dh === 'string' && typeof s.keys?.auth === 'string' && s.endpoint.length < 1000; }
@@ -42,42 +74,45 @@ export default {
         if (!validSubscription(body.subscription)) return json({error: 'bad subscription'}, 400);
         const groups = (body.groups || []).filter(g => GROUPS.includes(g)).slice(0, 5);
         const cats = (body.cats || []).filter(c => typeof c === 'string' && c.length < 80).slice(0, 40);
-        const subs = await loadSubs(env), id = await sha256(body.subscription.endpoint);
-        let admin = !!subs[id]?.admin, adminToken;
+        const id = await sha256(body.subscription.endpoint), current = await getSub(env, id);
+        let admin = !!current?.admin, adminToken;
         // A device that once entered the admin code keeps a token, so it is made admin again if its push address changes.
         const tokens = JSON.parse(await env.SUBS.get('adminTokens') || '[]');
         if (!admin && typeof body.adminToken === 'string' && tokens.includes(await sha256('tok:' + body.adminToken))) admin = true;
         if (body.adminPin) {
           // Guessing protection: after 5 wrong codes in an hour, admin sign-up is locked for that hour.
+          pinTries = pinTries.filter(t => Date.now() - t < 3600000);
+          if (pinTries.length >= 5) return json({error: 'locked'}, 429);
+          const attempt = Date.now(); pinTries.push(attempt);
           const fails = Number(await env.SUBS.get('pinFails')) || 0;
           if (fails >= 5) return json({error: 'locked'}, 429);
           const pin = await sha256('pin:' + body.adminPin), stored = await env.SUBS.get('adminPin');
           if (!stored) await env.SUBS.put('adminPin', pin);
           else if (stored !== pin) { await env.SUBS.put('pinFails', String(fails + 1), {expirationTtl: 3600}); return json({error: 'wrong pin'}, 403); }
+          pinTries.splice(pinTries.indexOf(attempt), 1); // a correct code is not a failed attempt
           admin = true;
           adminToken = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
           await env.SUBS.put('adminTokens', JSON.stringify([await sha256('tok:' + adminToken), ...tokens].slice(0, 10)));
         }
         if (!groups.length && !admin) return json({error: 'choose a level'}, 400);
-        if (!subs[id] && Object.keys(subs).length >= 5000) return json({error: 'full'}, 503);
-        subs[id] = {subscription: {endpoint: body.subscription.endpoint, keys: body.subscription.keys}, groups, cats, admin, at: new Date().toISOString()};
-        await saveSubs(env, subs);
+        if (!current && (await subIds(env)).length >= 5000) return json({error: 'full'}, 503);
+        await putSub(env, id, {subscription: {endpoint: body.subscription.endpoint, keys: body.subscription.keys}, groups, cats, admin, at: new Date().toISOString()});
         return json({ok: true, admin, ...(adminToken ? {adminToken} : {})});
       }
 
       if (url.pathname === '/unsubscribe' && request.method === 'POST') {
-        const body = await request.json(), subs = await loadSubs(env), id = await sha256(String(body.endpoint || ''));
-        if (subs[id]) { delete subs[id]; await saveSubs(env, subs); }
+        const body = await request.json();
+        await removeSub(env, await sha256(String(body.endpoint || '')));
         return json({ok: true});
       }
 
       if (url.pathname === '/status' && request.method === 'POST') {
-        const body = await request.json(), sub = (await loadSubs(env))[await sha256(String(body.endpoint || ''))];
+        const body = await request.json(), sub = await getSub(env, await sha256(String(body.endpoint || '')));
         return json(sub ? {subscribed: true, groups: sub.groups, cats: sub.cats, admin: sub.admin} : {subscribed: false});
       }
 
       if (url.pathname === '/test' && request.method === 'POST') {
-        const body = await request.json(), sub = (await loadSubs(env))[await sha256(String(body.endpoint || ''))];
+        const body = await request.json(), sub = await getSub(env, await sha256(String(body.endpoint || '')));
         if (!sub) return json({error: 'not subscribed'}, 404);
         const payload = await buildPushPayload({data: JSON.stringify({title: 'NVIDIA', body: 'Hardware Engineer (התראת ניסיון)', url: ORIGIN + '/'}), options: {ttl: 600, urgency: 'high'}}, sub.subscription, await vapidKeys(env));
         const r = await fetch(sub.subscription.endpoint, payload);
@@ -87,12 +122,11 @@ export default {
       // Scanner only.
       if (url.pathname.startsWith('/admin/')) {
         if (request.headers.get('Authorization') !== 'Bearer ' + env.SEND_TOKEN || !env.SEND_TOKEN) return json({error: 'unauthorized'}, 401);
-        if (url.pathname === '/admin/subs') return json({vapid: await vapidKeys(env), subs: await loadSubs(env)});
+        if (url.pathname === '/admin/subs') return json({vapid: await vapidKeys(env), subs: await allSubs(env)});
         if (url.pathname === '/admin/remove' && request.method === 'POST') {
-          const {ids = []} = await request.json(), subs = await loadSubs(env);
-          let n = 0; for (const id of ids) if (subs[id]) { delete subs[id]; n++; }
-          if (n) await saveSubs(env, subs);
-          return json({removed: n});
+          const {ids = []} = await request.json();
+          for (const id of ids) await removeSub(env, String(id));
+          return json({removed: ids.length});
         }
       }
       return json({error: 'not found'}, 404);

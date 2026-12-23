@@ -23,7 +23,12 @@ export function optionalRequirements(text){return requirementSections(text).skip
 export function hasRequirementsHeader(text){return requirementSections(text).explicit;}
 export function normalizeExperience(text){
  const words={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20};
- return text.replace(/שנתיים/g,'2 שנות').replace(/(?:שלוש|שלושה)\s+שנ(?:ים|ות)/g,'3 שנות').replace(/(?:ארבע|ארבעה)\s+שנ(?:ים|ות)/g,'4 שנות').replace(/(?:חמש|חמישה)\s+שנ(?:ים|ות)/g,'5 שנות').replace(/שנה(?=\s+(?:ניסיון|נסיון))/g,'1 שנות').replace(/(?:לפחות\s+)?שנה(?=\s+לפחות|\s+כ[א-ת]|\s+בתעשייה)/g,'1 שנות').replace(/ניסון/g,'ניסיון').replace(/[‐‑‒–—−]/g,'-').replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)(?=\s*(?:to\s+\w+\s+)?(?:\+|plus)?\s*(?:years?|yrs?)\b)/gi,m=>String(words[m.toLowerCase()])).replace(/בין\s+(\d{1,2})\s+ל[-\s]?(\d{1,2})/g,'$1-$2').replace(/(\d)\s+עד\s+(\d)/g,'$1-$2').replace(/between\s+(\d{1,2})\s+and\s+(\d{1,2})/gi,'$1-$2').replace(/(\d)\s+to\s+(\d)/gi,'$1-$2').replace(/\bplus\b/gi,'+').replace(/\b(?:a minimum of|minimum of|at least)\s+/gi,'');
+ return text
+  // "18 months" and "1.5 years" are read as whole years (rounded down), never as "5 years".
+  .replace(/\b(\d{2})\+?\s*months?(?=\s+(?:of\s+)?(?:[\w/-]+\s+){0,4}experience)/gi,(m,n)=>Number(n)>=12?Math.floor(n/12)+' years':m)
+  .replace(/\b(\d{1,2})\.\d(?=\s*\+?\s*(?:years?|yrs?|שנים|שנות)(?![a-z]))/gi,'$1')
+  .replace(/שנה\s*(?:-|–|עד|או)\s*שנתיים/g,'1-2 שנות').replace(/שנה\s*(?:-|–|עד)\s*(?:שלוש|3)\s+שנ(?:ים|ות)/g,'1-3 שנות')
+  .replace(/שנתיים/g,'2 שנות').replace(/(?:שלוש|שלושה)\s+שנ(?:ים|ות)/g,'3 שנות').replace(/(?:ארבע|ארבעה)\s+שנ(?:ים|ות)/g,'4 שנות').replace(/(?:חמש|חמישה)\s+שנ(?:ים|ות)/g,'5 שנות').replace(/שנה(?=\s+(?:ניסיון|נסיון))/g,'1 שנות').replace(/(?:לפחות\s+)?שנה(?=\s+לפחות|\s+כ[א-ת]|\s+בתעשייה)/g,'1 שנות').replace(/ניסון/g,'ניסיון').replace(/[‐‑‒–—−]/g,'-').replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)(?=\s*(?:to\s+\w+\s+)?(?:\+|plus)?\s*(?:years?|yrs?)\b)/gi,m=>String(words[m.toLowerCase()])).replace(/בין\s+(\d{1,2})\s+ל[-\s]?(\d{1,2})/g,'$1-$2').replace(/(\d)\s+עד\s+(\d)/g,'$1-$2').replace(/between\s+(\d{1,2})\s+and\s+(\d{1,2})/gi,'$1-$2').replace(/(\d)\s+to\s+(\d)/gi,'$1-$2').replace(/\bplus\b/gi,'+').replace(/\b(?:a minimum of|minimum of|at least)\s+/gi,'');
 }
 export function extractExperience(requirements){
  const normalized=normalizeExperience(requirements);const evidence=[],values=[],upperBounds=[],mandatoryClauses=[];
@@ -35,7 +40,11 @@ export function extractExperience(requirements){
   for(const clause of scoped.split(/,\s*(?=[^,]*(?:preferred|advantage|a plus|יתרון))/i)){
    if(/preferred|advantage|nice.to.have|a plus|יתרון/i.test(clause))continue;
    mandatoryClauses.push(clause);
+   // "With 20 years of leadership ..., we are positioned to ..." is about the company, not the candidate.
+   if(/^\s*with\s+(?:over\s+|more than\s+)?\d{1,3}\+?\s*years\b/i.test(clause)&&/\b(?:we|our)\b/i.test(clause))continue;
    const patterns=[
+    // A requirement line that opens with the years: "5+ years in system engineering", "3+ years of board design".
+    /^\s*(?:[-•·*–▪●o]\s*)*(?:over\s+|more than\s+|minimum\s+)?\+?(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*\+?\s*(?:years?|yrs?)[’']?\s+(?!old\b|ago\b|remaining\b|left\b|until\b|from\b|to graduat|contract\b|warranty\b|program\b)(?=[a-z])/gi,
     /\b(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*\+?\s*(?:years?|yrs?)\s+(?:(?:in|of)\s+(?:software\/hardware validation|software validation|hardware validation|multidisciplinary systems R&D|optomechanical design)|hands.on\s+in\s+electro.optical|coding\s+in|as\s+(?:an?\s+)?(?:NPI|process|test|validation|software|hardware)\s+(?:or\s+\w+\s+)?engineer)/gi,
     /(?:עבודה\s+בבקרת\s+איכות\s+לפחות\s+|לפחות\s+)(\d{1,2})\s*שנות\s*(?:בתכנות\s+וייצור|[–-]\s*חובה)/g,
     /\+?\s*(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*\+?\s*(?:years?|yrs?)[’']?(?:\s+of)?\s+(?:(?!years?\b|degree\b)[^\n.;:]){0,110}?(?:experience|working\s+(?:in|on|with)|(?:embedded\s+)?(?:software|firmware|hardware)\s+(?:design|development)|(?:logic|rtl|asic|fpga|processor)\s+(?:design|verification)|expertise|background|professional services|field engineering|systems integration)/gi,
@@ -43,6 +52,8 @@ export function extractExperience(requirements){
     /(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*\+?\s*שנ(?:ות|ים|ת|ה)\s*(?:ניסיון|נסיון)/g,
    ];
    for(const pattern of patterns)for(const m of clause.matchAll(pattern)){
+    // "2 years of studies remaining" (student jobs) is time left at university, not experience.
+    if(/\b(?:remaining|left|(?:before|until|to|till) graduat\w*|of stud(?:y|ies))\b/i.test(clause.slice(m.index)))continue;
     const prefix=clause.slice(0,m.index);
     if(/\b(?:company|organization|our team|global leader)\b.{0,200}\b(?:has|have|with)\s*(?:over\s*)?$/i.test(prefix)&&!/\b(?:candidate|you|must|required|qualifications)\b/i.test(prefix))continue;
     const upperOnly=/(?:up to|at most|maximum(?: of)?|עד)\s*$/i.test(clause.slice(0,m.index));

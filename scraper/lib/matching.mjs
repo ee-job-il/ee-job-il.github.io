@@ -11,9 +11,11 @@ export function classify(job) {
  const unrelatedTitle=/כלכל[ןנ]|חשב(?:ת|[\/\.].?ת)? שכר|הנהלת חשבונות|bookkeep|accountant|financial analyst|\bSAP\b|Salesforce|Mobile Automation Engineer|תרמודינמיקה|thermodynamics|בתחום מכניקה|מהנדס[.\/ת ]*מכונות|mechanical engineer/i.test(title);
  const commercialTitle=/רכש|ייבוא|יבוא|שיווק|הנהלת חשבונות|procurement|purchasing|marketing|\bGRC Engineer\b|Intelligence Analyst|\bRPAi?\b/i.test(title);
  const unrelatedEngineering=/\bcivil engineer(?:ing)?\b|\bfull[ -]?stack (?:software )?(?:developer|engineer)\b/i.test(title)&&!/embedded|firmware|hardware|electrical/i.test(title);
- if(unrelatedTitle||commercialTitle||unrelatedEngineering){tags=[];relatedFields=[];fieldSource='title';}
+ // Office, warehouse and operations roles whose ad merely mentions the company's technology.
+ const nonTechnical=/מחסנ|מלגז|רווחה|משאבי אנוש|גיוס(?!.*מהנדס)|נהג|טבח|מזכיר|לוגיסטיקה|warehouse|forklift|logistics|\bHR(?:BP)?\b|recruit|talent acquisition|human resources|\bpayroll\b|legal counsel|account executive|\bIT (?:and|infrastructure|manager|administrator|helpdesk|support|specialist)|help ?desk|system administrator|הגנת הסייבר|מומחה.*סייבר|social media|\bbuyer\b/i.test(title);
+ if(unrelatedTitle||commercialTitle||unrelatedEngineering||nonTechnical){tags=[];relatedFields=[];fieldSource='title';}
  const senior=/\b(senior|sr\.?|staff|principal|manager|director|architect|lead|leader|vp)\b|\bhead of\b|מנהל[.\/ת]*|ראש[.\/ת]* (?:צוות|קבוצ|תחום)|בכיר[\/התים]*|מנוסה|סניור/i.test(title);
- const student=/\b(student|intern|internship|co.op)\b|סטודנט/i.test(title) || /currently (?:enrolled|pursuing)|active student|must be.*student/i.test(text);
+ const student=/\b(student|intern|internship|co.op)\b|סטודנט/i.test(title) || /currently (?:enrolled|pursuing)|active student|must be (?:currently )?an? (?:[\w./-]+ ){0,3}student\b/i.test(text);
  const full=job.detailComplete !== false;
  const requirementText=plain(job.requirements || text).split(/מה אנחנו מחפשים/).slice(-1)[0].split(/אולי יעניין אותך לדעת/)[0];
  const mandatory=mandatoryRequirements(requirementText);
@@ -21,7 +23,7 @@ export function classify(job) {
  // A higher-degree alternative with optional work experience is not a global minimum.
  const degreeAlternative=/or higher degree\s*\([^)]*(?:MSc|PhD)[^)]*\)[^\n]{0,150}experience[^\n]{0,100}(?:advantage|preferred)/i.test(mandatory);
  if(degreeAlternative){minYears=null;maxYears=null;experienceConflict=false;}
- const explicitZero=minYears===0||/no (?:(?:prior|previous|professional|work) )*experience (?:is )?(?:required|necessary)|without (?:prior )?experience|ללא ניסיון/i.test(mandatory.split('\n').filter(line=>!/preferred|advantage|nice.to.have|a plus|יתרון/i.test(line)).join('\n'))||/no (?:(?:prior|previous|professional|work) )*experience (?:is )?(?:required|necessary)/i.test(text.split(/(?:required|minimum|basic) qualifications/i)[0]);
+ const explicitZero=minYears===0||/no (?:(?:prior|previous|professional|work) )*experience (?:is )?(?:required|necessary)|without (?:prior )?experience|(?:ללא|אין) (?:צורך ב)?ניסיון|לא (?:נדרש|דרוש) ניסיון/i.test(mandatory.split('\n').filter(line=>!/preferred|advantage|nice.to.have|a plus|יתרון/i.test(line)).join('\n'))||/no (?:(?:prior|previous|professional|work) )*experience (?:is )?(?:required|necessary)/i.test(text.split(/(?:required|minimum|basic) qualifications/i)[0]);
  const recruitingJuniors=/\b(?:looking for|seeking|hiring)\b[^.\n]{0,100}\b(?:junior|graduate)(?:\s+[a-z-]+){0,4}\s+(?:engineers?|developers?)\b/i.test(text.replace(/\*+/g,''));
  const graduate=recruitingJuniors||job.careerLevel==='graduate'||/\b(new grad(?:uate)?|recent graduate|engineering graduate|graduate|entry.level|junior|jr\.?)\b/i.test(title)||/experience\s*\(\s*including academic projects|academic projects or internships/i.test(mandatory)||/\b(?:recent graduates?|new graduates?|entry.level (?:role|position))\b|המשרה פתוחה גם לבוגרים|מהנדס[.ת\/]*[^\n]{0,25}מתחיל[.ה]*/i.test(mandatory);
  const professionalExperience=evidence.some(line=>/(?:proven|prior professional|previous professional|industry|commercial|professional)\s+(?:[\w/-]+\s+){0,3}experience|(?:ניסיון|נסיון)\s+(?:מוכח|מקצועי|קודם|תעסוקתי)/i.test(line));

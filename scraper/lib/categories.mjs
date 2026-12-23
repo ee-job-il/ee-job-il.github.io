@@ -27,7 +27,19 @@ categories.find(c=>c.id==='RF / Communications').patterns.push(/אנטנות|ת�
 categories.find(c=>c.id==='Systems').patterns.push(/הנדסת מערכת|מהנדס[\/ת. ]*מערכת/i);
 categories.find(c=>c.id==='Embedded').patterns.push(/\bembedded\b/i);
 categories.find(c=>c.id==='RF / Communications').patterns.push(/עיבוד אותות/i);
+// Titles worth reading even without the word "engineer": students, technicians, algorithm roles and chip/RF/hardware terms.
+// Used on top of each connector's own title filter; the full ad then decides whether the job is listed.
+const TECHNICAL_TITLE=/algorithm|אלגורית|\bstudents?\b|\bintern(?:s|ship)?\b|סטודנט|technician|טכנאי|הנדסאי|\b(?:RF|DSP|DFT|ASIC|SoC|VLSI|RTL|IC|HW|PCB|EMC|EMI|EDA|FW)\b|analog|antenna|radar|electro|silicon|\bchips?\b|embedded|photonic|\blaser|integrator|אינטגרטור|חומרה|קושחה|אנטנ|לייזר|מכ"מ/i;
+export const isTechnicalTitle=title=>TECHNICAL_TITLE.test(title||'');
 export const fieldIds=categories.map(c=>c.id);
 export function categoryMatches(text){const matches=categories.filter(c=>c.patterns.some(re=>re.test(text))).map(c=>c.id);if(/(?:design|test|qa|software|verification|network|infrastructure).{0,25}automation|automation.{0,20}(?:test|qa|software)/i.test(text)&&!/robotics?|motion control|industrial automation|control systems?|mechatronic|בקרה תעשייתית/i.test(text))return matches.filter(id=>id!=='Control / Robotics');return matches;}
-export function roleFields(title,description){const mentioned=categoryMatches(title+' '+description);let primary=categoryMatches(title);if(/\bqa\b|test automation/i.test(title)&&/electrical|electronics|hardware|silicon|asic|fpga|semiconductor|embedded|networking|הנדסת חשמל/i.test(title+' '+description)&&!primary.includes('Validation'))primary.push('Validation');if(!primary.length)return {fields:mentioned,relatedFields:[],fieldSource:'description'};return {fields:primary,relatedFields:mentioned.filter(id=>!primary.includes(id)),fieldSource:'title'};}
+const ROLE=/engineer|technician|designer|practical|assembl|electrician|מהנדס|הנדסאי|טכנאי|חשמלאי|מתכנ/i;
+function plainElectrical(title){
+ if(!ROLE.test(title))return null;
+ if(/electronic|אלקטרוני/i.test(title))return 'Board Design';
+ return /electric|electro.?mechanic|חשמל/i.test(title)?'Power / Energy':null;
+}
+export function roleFields(title,description){const mentioned=categoryMatches(title+' '+description);let primary=categoryMatches(title);if(/\bqa\b|test automation/i.test(title)&&/electrical|electronics|hardware|silicon|asic|fpga|semiconductor|embedded|networking|הנדסת חשמל/i.test(title+' '+description)&&!primary.includes('Validation'))primary.push('Validation');// A plain "Electrical Engineer" / "Electronics Technician" names no narrower domain, but it is the core of this site.
+if(!primary.length&&!mentioned.length){const plain=plainElectrical(title);if(plain)return {fields:[plain],relatedFields:[],fieldSource:'title'};}
+if(!primary.length)return {fields:mentioned,relatedFields:[],fieldSource:'description'};return {fields:primary,relatedFields:mentioned.filter(id=>!primary.includes(id)),fieldSource:'title'};}
 export function normalizeFields(values=[]){const out=[];for(const v of values){const arr=v==='Analog / RF'?['Analog / Mixed-Signal','RF / Communications']:v==='Power / Control'?['Power / Energy','Control / Robotics']:[v];for(const x of arr)if(fieldIds.includes(x)&&!out.includes(x))out.push(x)}return out;}

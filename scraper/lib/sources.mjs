@@ -1,5 +1,6 @@
 import {collectWindRiver,collectSiemens,collectTalemetry,scanCompany,collectAbra,collectQuantumSource,collectGoogle,collectMicrosoft,collectNess,collectEthernity,scanInuitive,scanMaris} from './company-adapters.mjs';
 import { plain } from './matching.mjs';
+import {isTechnicalTitle} from './categories.mjs';
 import {collectYael,collectLogica,collectRST} from './engineering-services.mjs';
 import {upstreamError} from './upstream-http.mjs';
 import {workdayLocation,workdayDetailTargets} from './workday-details.mjs';
@@ -33,6 +34,7 @@ export const sources = [
 ].filter((s,i,all)=>all.findIndex(x=>x.id===s.id)===i).filter(s=>restoredDroneSources.has(s.id)||!archived.some(a=>a.id===s.id)).map(s=>({...s,...((droneConnections[s.id]||connections[s.id])?{resolved:droneConnections[s.id]||connections[s.id]}:{})}));
 const relevant=/optics|optical|photonics|integration|אלקטרואופטיקה|אופטיקה|אינטגרציה|engineer|design|verification|validation|fpga|firmware|hardware|electrical|אלקטרוניקה|חשמל|מהנדס|בקרה/i;
 const israel=/\bIL\b|Israel|ישראל|Haifa|Herzliya|Tel.Aviv|Yokneam|Petah.Tikva|Jerusalem|Caesarea|Raanana|חיפה|הרצליה|תל אביב/i;
+const isRelevant=title=>relevant.test(title||'')||isTechnicalTitle(title);
 async function get(url,body){
  for(let attempt=0;attempt<2;attempt++){
   let r;
@@ -130,7 +132,7 @@ async function scanSourceInner(source) {
    try{for(let offset=0;offset<500;offset+=20){const data=await getJSON(api+'/jobs',{limit:20,offset,appliedFacets:{...appliedFacets,[graduateFacet.parameter]:[graduateFacet.id]},searchText:''});if(!Array.isArray(data.jobPostings))throw new Error('Invalid graduate listing');for(const j of data.jobPostings){if(!validListing(j)){complete=false;continue;}graduatePaths.add(j.externalPath);if(!listings.some(x=>x.externalPath===j.externalPath))listings.push(j);}if(offset+data.jobPostings.length>=data.total||!data.jobPostings.length)break;}}catch(e){graduateComplete=false;complete=false;retryAt=e.retryAt||retryAt;}
   }
   seenIds=listings.map(j=>source.id+':'+j.externalPath.split('_').at(-1));let detailBlocked=false;
-  const candidates=listings.filter(j=>relevant.test(j.title));
+  const candidates=listings.filter(j=>isRelevant(j.title));
   // Production refreshes reuse stored descriptions and rotate a bounded detail batch.
   // Every listing is still checked each run; new/missing descriptions are fetched first.
   const cached=new Map((source.existingJobs||[]).map(j=>[j.id,j]));
@@ -150,7 +152,7 @@ async function scanSourceInner(source) {
   complete=list.length>=total;
   list=list.filter(j=>j.country_code==='ISR'&&/annapurna/i.test(j.company_name+' '+j.business_category));
   seenIds=list.map(j=>'amazon:'+j.id);
-  jobs=list.filter(j=>relevant.test(j.title)).map(j=>({id:'amazon:'+j.id,sourceId:source.id,title:j.title,location:j.location||j.city,url:'https://www.amazon.jobs'+j.job_path,description:plain([j.description,j.basic_qualifications,'Preferred qualifications',j.preferred_qualifications].join('\n')),requirements:plain(j.basic_qualifications),publishedAt:j.posted_date||null,detailComplete:true}));
+  jobs=list.filter(j=>isRelevant(j.title)).map(j=>({id:'amazon:'+j.id,sourceId:source.id,title:j.title,location:j.location||j.city,url:'https://www.amazon.jobs'+j.job_path,description:plain([j.description,j.basic_qualifications,'Preferred qualifications',j.preferred_qualifications].join('\n')),requirements:plain(j.basic_qualifications),publishedAt:j.posted_date||null,detailComplete:true}));
  }
  if(source.type==='rad'){
   let links=[];complete=false;
@@ -168,7 +170,7 @@ async function scanSourceInner(source) {
    const title=plain(d?.title||html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]||'');
    const body=plain(d?.description||html.match(/<div[^>]*class="[^"]*entry-content[^"]*"[^>]*>([\s\S]*?)<\/article>/)?.[1]||'');
    const loc=d?.jobLocation?.address;const location=loc?[loc.addressLocality,loc.addressCountry].filter(Boolean).join(', '):(/RAD Headquarters|Tel.Aviv|תל אביב/.test(body)?'Tel Aviv, Israel':'');
-   if(!israel.test(location+' '+body)||!relevant.test(title))return null;
+   if(!israel.test(location+' '+body)||!isRelevant(title))return null;
    return {id:'rad:'+url.split('/').filter(Boolean).at(-1),sourceId:source.id,title,location:location||'Israel',url,description:body,publishedAt:d?.datePosted||null,detailComplete:!!body};
   });
   seenIds=links.map(u=>'rad:'+u.split('/').filter(Boolean).at(-1));
@@ -183,7 +185,7 @@ async function scanSourceInner(source) {
   if(!country)throw new Error('נתוני ישראל לא נמצאו');
   const list=Object.values(country).flatMap(cat=>Object.values(cat).flat());total=list.length;
   seenIds=list.map(j=>'solaredge:'+j.clean_pid);
-  jobs=await mapLimit(list.filter(j=>relevant.test(j.pname)),4,async j=>{
+  jobs=await mapLimit(list.filter(j=>isRelevant(j.pname)),4,async j=>{
    const url=base+'&position=comeet-'+j.clean_pid;let desc='';
    try{const detail=await(await get(url)).text();
    for(const m of detail.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)){try{const d=JSON.parse(m[1]);if(d['@type']==='JobPosting')desc=plain([d.description,d.qualifications].filter(Boolean).join('\n'));}catch{}}
@@ -204,7 +206,7 @@ async function scanSourceInner(source) {
  const d=await getJSON('https://careers.qualcomm.com/api/apply/v2/jobs?domain=qualcomm.com&location=Israel&start=0&num=100');
  if(!Array.isArray(d.positions))throw new Error('מקור Qualcomm דורש חיבור מותאם');
  complete=false;total=d.count||d.positions.length;
- jobs=d.positions.filter(j=>israel.test((j.locations||[]).join(' '))&&relevant.test(j.name)).map(j=>({id:'qualcomm:'+j.id,sourceId:source.id,title:j.name,location:(j.locations||[]).join(' · '),url:'https://careers.qualcomm.com/careers/job/'+j.id,description:plain(j.job_description||''),detailComplete:!!j.job_description,publishedAt:null}));
+ jobs=d.positions.filter(j=>israel.test((j.locations||[]).join(' '))&&isRelevant(j.name)).map(j=>({id:'qualcomm:'+j.id,sourceId:source.id,title:j.name,location:(j.locations||[]).join(' · '),url:'https://careers.qualcomm.com/careers/job/'+j.id,description:plain(j.job_description||''),detailComplete:!!j.job_description,publishedAt:null}));
  seenIds=jobs.map(j=>j.id);
  }
  jobs=jobs.filter(Boolean);

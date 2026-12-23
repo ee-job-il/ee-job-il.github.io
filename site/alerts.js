@@ -33,21 +33,26 @@ const b64ToBytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, 
 async function registration() { return navigator.serviceWorker.register('sw.js'); }
 function showState(on) { $('enable').textContent = on ? '💾 שמירת הבחירה' : '🔔 הפעלת התראות'; $('test').hidden = !on; $('disable').hidden = !on; }
 
+let subscribed = false;
 if (!supported) { if (ios && !standalone) $('ios-howto').hidden = false; else $('unsupported').hidden = false; $('form').hidden = true; }
 else {
   const reg = await registration();
   const sub = await reg.pushManager.getSubscription();
   if (sub) {
+    // What this device chose last time, in case the alerts server can't be reached right now.
+    try { const c = JSON.parse(localStorage.getItem('alertChoice')); if (c) { setChecked('levels', c.groups || []); setChecked('cats', c.cats || []); } } catch {}
     try {
       const s = await call('/status', {endpoint: sub.endpoint});
-      if (s.subscribed) { if (s.admin) markAdmin(); setChecked('levels', s.groups); setChecked('cats', s.cats); showState(true); status(s.admin ? 'ההתראות פעילות במכשיר הזה (כולל התראות מנהל).' : 'ההתראות פעילות במכשיר הזה.'); }
+      if (s.subscribed) { subscribed = true; if (s.admin) markAdmin(); setChecked('levels', s.groups); setChecked('cats', s.cats); showState(true); status(s.admin ? 'ההתראות פעילות במכשיר הזה (כולל התראות מנהל).' : 'ההתראות פעילות במכשיר הזה.'); }
     } catch {}
   }
 }
 
 // Coming from the first-visit question: the level chosen there is already ticked.
-const wanted = new URLSearchParams(location.hash.slice(1)).get('levels');
-if (wanted && !checked('levels').length) { setChecked('levels', wanted.split(',')); $('enable').scrollIntoView({block: 'center'}); $('enable').classList.add('pulse'); }
+// A device that already gets alerts keeps the choice saved for it.
+const LEVELS = [...$('levels').querySelectorAll('input')].map(i => i.value);
+const wanted = (new URLSearchParams(location.hash.slice(1)).get('levels') || '').split(',').filter(v => LEVELS.includes(v));
+if (wanted.length && !subscribed) { setChecked('levels', wanted); $('enable').scrollIntoView({block: 'center'}); $('enable').classList.add('pulse'); }
 
 $('enable').addEventListener('click', async () => {
   const groups = checked('levels'), cats = checked('cats'), adminPin = $('admin-pin').value.trim();

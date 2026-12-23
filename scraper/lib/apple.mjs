@@ -1,3 +1,4 @@
+import {isTechnicalTitle} from './categories.mjs';
 import {plain} from './matching.mjs';
 import {fetchText,pooled} from './discovery.mjs';
 
@@ -29,7 +30,7 @@ export async function collectApple(source){
   }catch(error){if(!rows.size)throw error;break;}
  }
  const relevant=/engineer|design|verification|validation|fpga|firmware|hardware|electrical|optics|optical|photonics|integration/i;
- const list=[...rows.values()],candidates=list.filter(j=>relevant.test(j.postingTitle));
+ const list=[...rows.values()],candidates=list.filter(j=>(relevant.test(j.postingTitle)||isTechnicalTitle(j.postingTitle)));
  const cached=new Map((source.existingJobs||[]).map(j=>[j.id,j]));
  const idOf=j=>'apple:'+j.positionId;
  const targets=new Set(candidates.slice().sort((a,b)=>{
