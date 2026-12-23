@@ -1,6 +1,7 @@
 import {collectEmbedded} from './embedded-sources.mjs';
 import {collectHTML} from './html-sources.mjs';
 import {plain} from './matching.mjs';
+import {isTechnicalTitle} from './categories.mjs';
 import {upstreamError} from './upstream-http.mjs';
 import {collectionFetch} from './collection-budget.mjs';
 import {listedAshbyRows} from './ashby-postings.mjs';
@@ -9,7 +10,7 @@ import {collectPhenom} from './phenom.mjs';
 import {workdayGraduateIds} from './workday-graduate.mjs';
 const ISRAEL=/\bIsrael\b|ישראל|\bHaifa\b|Herzliya|Tel.?Aviv|Yokne.?am|Petah|Jerusalem|Raanana|Rehovot|Netanya|Caesarea|Kfar.?Saba|Ramat.?Gan|Giv.?at.?Shmuel|Givatayim|Or.?Yehuda|Nes.?Ziona|Rosh.?Ha.?ayin|Tirat.?Carmel|Omer|Misgav|Karmiel|Dimona|Binyamina|Hod.?Hasharon|Kiryat|Holon|Modiin|Migdal.?Haemek|Be.?er.?Sheva|Beersheba|חיפה|תל אביב|הרצליה|יקנעם|ירושלים|רחובות|נתניה|פתח תקווה|כפר סבא|גבעת שמואל|גבעתיים|אור יהודה|ראש העין|הוד השרון|באר שבע|מודיעין|נס ציונה|משגב|כרמיאל|דימונה|עומר|טירת כרמל/i;
 const RELEVANT=/flight test|test specialist|prototyp|lab technician|development technician|מעבדה|optics|optical|photonics|integration|\bintegrators?\b|אינטגרטור|אלקטרואופטיקה|אופטיקה|אינטגרציה|engineer|algorithm developer|signal analyst|design|verification|validation|fpga|firmware|hardware|\bHW\b|\bDFT\b|\bIC\b|silicon|\bchip\b|\bSoC\b|\b(?:CPU|GPU)\b[^,]*architect|test platform|reliability lab|system architect|hardware architect|chip architect|soc architect|electrical|electronics|embedded|מהנדס|מהנדסת|אלקטרוניקה|חשמל|בקרה|הנדסאי/i;
-export const isEngineeringTitle=title=>RELEVANT.test(title||'');
+export const isEngineeringTitle=title=>RELEVANT.test(title||'')||isTechnicalTitle(title);
 export const isIsraeli=value=>ISRAEL.test(value||'');
 export function isIsraeliLocation(location){
  if(!location)return false;if(typeof location==='string')return isIsraeli(location);
@@ -93,7 +94,7 @@ export async function collectDiscovered(source){
  // The employer's own graduate tag from its Workday board, when it has one (NVIDIA).
  const gradIds=await workdayGraduateIds(source);
  // e.g. standardized "Yokne'am Illit, North District, IL" next to plain "Israel, Yokneam": check both
- list=await pooled(all.filter(j=>isIsraeli([...(j.locations||[]),...(j.standardizedLocations||[])].join(' '))&&RELEVANT.test(j.name||'')),2,async j=>{let description=efCache.get(source.id+':'+j.id)?.description||'';if(!description)try{const {text}=await fetchText(connection.host+'/api/pcsx/position_details?position_id='+j.id+'&domain='+connection.domain);const d=JSON.parse(text).data;description=d?.jobDescription||'';}catch{}const job=mk(j.id,j.name,(j.locations?.length?j.locations:j.standardizedLocations||[]).join(' · '),new URL(j.positionUrl||'/careers/job/'+j.id,connection.host).href,description,null,j.postedTs?new Date(j.postedTs*1000).toISOString():null,!!description);const req=String(j.atsJobId||j.displayJobId||'').toUpperCase();job.requisitionId=req||null;job.careerLevel=gradIds?(gradIds.has(req)?'graduate':null):efCache.get(job.id)?.careerLevel||null;job.levelChecked=!!gradIds||!!efCache.get(job.id)?.levelChecked;return job;});
+ list=await pooled(all.filter(j=>isIsraeli([...(j.locations||[]),...(j.standardizedLocations||[])].join(' '))&&isEngineeringTitle(j.name)),2,async j=>{let description=efCache.get(source.id+':'+j.id)?.description||'';if(!description)try{const {text}=await fetchText(connection.host+'/api/pcsx/position_details?position_id='+j.id+'&domain='+connection.domain);const d=JSON.parse(text).data;description=d?.jobDescription||'';}catch{}const job=mk(j.id,j.name,(j.locations?.length?j.locations:j.standardizedLocations||[]).join(' · '),new URL(j.positionUrl||'/careers/job/'+j.id,connection.host).href,description,null,j.postedTs?new Date(j.postedTs*1000).toISOString():null,!!description);const req=String(j.atsJobId||j.displayJobId||'').toUpperCase();job.requisitionId=req||null;job.careerLevel=gradIds?(gradIds.has(req)?'graduate':null):efCache.get(job.id)?.careerLevel||null;job.levelChecked=!!gradIds||!!efCache.get(job.id)?.levelChecked;return job;});
  }
  if(connection.kind==='breezy'){
  const {text}=await fetchText('https://'+connection.board+'.breezy.hr/json');const rows=JSON.parse(text);if(!Array.isArray(rows))throw new Error('מבנה Breezy השתנה');total=rows.length;
@@ -126,12 +127,12 @@ export async function collectDiscovered(source){
  }
  if(connection.kind==='smartrecruiters'){
  let all=[];for(let offset=0;offset<1000;offset+=100){const {text}=await fetchText('https://api.smartrecruiters.com/v1/companies/'+connection.board+'/postings?limit=100&offset='+offset);const d=JSON.parse(text);if(!Array.isArray(d.content))throw new Error('מבנה SmartRecruiters השתנה');all.push(...d.content);total=d.totalFound;if(all.length>=total||!d.content.length)break;}complete=all.length>=total;
- list=await pooled(all.filter(j=>(isIsraeliLocation(j.location))&&RELEVANT.test(j.name)),4,async j=>{let desc='';try{const {text}=await fetchText('https://api.smartrecruiters.com/v1/companies/'+connection.board+'/postings/'+j.id);const d=JSON.parse(text);desc=Object.values(d.jobAd?.sections||{}).map(x=>x.title+'\n'+x.text).join('\n');}catch{}const job=mk(j.id,j.name,[j.location?.city,j.location?.country].filter(Boolean).join(', '),'https://jobs.smartrecruiters.com/'+connection.board+'/'+j.id,desc,null,j.releasedDate||null,!!desc);
+ list=await pooled(all.filter(j=>(isIsraeliLocation(j.location))&&isEngineeringTitle(j.name)),4,async j=>{let desc='';try{const {text}=await fetchText('https://api.smartrecruiters.com/v1/companies/'+connection.board+'/postings/'+j.id);const d=JSON.parse(text);desc=Object.values(d.jobAd?.sections||{}).map(x=>x.title+'\n'+x.text).join('\n');}catch{}const job=mk(j.id,j.name,[j.location?.city,j.location?.country].filter(Boolean).join(', '),'https://jobs.smartrecruiters.com/'+connection.board+'/'+j.id,desc,null,j.releasedDate||null,!!desc);
  // The employer's own experience level on SmartRecruiters ('Entry Level').
  job.careerLevel=j.experienceLevel?.id==='entry_level'?'graduate':null;return job;});
  }
- if(connection.kind==='phenom'){const result=await collectPhenom(source,connection,t=>RELEVANT.test(t));list=result.jobs;total=result.total;complete=result.complete;}
- if(connection.kind==='comeet-public'){const result=await collectComeetPublic(source,connection,t=>RELEVANT.test(t));list=result.jobs;total=result.total;complete=result.complete;}
+ if(connection.kind==='phenom'){const result=await collectPhenom(source,connection,isEngineeringTitle);list=result.jobs;total=result.total;complete=result.complete;}
+ if(connection.kind==='comeet-public'){const result=await collectComeetPublic(source,connection,isEngineeringTitle);list=result.jobs;total=result.total;complete=result.complete;}
  if(connection.kind==='comeet'){
   const {text}=await fetchText(`https://www.comeet.co/careers-api/2.0/company/${connection.uid}/positions?token=${encodeURIComponent(connection.token)}&details=true`);const d=JSON.parse(text);if(!Array.isArray(d))throw new Error('מבנה Comeet השתנה');total=d.length;
   list=d.filter(j=>(isIsraeliLocation(j.location))).map(j=>{const sections=(j.details||[]).map(s=>s.name+'\n'+plain(s.value||'')).join('\n');return mk(j.uid,j.name,[j.location?.city,j.location?.country].filter(Boolean).join(', '),j.url_comeet_hosted_page||j.url_active_page||source.url,sections,null,j.time_created||null,!!sections)});
@@ -157,7 +158,7 @@ export async function collectDiscovered(source){
   const {text}=await fetchText(connection.url);const d=jsonLD(text);total=d.length;complete=d.length>0;
   list=d.filter(j=>isIsraeli(JSON.stringify(j.jobLocation||{}))).map(j=>mk(j.identifier?.value||j.url||j.title,j.title,JSON.stringify(j.jobLocation||{}),j.url||source.url,j.description,null,j.datePosted||null,!!j.description));
  }
- list=list.filter(Boolean);const seenIds=list.map(j=>j.id);const jobs=list.filter(j=>RELEVANT.test(j.title));
+ list=list.filter(Boolean);const seenIds=list.map(j=>j.id);const jobs=list.filter(j=>isEngineeringTitle(j.title));
  const noJobs=jobs.length===0;
  return {sourceId:source.id,state:complete?'ok':'partial',checkedAt,message:noJobs?(complete?'המקור נסרק. לא נמצאו כרגע משרות הנדסה רלוונטיות בישראל.':'המקור נסרק, אבל חלק מעמודי המשרות לא נקראו עד הסוף. משרות שכבר נמצאו נשמרות; ייתכן שחסרות משרות חדשות.'):complete?'המקור נאסף בהצלחה.':'המשרות נאספות, אבל לא כל עמודי המשרות נקראו בסריקה האחרונה, כך שייתכן שחסרה משרה. משרות שכבר נמצאו לא נמחקות.',jobs,complete,total,seenIds,resolved:connection};
  }catch(e){return {sourceId:source.id,state:'error',checkedAt,message:String(e.message||e),...(e.retryAt?{retryAt:e.retryAt}:{}),jobs:[],complete:false};}

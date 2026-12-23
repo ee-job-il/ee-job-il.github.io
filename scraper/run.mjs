@@ -21,7 +21,7 @@ import {locationWithCity, englishLocation} from './lib/city.mjs';
 import {markDuplicates} from './lib/job-tools.mjs';
 import {categories} from './lib/categories.mjs';
 import {quietNow} from './notify.mjs';
-import {pushAll, jobMessages, matches} from './push.mjs';
+import {pushAll, jobMessages, matches, newsFor, readPending, savePending} from './push.mjs';
 import {workdayGraduateIds} from './lib/workday-graduate.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -359,20 +359,26 @@ console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)}s. listed=${p
 // ---------- phone alerts (Web Push from the site) ----------
 if (args.notify) {
   const pendingPath = join(STATE_DIR, 'notify-pending.json');
-  const pending = new Set(readJSON(pendingPath, []) || []);
+  const pending = readPending(readJSON(pendingPath, []));
+  // Messages that did not go out on the last run (the alerts server or a phone's push service was unavailable).
+  const unsentPath = join(STATE_DIR, 'notify-unsent.json');
+  const unsent = readJSON(unsentPath, {}) || {};
   // a fresh state would make every job look new; never alert on the first run
   // Only genuinely new postings: a job the company published days ago and we only now
   // found (e.g. after fixing a connector) is not news and would flood the phone.
-  const freshPost = j => !j.p || now - Date.parse(j.p) < 3 * DAY;
-  if (prevJobs.size) for (const j of publicJobs) if (j.f === nowIso && freshPost(j)) pending.add(j.id);
-  // A recent job that was just reclassified as student/entry (e.g. by the employer's graduate tag) is news for those levels.
-  const junior = f => f === 'student' || f === 'entry';
+  const oldPost = j => now - Date.parse(j.p || '') >= 3 * DAY || /\d\s*\+\s*days/i.test(jobs.get(j.id)?.publishedAge || '');
+  const wasListed = new Set((readJSON(join(STATE_DIR, 'public', 'jobs.json'), []) || []).map(j => j.id));
   if (prevJobs.size) for (const j of publicJobs) {
-    const before = prevJobs.get(j.id);
-    if (before && !junior(before.fit) && junior(j.fit) && now - Date.parse(j.f) < 3 * DAY && freshPost(j)) pending.add(j.id);
+    // A recent job that only now became readable, or moved to another level, is news for the levels it gained.
+    if (now - Date.parse(j.f) >= 3 * DAY || oldPost(j)) continue;
+    const old = prevJobs.get(j.id);
+    const news = newsFor(j, old && j.f !== nowIso ? {listed: wasListed.has(j.id), g: experienceGroups(old)} : null);
+    if (news === null && old && j.f !== nowIso && old.status === 'open' && old.fit !== 'irrelevant') continue; // only its listing lapsed for a while
+    if (news === null) pending.set(j.id, null);
+    else if (news && pending.get(j.id) !== null) pending.set(j.id, [...new Set([...(pending.get(j.id) || []), ...news])]);
   }
   const companyName = id => byId.get(id)?.name || id;
-  const ready = quietNow() ? [] : publicJobs.filter(j => pending.has(j.id));
+  const ready = quietNow() ? [] : publicJobs.filter(j => pending.has(j.id)).map(j => pending.get(j.id) ? {...j, g: pending.get(j.id), onlyLevels: true} : j);
   // Admin alert history, shown on admin.html. Kept for 30 days, newest first.
   const adminLog = (readJSON(join(STATE_DIR, 'public', 'admin-log.json'), []) || []).filter(x => now - Date.parse(x.t) < 30 * DAY);
   if (healthMessages.length) adminLog.unshift({t: nowIso, m: healthMessages});
@@ -387,25 +393,33 @@ if (args.notify) {
   const week = weeklyDue ? publicJobs.filter(j => now - Date.parse(j.f) < 7 * DAY && (!j.p || now - Date.parse(j.p) < 10 * DAY)) : [];
   const topCompanies = list => Object.entries(list.reduce((a, j) => (a[j.c] = (a[j.c] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 5)
     .map(([c, n]) => `${companyName(c)} (${n})`).join(', ');
-  if (weeklyDue) {
-    writeJSON(weeklyPath, {lastSent: today});
-  }
   // Notifications from the site itself, for devices that subscribed on the alerts page.
-  if (ready.length || healthMessages.length || weeklyDue) {
+  const health = [...(unsent.health || []), ...healthMessages], retry = unsent.messages || [];
+  let delivered = true;
+  if (!quietNow() && (ready.length || health.length || weeklyDue || retry.length)) {
     try {
       const result = await pushAll(process.env.CF_TOKEN, sub => {
         const out = jobMessages(sub, ready, companyName);
-        if (sub.admin && healthMessages.length) out.push({title: 'מצב הסריקה', body: healthMessages.slice(0, 12).join('\n'), url: 'https://ee-job-il.github.io/admin.html'});
+        if (sub.admin && health.length) out.push({title: 'מצב הסריקה', body: health.slice(0, 12).join('\n'), url: 'https://ee-job-il.github.io/admin.html'});
         if (weeklyDue) {
           const list = week.filter(j => matches(sub, j));
           if (list.length) out.push({title: 'סיכום שבועי', body: `השבוע נוספו ${list.length} משרות שמתאימות להתראות שלך.\nהכי הרבה: ${topCompanies(list)}`, url: 'https://ee-job-il.github.io/#age=7'});
         }
         return out;
-      });
-      console.log('site push', result);
-    } catch (e) { console.log('site push failed', String(e)); }
+      }, {retry});
+      const {undelivered, ...summary} = result;
+      console.log('site push', {...summary, waiting: undelivered.length});
+      if (weeklyDue) writeJSON(weeklyPath, {lastSent: today});
+      writeJSON(unsentPath, {health: [], messages: undelivered});
+    } catch (e) {
+      // Nothing went out: jobs stay pending, and so do admin messages and earlier retries.
+      delivered = false;
+      writeJSON(unsentPath, {health: health.slice(-50), messages: retry});
+      console.log('site push failed, will try again on the next run', String(e));
+    }
   }
-  if (ready.length) pending.clear();
+  if (ready.length && delivered) pending.clear();
   // forget anything that is no longer listed
-  writeJSON(pendingPath, [...pending].filter(id => publicJobs.some(j => j.id === id)));
+  const listedIds = new Set(publicJobs.map(j => j.id));
+  writeJSON(pendingPath, savePending(new Map([...pending].filter(([id]) => listedIds.has(id)))));
 }

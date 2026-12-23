@@ -1,3 +1,4 @@
+import {isTechnicalTitle} from './categories.mjs';
 import {load} from 'cheerio/slim';
 import {plain} from './matching.mjs';
 import {fetchText,pooled} from './discovery.mjs';
@@ -33,7 +34,7 @@ export async function collectSuccessFactors(source){
  const israeli=[...all.values()].filter(j=>/,\s*IL(?:\s*,|\s*$)/.test(j.location)&&!/,\s*US(?:\s*,|\s*$)/.test(j.location));
  const seenIds=israeli.map(j=>source.id+':'+new URL(j.url).pathname.split('/').filter(Boolean).at(-1));
  const relevant=/engineer|hardware|firmware|embedded|software|electronics|validation|verification|fpga|technician|integrator|test|\bQA\b|NPI|מהנדס|הנדסאי|טכנאי|תוכנה|חשמל|אלקטרוניקה|בקרה/i;
- const jobs=(await pooled(israeli.filter(j=>relevant.test(j.title)),3,async j=>{
+ const jobs=(await pooled(israeli.filter(j=>(relevant.test(j.title)||isTechnicalTitle(j.title))),3,async j=>{
   try{const {text}=await fetchText(j.url),$=load(text);const description=plain($('.jobdescription').first().html()||'');if(description.length<100)throw new Error('תיאור חסר');
    return {id:source.id+':'+new URL(j.url).pathname.split('/').filter(Boolean).at(-1),sourceId:source.id,title:j.title,location:j.location.replace(/,\s*\d{5,}\s*$/,'').replace(/,\s*IL\b/,', Israel'),url:j.url,description,requirements:null,publishedAt:officialPostedAt(text),detailComplete:true};
   }catch{complete=false;return null;}

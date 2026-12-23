@@ -1,5 +1,6 @@
 import './admin-nav.js';
 import {loadData} from './data-source.js';
+import {REGIONS, haystack, queryTest} from './search.js';
 // All text is inserted with textContent; nothing from the data is parsed as HTML.
 const $ = id => document.getElementById(id);
 const DAY = 86400000;
@@ -8,18 +9,13 @@ const fmt = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', day: '
 const fmtTime = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
 const TILES = [['', 'כל הרמות'], ['student', 'סטודנטים'], ['entry', 'ללא ניסיון'], ['oneTwo', '1–2 שנים'], ['threePlus', '+3 שנים'], ['unspecified', 'נדרש ניסיון · ללא שנים'], ['unknown', 'ניסיון לא ברור'], ['blocked', 'לא סווגו · תיאור חסום']];
 const FIT = {student: 'מתאימה לסטודנטים', entry: 'מתאימה לבוגרים ללא ניסיון', oneTwo: 'מתאימה ל-1–2 שנות ניסיון', threePlus: 'נדרש ניסיון של 3 שנים ומעלה', unspecified: 'נדרש ניסיון, מספר השנים לא צוין', unknown: 'דרישת הניסיון לא ברורה', blocked: 'לא סווגה: אתר החברה לא איפשר לקרוא את תיאור המשרה. פתחו את המודעה במקור'};
-const REGIONS = {
-  north: /\bnorth\b|krayot|haifa|חיפה|yokneam|יקנעם|nazareth|נצרת|karmiel|כרמיאל|migdal|מגדל העמק|tirat|טירת|misgav|משגב|caesarea|קיסריה|nesher|נשר|afula|עפולה|kiryat (?:shmona|bialik|ata|motzkin)|matam|מת"ם|bar.?lev|zichron|זכרון|maalot|מעלות|tefen|תפן|acre|עכו|nahariya|נהריה|binyamina|בנימינה/i,
-  center: /\bcenter\b|gush.?dan|shfela|yehud|be.?er.?ya.?akov|tel.?aviv|תל.?אביב|ramat.?gan|רמת.?גן|petah|petach|פתח|holon|חולון|rishon|ראשון|rehovot|רחובות|ness.?ziona|נס.?ציונה|bnei.?brak|בני.?ברק|or.?yehuda|אור.?יהודה|airport city|קריית שדה התעופה|givatayim|גבעתיים|lod|לוד|ramla|רמלה|yavne|יבנה|shoham|שוהם|rosh.?ha.?ayin|ראש.?העין|modiin|מודיעין|bat.?yam|בת.?ים|givat.?shmuel|yehud|יהוד|kiryat ono|קריית אונו|ashdod|אשדוד/i,
-  sharon: /\bsharon\b|emek.?hefer|herzliya|הרצליה|ramat.?hasharon|רמת.?השרון|ra.?anana|רעננה|kfar.?saba|כפר.?סבא|netanya|נתניה|hod.?hasharon|הוד.?השרון|kadima|קדימה|even.?yehuda|אבן.?יהודה|tzur.?yigal|צור.?יגאל|kfar.?yona|כפר.?יונה|hadera|חדרה/i,
-  jerusalem: /jerusalem|ירושלים|beit.?shemesh|בית.?שמש|mevaseret|מבשרת|har.?hotzvim|הר.?חוצבים/i,
-  south: /be.?er.?sheva|beersheba|באר.?שבע|omer|עומר|dimona|דימונה|sderot|שדרות|ashkelon|אשקלון|kiryat.?gat|קריית.?גת|eilat|אילת|yeruham|ירוחם|arad|ערד|ofakim|אופקים|negev|נגב/i,
-};
 
 let jobs = [], companies = new Map(), shown = PAGE, exp = '', age = '', sharedJob = '', sharedCode = '', cats = new Set(), catLabels = new Map();
-const saved = new Set(JSON.parse(localStorage.getItem('saved') || '[]'));
+// A damaged value in the browser's storage must not stop the page.
+function storedList(key) { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch { return []; } }
+const saved = new Set(storedList('saved'));
 // Jobs whose ad was opened on this device; kept on this device only.
-const opened = new Set(JSON.parse(localStorage.getItem('opened') || '[]'));
+const opened = new Set(storedList('opened'));
 
 function israelDay(t) {
   const [d, m, y] = fmt.format(t).split('.').map(Number);
@@ -38,25 +34,26 @@ function dateLabel(j) {
   return 'אין תאריך פרסום · נמצאה לראשונה ' + when;
 }
 const primaryGroup = j => j.g.includes('entry') ? 'entry' : j.g[0] || 'unknown';
-const norm = s => String(s || '').toLowerCase().replace(/[֑-ׇ]/g, '');
 
 function readState() {
   // A shared link wins; otherwise the page opens with the level, fields and region chosen last time on this device.
-  const p = new URLSearchParams(location.hash.slice(1) || localStorage.getItem('filters') || '');
+  // A link to one job carries no filters, so the saved ones stay and are waiting behind the shared job.
+  const h = new URLSearchParams(location.hash.slice(1));
+  const oneJob = h.has('j') || h.has('job');
+  const p = new URLSearchParams((!oneJob && location.hash.slice(1)) || localStorage.getItem('filters') || '');
   for (const k of ['q', 'co', 'reg', 'sort']) if (p.has(k)) $(k).value = p.get(k);
   cats = new Set((p.get('cat') || '').split(',').filter(c => catLabels.has(c)));
   for (const box of $('catlist').querySelectorAll('input')) box.checked = cats.has(box.value);
   exp = p.get('exp') || ''; age = p.get('age') || '';
-  const h = new URLSearchParams(location.hash.slice(1));
   sharedCode = h.get('j') || (h.get('job') ? shortId(h.get('job')) : '');
   sharedJob = sharedCode ? jobs.find(j => shortId(j.id) === sharedCode)?.id || 'missing' : '';
   $('saved').checked = p.get('saved') === '1';
 }
 function writeState() {
+  if (sharedJob) { history.replaceState(null, '', '#j=' + sharedCode); return; }
   const p = new URLSearchParams();
   for (const k of ['q', 'co', 'reg']) if ($(k).value) p.set(k, $(k).value);
   if (cats.size) p.set('cat', [...cats].join(','));
-  if (sharedJob) p.set('j', sharedCode);
   if (exp) p.set('exp', exp);
   if (age) p.set('age', age);
   if ($('sort').value !== 'new') p.set('sort', $('sort').value);
@@ -86,10 +83,7 @@ const CHIPS = {
 };
 let chip = '', stat = '';
 function baseFiltered() {
-  const terms = norm($('q').value).split(/\s+/).filter(Boolean);
-  // Short words (RF, DV, IC...) must stand alone, so "rf" doesn't match inside "perform".
-  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const tests = terms.map(t => t.length <= 3 ? (re => h => re.test(h))(new RegExp(`(^|[^a-z0-9\u05d0-\u05ea])${esc(t)}($|[^a-z0-9\u05d0-\u05ea])`)) : h => h.includes(t));
+  const query = $('q').value.trim(), matchesQuery = queryTest(query);
   const co = $('co').value, reg = REGIONS[$('reg').value], days = Number(age);
   const today = israelDay(Date.now());
   if (sharedJob) return jobs.filter(j => j.id === sharedJob);
@@ -102,10 +96,7 @@ function baseFiltered() {
     if (stat === 'junior' && !j.g.includes('student') && !j.g.includes('entry')) return false;
     if (reg && !reg.test(j.l)) return false;
     if ($('saved').checked && !saved.has(j.id)) return false;
-    if (terms.length) {
-      const hay = j._hay ||= norm([j.t, j.l, companies.get(j.c)?.name, j.cat.join(' '), j.id, j.d].join(' '));
-      if (!tests.every(t => t(hay))) return false;
-    }
+    if (query && !matchesQuery(j._hay ||= haystack(j, companies.get(j.c)?.name))) return false;
     return true;
   });
 }
@@ -120,7 +111,7 @@ function renderTiles(base) {
     const l = document.createElement('span'); l.textContent = label;
     const n = document.createElement('b'); n.textContent = (counts[id] || 0).toLocaleString('he-IL');
     b.append(l, n);
-    b.addEventListener('click', () => { exp = id; setLevels(false); render(); });
+    b.addEventListener('click', () => { leaveShared(); exp = id; setLevels(false); render(); });
     return b;
   }));
 }
@@ -193,6 +184,8 @@ function card(j) {
   return n;
 }
 
+// Searching or choosing a filter leaves the "one shared job" view.
+function leaveShared() { sharedJob = sharedCode = ''; }
 function render(resetPaging = true) {
   if (document.activeElement !== $('hq')) $('hq').value = $('q').value;
   if (resetPaging) shown = PAGE;
@@ -270,7 +263,7 @@ function fillCats(items) {
     catLabels.set(id, label);
     const l = document.createElement('label'); l.className = 'check';
     const box = document.createElement('input'); box.type = 'checkbox'; box.value = id;
-    box.addEventListener('change', () => { box.checked ? cats.add(id) : cats.delete(id); render(); });
+    box.addEventListener('change', () => { leaveShared(); box.checked ? cats.add(id) : cats.delete(id); render(); });
     l.append(box, ' ' + label); $('catlist').append(l);
   }
 }
@@ -312,7 +305,9 @@ async function main() {
   if (localStorage.getItem('wantAlerts') && !localStorage.getItem('alertsOn') && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) {
     $('alertbar').hidden = false; $('alertbar').querySelector('a').href = 'alerts.html#levels=' + localStorage.getItem('wantAlerts');
   }
-  $('showall').addEventListener('click', () => { sharedJob = sharedCode = ''; render(); });
+  $('showall').addEventListener('click', () => { leaveShared(); render(); });
+  // A shared link opened while the site is already open in this tab.
+  addEventListener('hashchange', () => { chip = stat = ''; readState(); render(); });
   // Excerpts and evidence arrive after the list is on screen.
   loadData('details').then(details => {
     for (const j of jobs) { const x = details[j.id]; if (x) { j.d = x[0]; j.e = x[1]; j._hay = null; } }
@@ -322,11 +317,11 @@ async function main() {
   $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 200); });
   // The big search in the header drives the same search box as the filters, then jumps to the results.
   const toResults = () => $('count').scrollIntoView({behavior: 'smooth', block: 'start'});
-  $('hq').addEventListener('input', () => { $('q').value = $('hq').value; clearTimeout(t); t = setTimeout(render, 200); });
-  $('hsearch').addEventListener('submit', e => { e.preventDefault(); $('q').value = $('hq').value; render(); toResults(); });
+  $('hq').addEventListener('input', () => { leaveShared(); $('q').value = $('hq').value; clearTimeout(t); t = setTimeout(render, 200); });
+  $('hsearch').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); leaveShared(); $('q').value = $('hq').value; render(); toResults(); });
   $('qc').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    $('q').value = $('hq').value = '';
+    leaveShared(); $('q').value = $('hq').value = '';
     if (b.dataset.exp) { exp = b.dataset.exp; chip = ''; stat = ''; } else chip = chip === b.dataset.q ? '' : b.dataset.q;
     render(); toResults();
   });
@@ -334,13 +329,13 @@ async function main() {
   // The number cards are filters too: all jobs, new today, or student and graduate jobs.
   $('hstats').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    stat = b.dataset.stat;
+    leaveShared(); stat = b.dataset.stat;
     if (!stat) { chip = ''; $('q').value = $('hq').value = ''; }
     exp = ''; render(); toResults();
   });
-  for (const id of ['co', 'reg', 'sort', 'saved']) $(id).addEventListener('change', () => render());
-  $('ages').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { age = b.dataset.age; render(); } });
-  $('reset').addEventListener('click', () => { for (const id of ['q', 'co', 'reg']) $(id).value = ''; cats.clear(); for (const b of $('catlist').querySelectorAll('input')) b.checked = false; exp = ''; chip = ''; stat = ''; age = ''; $('sort').value = 'new'; $('saved').checked = false; render(); });
+  for (const id of ['co', 'reg', 'sort', 'saved']) $(id).addEventListener('change', () => { if (id !== 'sort') leaveShared(); render(); });
+  $('ages').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { leaveShared(); age = b.dataset.age; render(); } });
+  $('reset').addEventListener('click', () => { leaveShared(); for (const id of ['q', 'co', 'reg']) $(id).value = ''; cats.clear(); for (const b of $('catlist').querySelectorAll('input')) b.checked = false; exp = ''; chip = ''; stat = ''; age = ''; $('sort').value = 'new'; $('saved').checked = false; render(); });
   document.addEventListener('click', e => { if (!$('catbox').contains(e.target)) $('catbox').open = false; });
   // Share the whole site (not one job) with friends.
   // A link of its own, so WhatsApp builds a fresh preview with the logo instead of an old cached one.

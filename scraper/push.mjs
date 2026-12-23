@@ -9,7 +9,8 @@ export const sendToken = cfToken => createHash('sha256').update('eejobil-push:' 
 
 export function matches(sub, job) {
   const levels = sub.groups || [];
-  const levelOk = levels.includes('all') || (job.g || []).some(g => levels.includes(g));
+  // A job already announced that only gained a level (onlyLevels) is not news to "all jobs" devices.
+  const levelOk = (levels.includes('all') && !job.onlyLevels) || (job.g || []).some(g => levels.includes(g));
   const catOk = !(sub.cats || []).length || (job.cat || []).some(c => sub.cats.includes(c));
   return levelOk && catOk;
 }
@@ -21,27 +22,49 @@ async function api(path, token, body) {
   return r.json();
 }
 
-// messagesFor(sub) returns the notifications for one device: [{title, body, url}]
-export async function pushAll(cfToken, messagesFor) {
-  if (!cfToken) return {skipped: 'no token'};
+// messagesFor(sub) returns the notifications for one device: [{title, body, url}].
+// Messages that could not be delivered come back in `undelivered`; pass them as `retry` on the next run.
+// Throws if the list of devices can't be read, so the caller keeps everything for the next run.
+export async function pushAll(cfToken, messagesFor, {retry = [], now = Date.now(), timeLimitMs = 180000} = {}) {
+  if (!cfToken) return {skipped: 'no token', undelivered: retry};
   const token = sendToken(cfToken);
   const {vapid, subs} = await api('/admin/subs', token);
+  const started = Date.now(), dead = [], undelivered = [];
   let sent = 0, failed = 0;
-  const dead = [];
-  for (const [id, sub] of Object.entries(subs || {})) {
-    for (const m of messagesFor(sub)) {
-      try {
-        const payload = await buildPushPayload({data: JSON.stringify(m), options: {ttl: 6 * 3600, urgency: 'high'}}, sub.subscription, vapid);
-        const r = await fetch(sub.subscription.endpoint, {...payload, signal: AbortSignal.timeout(15000)});
-        await r.body?.cancel();
-        if (r.status === 404 || r.status === 410) { dead.push(id); break; }
-        r.ok ? sent++ : failed++;
-      } catch { failed++; }
+  const waiting = new Map();
+  for (const r of retry) if (now - r.at < RETRY_FOR_MS && subs?.[r.id]) (waiting.get(r.id) || waiting.set(r.id, []).get(r.id)).push(r);
+  const queue = Object.entries(subs || {}).map(([id, sub]) => ({id, sub, list: [...(waiting.get(id) || []), ...messagesFor(sub).map(m => ({id, m, at: now}))]})).filter(d => d.list.length);
+  async function worker() {
+    for (let d; (d = queue.shift());) {
+      for (const item of d.list) {
+        // Many slow devices must not hold up the scan itself; what is left goes out on the next run.
+        if (Date.now() - started > timeLimitMs) { undelivered.push(item); continue; }
+        try {
+          const payload = await buildPushPayload({data: JSON.stringify(item.m), options: {ttl: 6 * 3600, urgency: 'high'}}, d.sub.subscription, vapid);
+          const r = await fetch(d.sub.subscription.endpoint, {...payload, signal: AbortSignal.timeout(15000)});
+          await r.body?.cancel();
+          if (r.status === 404 || r.status === 410) { dead.push(d.id); break; }
+          if (r.ok) sent++;
+          else { failed++; if (r.status === 429 || r.status >= 500) undelivered.push(item); }
+        } catch (e) { failed++; if (['TimeoutError', 'TypeError', 'AbortError'].includes(e?.name)) undelivered.push(item); }
+      }
     }
   }
+  await Promise.all(Array.from({length: 10}, worker));
   if (dead.length) await api('/admin/remove', token, {ids: dead}).catch(() => {});
-  return {devices: Object.keys(subs || {}).length, sent, failed, removed: dead.length};
+  return {devices: Object.keys(subs || {}).length, sent, failed, removed: dead.length, undelivered};
 }
+const RETRY_FOR_MS = 6 * 3600000;
+
+// Jobs waiting for an alert: job id -> the levels that are news, or null when the whole job is.
+// `before` is the stored job from the previous run with its levels (g) and whether it was on the site (listed).
+export function newsFor(job, before) {
+  if (!before || !before.listed) return null;
+  const gained = (job.g || []).filter(g => !(before.g || []).includes(g) && !['unknown', 'blocked', 'unspecified'].includes(g));
+  return gained.length ? gained : undefined;
+}
+export const readPending = saved => new Map((Array.isArray(saved) ? saved : []).map(x => typeof x === 'string' ? [x, null] : [x.id, x.g || null]));
+export const savePending = pending => [...pending].map(([id, g]) => g ? {id, g} : id);
 
 export function jobMessages(sub, jobs, companyName, siteUrl = 'https://ee-job-il.github.io/') {
   const list = jobs.filter(j => matches(sub, j));

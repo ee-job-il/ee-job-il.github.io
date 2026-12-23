@@ -2,7 +2,8 @@ import {extractSkills,matchCV} from './cv-match.mjs';
 export function canonicalJobUrl(value){try{const u=new URL(value);if(u.protocol!=='https:')return null;u.hash='';for(const k of [...u.searchParams.keys()])if(/^(utm_|source$|referrer$|tracking|gh_src$)/i.test(k))u.searchParams.delete(k);u.searchParams.sort();return u.href.replace(/\/$/,'');}catch{return null;}}
 export function markDuplicates(jobs){
  const exactGroups=new Map(),contentGroups=new Map();
- return jobs.map(job=>{
+ // Open jobs are looked at first, so an open job is never hidden as a copy of one that already closed.
+ const mark=job=>{
   const url=canonicalJobUrl(job.url);if(!url)return {...job,duplicateOf:null,possibleDuplicateOf:null};
   const title=String(job.title||'').trim().toLowerCase().replace(/\s+/g,' ');
   const location=String(job.location||'').toLowerCase().replace(/\bisrael\b|ישראל/gi,'').replace(/[,·]/g,' ').replace(/\s+/g,' ').trim();
@@ -17,7 +18,10 @@ export function markDuplicates(jobs){
   // Distinct employer requisitions can intentionally share the same text.
   // Flag them for review; only matching official URLs are hidden automatically.
   return {...job,duplicateOf:null,possibleDuplicateOf:candidate||null};
- });
+ };
+ const marked=new Map();
+ for(const open of [true,false])for(const job of jobs)if((job.status==='open')===open)marked.set(job,mark(job));
+ return jobs.map(job=>marked.get(job));
 }
 export function newSince(job,cutoff){return !!cutoff&&Number.isFinite(Date.parse(cutoff))&&Date.parse(job.firstSeenAt)>Date.parse(cutoff);}
 export function normalizeExtras(value){return {favoriteCompanies:[...new Set(Array.isArray(value?.favoriteCompanies)?value.favoriteCompanies.filter(x=>typeof x==='string'&&x.length<100).slice(0,500):[])],lastVisitAt:typeof value?.lastVisitAt==='string'&&Number.isFinite(Date.parse(value.lastVisitAt))?value.lastVisitAt:null};}

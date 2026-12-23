@@ -1,3 +1,4 @@
+import {isTechnicalTitle} from './categories.mjs';
 import {load} from 'cheerio/slim';
 import {plain} from './matching.mjs';
 import {fetchText,pooled} from './discovery.mjs';
@@ -10,7 +11,7 @@ export function parseAeronautics(html){
 export async function collectAeronautics(){
  const {text}=await fetchText(board),rows=parseAeronautics(text);let complete=true;
  const relevant=/engineer|hardware|firmware|embedded|validation|integration|מהנדס|הנדסאי|טכנאי|אינטגרציה|אלקטרוניקה/i;
- const jobs=(await pooled(rows.filter(j=>relevant.test(j.title)),3,async j=>{try{
+ const jobs=(await pooled(rows.filter(j=>(relevant.test(j.title)||isTechnicalTitle(j.title))),3,async j=>{try{
   const {text}=await fetchText(j.url),$=load(text);const description=plain($('.position-content-content').html()||'');
   const location=description.match(/מיקום\s*:\s*([^\n]{2,120})/)?.[1]?.trim();
   if(!description||!location||!/(יבנה|מודיעין|ישראל|Israel|Yavne|Modiin)/i.test(location)){complete=false;return null;}

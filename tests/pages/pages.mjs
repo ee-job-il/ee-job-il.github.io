@@ -1,0 +1,98 @@
+// Opens the real pages in a browser on small made-up data and uses them like a visitor. No alerts are sent.
+// Run: node --test tests/pages/pages.mjs   (needs Playwright with Chromium)
+import {test, before, after} from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
+import {extname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const {chromium} = createRequire(import.meta.url)('playwright');
+const SITE = fileURLToPath(new URL('../../site/', import.meta.url)), now = new Date().toISOString();
+const job = (n, t, l, g, c = 'nvidia') => ({id: `${c}:${n}`, c, t, l, u: `https://example.com/${n}`, p: now, pp: 'date', f: now, s: now, fit: 'experienced', g: [g], y: null, r: '', cat: /FPGA/.test(t) ? ['FPGA'] : ['RF / Communications'], st: 'fresh', sector: ''});
+const jobs = [job(1, 'FPGA Student', 'Tel Aviv, Israel', 'student'), job(2, 'FPGA Engineer', "Giv'atayim, Israel", 'threePlus'), job(3, 'RF Engineer', 'Haifa, Israel', 'threePlus', 'intel'), job(4, 'Junior FPGA Engineer', 'Haifa, Israel', 'entry')];
+const DATA = {jobs, details: Object.fromEntries(jobs.map(j => [j.id, ['text', []]])), sources: [{id: 'nvidia', name: 'NVIDIA', state: 'ok', sector: '', jobs: 3}, {id: 'intel', name: 'Intel', state: 'ok', sector: '', jobs: 1}],
+  meta: {generatedAt: now, sourceStates: {ok: 2}, categories: [{id: 'FPGA', label: 'FPGA'}]}, 'admin-log': []};
+const code = id => { let h = 2166136261; for (const ch of id) h = Math.imul(h ^ ch.codePointAt(0), 16777619); return (h >>> 0).toString(36); };
+const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webmanifest': 'application/json'};
+let browser, server, url;
+before(async () => {
+  server = createServer((q, r) => {
+    const path = q.url.split('?')[0].slice(1) || 'index.html', data = path.match(/^data\/(.+)\.json$/);
+    try { const body = data ? JSON.stringify(DATA[data[1]]) : readFileSync(join(SITE, path)); r.writeHead(200, {'Content-Type': data ? 'application/json' : TYPES[extname(path)] || 'application/octet-stream'}); r.end(body); } catch { r.writeHead(404); r.end(); }
+  });
+  await new Promise(r => server.listen(0, r));
+  url = `http://localhost:${server.address().port}/`;
+  browser = await chromium.launch();
+});
+after(async () => { await browser?.close(); server?.close(); });
+async function open(path = '', {storage = {onboarded: '1'}, options = {}, status} = {}) {
+  const context = await browser.newContext(options), page = await context.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await context.route(/raw\.githubusercontent\.com/, r => r.abort());
+  await context.route(/workers\.dev/, r => status ? r.fulfill({headers: {'Access-Control-Allow-Origin': '*'}, json: status}) : r.abort());
+  await page.addInitScript(s => { if (!sessionStorage.set) { sessionStorage.set = '1'; for (const k in s) localStorage.setItem(k, s[k]); } }, storage);
+  await page.goto(url + path);
+  if (!path.includes('.html')) await page.waitForFunction(() => /\d/.test(document.querySelector('#count').textContent));
+  return {page, errors, count: async () => parseInt(await page.textContent('#count')), search: async q => { await page.fill('#hq', q); await page.press('#hq', 'Enter'); }};
+}
+const ticked = page => page.evaluate(() => [...document.querySelectorAll('#levels input:checked')].map(i => i.value));
+
+test('the level chosen on the first visit is the level ticked for alerts', async () => {
+  for (const level of ['student', 'entry', 'oneTwo', 'threePlus']) {
+    const {page, errors} = await open('', {storage: {}});
+    await page.click(`#ob-step1 [data-exp=${level}]`);
+    await page.click('#ob-alerts');
+    await page.waitForSelector('#enable.pulse');
+    assert.deepEqual(await ticked(page), [level]);
+    assert.deepEqual(errors, []);
+    await page.context().close();
+  }
+});
+test('nothing is ticked for someone who opens the alerts page directly', async () => {
+  const {page} = await open('alerts.html');
+  await page.waitForFunction(() => document.querySelectorAll('#cats input').length);
+  assert.deepEqual(await ticked(page), []);
+});
+test('Hebrew search', async () => {
+  const {search, count} = await open();
+  for (const [q, n] of [['תל אביב', 1], ['אינטל', 1], ['אנבידיה', 3], ['בחיפה', 2], ['', 4]]) { await search(q); assert.equal(await count(), n, q); }
+});
+test('a shared job keeps the saved filters, and search works from it', async () => {
+  const {page, search, count, errors} = await open('#j=' + code('intel:3'), {storage: {onboarded: '1', filters: 'exp=threePlus&reg=center'}});
+  assert.equal(await count(), 1);
+  assert.equal(await page.isVisible('#sharedbar'), true);
+  await page.click('#showall');
+  assert.equal(await page.inputValue('#reg'), 'center');
+  assert.equal(await count(), 1); // the 3+ job in Giv'atayim
+  assert.match(await page.evaluate(() => localStorage.filters), /exp=threePlus.*reg=center/);
+  await page.click('#reset');
+  assert.equal(await count(), 4);
+  await page.evaluate(h => { location.hash = h; }, '#j=' + code('nvidia:1'));
+  await page.waitForSelector('#sharedbar:not([hidden])');
+  assert.equal(await count(), 1);
+  await search('FPGA');
+  assert.equal(await count(), 3);
+  assert.equal(await page.isVisible('#sharedbar'), false);
+  assert.deepEqual(errors, []);
+});
+test('a closed shared job still leads to the list', async () => {
+  const {page, count} = await open('#j=nosuch');
+  assert.equal(await count(), 0);
+  await page.click('#showall');
+  assert.equal(await count(), 4);
+});
+test('damaged browser storage does not stop the page', async () => {
+  const {count, errors} = await open('', {storage: {onboarded: '1', saved: '{bad', opened: 'null'}});
+  assert.equal(await count(), 4);
+  assert.deepEqual(errors, []);
+});
+test('every page fits a small phone and loads without errors', async () => {
+  for (const path of ['', 'alerts.html', 'sources.html', 'about.html', 'admin.html']) {
+    const {page, errors} = await open(path, {options: {viewport: {width: 320, height: 640}}});
+    await page.waitForLoadState('networkidle');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), path);
+    assert.deepEqual(errors, [], path);
+    await page.context().close();
+  }
+});
