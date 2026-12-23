@@ -56,6 +56,13 @@ test('each device gets only the levels it chose', () => {
   assert.deepEqual(titles({groups: ['all']}), ['a', 'b']);
   assert.deepEqual(titles({groups: ['student'], cats: ['DFT']}), []);
 });
+test('"experience required, years not stated" reaches the 3+ devices once', () => {
+  const j = {g: ['unspecified'], cat: []};
+  assert.ok(matches({groups: ['threePlus']}, j) && matches({groups: ['all']}, j));
+  assert.ok(!matches({groups: ['entry', 'student', 'oneTwo']}, j));
+  assert.deepEqual(newsFor(j, {listed: true, g: ['blocked']}), ['unspecified']);
+  assert.equal(newsFor({g: ['threePlus']}, {listed: true, g: ['unspecified']}), undefined);
+});
 test('a job that moves to another level is news only for that level', () => {
   assert.equal(newsFor({g: ['entry']}, null), null);
   assert.deepEqual(newsFor({g: ['threePlus']}, {listed: true, g: ['blocked']}), ['threePlus']);

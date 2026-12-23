@@ -7,10 +7,11 @@ export const PUSH_URL = process.env.PUSH_URL || 'https://eejobil-push.ahr795613.
 const MAX_PER_DEVICE = 8;
 export const sendToken = cfToken => createHash('sha256').update('eejobil-push:' + cfToken).digest('base64url');
 
+// "Experience required, years not stated" (unspecified) has no box of its own; it goes to "3 years and up".
 export function matches(sub, job) {
   const levels = sub.groups || [];
   // A job already announced that only gained a level (onlyLevels) is not news to "all jobs" devices.
-  const levelOk = (levels.includes('all') && !job.onlyLevels) || (job.g || []).some(g => levels.includes(g));
+  const levelOk = (levels.includes('all') && !job.onlyLevels) || (job.g || []).some(g => levels.includes(g) || (g === 'unspecified' && levels.includes('threePlus')));
   const catOk = !(sub.cats || []).length || (job.cat || []).some(c => sub.cats.includes(c));
   return levelOk && catOk;
 }
@@ -60,7 +61,8 @@ const RETRY_FOR_MS = 6 * 3600000;
 // `before` is the stored job from the previous run with its levels (g) and whether it was on the site (listed).
 export function newsFor(job, before) {
   if (!before || !before.listed) return null;
-  const gained = (job.g || []).filter(g => !(before.g || []).includes(g) && !['unknown', 'blocked', 'unspecified'].includes(g));
+  const audience = g => g === 'unspecified' ? 'threePlus' : g, had = (before.g || []).map(audience);
+  const gained = (job.g || []).filter(g => !had.includes(audience(g)) && !['unknown', 'blocked'].includes(g));
   return gained.length ? gained : undefined;
 }
 export const readPending = saved => new Map((Array.isArray(saved) ? saved : []).map(x => typeof x === 'string' ? [x, null] : [x.id, x.g || null]));
