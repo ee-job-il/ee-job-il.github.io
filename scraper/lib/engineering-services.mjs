@@ -27,7 +27,11 @@ export function parseYael(html){
   if(!place||description.length<80){invalid++;return;}
   jobs.push({id:'yaelgroup:'+id,sourceId:'yaelgroup',title,location:place+' · ישראל',url,description,requirements:null,publishedAt:dateDMY(info.get('תאריך פרסום')||info.get('Date published')),detailComplete:true,recruitingCompany:info.get('חברה מגייסת')||info.get('Recruitment company')||null});
  });
- return {jobs,total:cards.length,seenIds,complete:!invalid};
+ // The board lists two kinds of openings: Yael's own (order) and its defense-industry staffing ones
+ // (korn_order, where the hardware jobs are). Now and then the page is served without the korn_order
+ // part; such a page is not a complete listing, so it must not close those jobs.
+ const hasKorn=cards.toArray().some(el=>/\/jobs\/korn_order\//.test($(el).find('[data-copy]').first().attr('data-copy')||''));
+ return {jobs,total:cards.length,seenIds,complete:!invalid&&hasKorn};
 }
 export async function collectYael(){return parseYael((await fetchText('https://yaelgroup.com/jobs/')).text);}
 
