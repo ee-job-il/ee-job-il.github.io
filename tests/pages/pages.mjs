@@ -149,3 +149,20 @@ test('the admin page asks for the code once and then shows the numbers', async (
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
   assert.deepEqual(errors, []);
 });
+test('a signed-in admin device can set a new code, typed twice', async () => {
+  const {page, sent, errors} = await counted('admin.html', {adminToken: 'key'}, b => b?.newPin ? {json: {ok: true}} : {json: NUMBERS}, {viewport: {width: 320, height: 640}});
+  await page.click('text="החלפת קוד"');
+  const [first, again] = await page.locator('#stats .st-code input').all();
+  await first.fill('12345'); await again.fill('12345'); await page.click('text=שמירת הקוד החדש');
+  await page.waitForSelector('text=6 ספרות לפחות');
+  await first.fill('654321'); await again.fill('654322'); await again.press('Enter');
+  await page.waitForSelector('text=לא זהים');
+  assert.equal(sent.filter(s => s[0] === '/pin').length, 0);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+  await again.fill('654321'); await again.press('Enter');
+  await page.waitForSelector('text=הקוד הוחלף');
+  assert.deepEqual(sent.filter(s => s[0] === '/pin').map(s => s[1]), [{adminToken: 'key', newPin: '654321'}]);
+  assert.equal(await first.isVisible(), false);
+  assert.equal(await first.inputValue(), '');
+  assert.deepEqual(errors, []);
+});

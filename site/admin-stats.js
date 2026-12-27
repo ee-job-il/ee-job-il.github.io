@@ -62,9 +62,35 @@ async function show(s) {
       el('li', '', 'באייפון, Safari והאייקון במסך הבית נחשבים שני מכשירים. גלישה פרטית או ניקוי הדפדפן יוצרים מבקר חדש.'),
       el('li', '', 'Safari עלול למחוק את הזיהוי אחרי שבוע בלי כניסה, ואז מי שחוזר נספר כמבקר חדש.'),
       el('li', '', 'מי שחוסם מעקב בדפדפן אולי לא נספר בכלל. רובוטים מוכרים והמכשירים של המנהל לא נספרים.'),
-      el('li', '', 'מכשיר שהפסיק לקבל התראות נמחק מהרשימה כששולחים לו את ההתראה הבאה.'))));
+      el('li', '', 'מכשיר שהפסיק לקבל התראות נמחק מהרשימה כששולחים לו את ההתראה הבאה.'))),
+    changeCode());
 }
 
+// Sets a new admin code from a signed-in device, without asking for the old one.
+function changeCode() {
+  const field = label => { const i = el('input'); i.type = 'password'; i.autocomplete = 'new-password'; i.inputMode = 'numeric'; i.maxLength = 20; return [i, el('label', '', label + ' ', i)]; };
+  const [first, firstRow] = field('קוד חדש'), [again, againRow] = field('שוב, לאימות');
+  const start = el('button', 'primary', 'החלפת קוד'), save = el('button', 'primary', 'שמירת הקוד החדש'), note = el('p', 'muted'), form = el('p', 'st-code', firstRow, againRow, save);
+  start.type = save.type = 'button'; form.hidden = true; note.setAttribute('aria-live', 'polite');
+  start.addEventListener('click', () => { start.hidden = true; form.hidden = false; note.textContent = ''; first.focus(); });
+  const go = async () => {
+    const newPin = first.value.trim();
+    if (save.disabled) return;
+    if (!/^[0-9]{6,20}$/.test(newPin)) { note.textContent = 'הקוד צריך להיות של 6 ספרות לפחות, ורק ספרות.'; return; }
+    if (newPin !== again.value.trim()) { note.textContent = 'שני הקודים לא זהים. הקלידו שוב.'; return; }
+    save.disabled = true; note.textContent = 'שומר…';
+    try {
+      const r = await fetch(PUSH_URL + '/pin', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({adminToken: localStorage.getItem('adminToken'), newPin})});
+      if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), {status: r.status});
+      first.value = again.value = ''; form.hidden = true; start.hidden = false;
+      note.textContent = 'הקוד הוחלף. חכו דקה לפני שנכנסים איתו ממכשיר אחר.';
+    } catch (e) { note.textContent = e.status === 401 ? 'המכשיר הזה כבר לא מחובר כמנהל, ולכן הקוד לא הוחלף.' : 'לא הצלחתי לוודא שהקוד הוחלף. נסו לשמור שוב בעוד דקה.'; }
+    save.disabled = false;
+  };
+  save.addEventListener('click', go);
+  for (const i of [first, again]) i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  return section('קוד מנהל', 'שכחתם את הקוד? אפשר לבחור חדש מכאן, בלי הקוד הישן. מכשירים שכבר מחוברים יישארו מחוברים.', start, form, note);
+}
 async function load(auth) {
   const r = await fetch(PUSH_URL + '/stats', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...auth, v: localStorage.getItem('visitor') || undefined})});
   if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), {status: r.status});

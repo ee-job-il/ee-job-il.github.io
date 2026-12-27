@@ -79,3 +79,18 @@ test('alerts are counted per device by level, without the admin', async () => {
     .forEach((s, i) => env.kv.set('sub:' + i, JSON.stringify({subscription: {}, admin: false, ...s})));
   assert.deepEqual((await report(env, token)).alerts, {total: 3, admins: 1, several: 1, levels: {student: 2, entry: 1, oneTwo: 1, threePlus: 0, all: 0}, allFields: 2, fields: {FPGA: 1}});
 });
+test('only a signed-in admin device can change the code, and only the new code works afterwards', async () => {
+  const env = fakeEnv(), token = await withAdmin(env);
+  for (const body of [{newPin: '654321'}, {adminToken: 'x', newPin: '654321'}, {adminPin: '1234', newPin: '654321'}]) assert.equal((await post(env, '/pin', body)).status, 401);
+  for (const newPin of [undefined, 654321, '', '12345', 'abcdef', '1'.repeat(21)]) assert.equal((await post(env, '/pin', {adminToken: token, newPin})).status, 400);
+  assert.equal((await post(env, '/stats', {adminPin: '1234'})).status, 200); // nothing changed so far
+  for (let i = 0; i < 6; i++) await post(env, '/stats', {adminPin: 'x' + i});
+  assert.equal((await post(env, '/stats', {adminPin: '1234'})).status, 429);
+  assert.equal((await post(env, '/pin', {adminToken: token, newPin: '654321'})).status, 200);
+  assert.doesNotMatch([...env.kv.values()].join(), /654321/);
+  assert.equal((await post(env, '/stats', {adminPin: '1234'})).status, 403);
+  const r = await post(env, '/stats', {adminPin: '654321'});
+  assert.equal(r.status, 200);
+  assert.ok((await r.json()).adminToken);
+  assert.equal((await post(env, '/stats', {adminToken: token})).status, 200);
+});

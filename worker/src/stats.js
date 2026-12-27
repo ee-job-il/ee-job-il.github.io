@@ -28,7 +28,7 @@ export class Stats {
   number(query, ...values) { return this.rows(query, ...values)[0].n; }
   async fetch(request) {
     const {action, ...data} = await request.json();
-    return Response.json(this[{visit: 'visit', open: 'open', report: 'report', forget: 'forget', tryPin: 'tryPin', pinOk: 'pinOk'}[action]](data, Date.now()) ?? {ok: true});
+    return Response.json(this[{visit: 'visit', open: 'open', report: 'report', forget: 'forget', tryPin: 'tryPin', pinOk: 'pinOk', pinReset: 'pinReset'}[action]](data, Date.now()) ?? {ok: true});
   }
   visit({v, level, kind, source, ip}, now) {
     const day = israelDay(now), known = this.rows('SELECT last, level FROM devices WHERE id = ?', v)[0];
@@ -67,6 +67,7 @@ export class Stats {
     if (this.number('SELECT COUNT(*) n FROM tries') >= 5) return {ok: false};
     this.sql.exec('INSERT INTO tries VALUES (?)', now);
   }
+  pinReset() { this.sql.exec('DELETE FROM tries'); }
   pinOk() { this.sql.exec('DELETE FROM tries WHERE rowid = (SELECT MAX(rowid) FROM tries)'); }
   report(_, now) {
     const today = israelDay(now), week = daysBefore(today, 6), month = daysBefore(today, 29);
@@ -102,9 +103,9 @@ const ask = async (env, action, data = {}) => (await env.STATS.get(env.STATS.idF
 
 // Returns [body, status] for the routes here, or null for any other address.
 export async function statsRoute(path, request, env, {origin, sha256, allSubs}) {
-  if (request.method !== 'POST' || !['/visit', '/open', '/stats'].includes(path)) return null;
+  if (request.method !== 'POST' || !['/visit', '/open', '/stats', '/pin'].includes(path)) return null;
   const body = await request.json(), v = ID.test(body.v) ? body.v : null;
-  if (path !== '/stats') {
+  if (path === '/visit' || path === '/open') {
     if (request.headers.get('Origin') !== origin || BOT.test(request.headers.get('User-Agent') || 'bot')) return [{ok: false}, 200];
     if (!v || (path === '/open' && !JOB.test(body.job))) return [{error: 'bad request'}, 400];
     if (path === '/open') return [await ask(env, 'open', {v, job: body.job}), 200];
@@ -112,6 +113,15 @@ export async function statsRoute(path, request, env, {origin, sha256, allSubs}) 
     return [await ask(env, 'visit', {v, level: body.level, kind: body.kind, source: body.source, ip}), 200];
   }
   const tokens = JSON.parse(await env.SUBS.get('adminTokens') || '[]');
+  const signedIn = typeof body.adminToken === 'string' && tokens.includes(await sha256('tok:' + body.adminToken));
+  // A new admin code, set only from a device that is already signed in. The old code is not needed, and other signed-in devices stay signed in.
+  if (path === '/pin') {
+    if (!signedIn) return [{error: 'unauthorized'}, 401];
+    if (typeof body.newPin !== 'string' || !/^\d{6,20}$/.test(body.newPin)) return [{error: 'bad pin'}, 400];
+    await env.SUBS.put('adminPin', await sha256('pin:' + body.newPin));
+    await Promise.all([env.SUBS.delete('pinFails'), ask(env, 'pinReset')]); // guesses at the old code no longer lock the new one
+    return [{ok: true}, 200];
+  }
   let adminToken;
   if (body.adminPin) {
     if ((Number(await env.SUBS.get('pinFails')) || 0) >= 5 || !(await ask(env, 'tryPin')).ok) return [{error: 'locked'}, 429];
@@ -120,7 +130,7 @@ export async function statsRoute(path, request, env, {origin, sha256, allSubs}) 
     await ask(env, 'pinOk');
     adminToken = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
     await env.SUBS.put('adminTokens', JSON.stringify([await sha256('tok:' + adminToken), ...tokens].slice(0, 10)));
-  } else if (typeof body.adminToken !== 'string' || !tokens.includes(await sha256('tok:' + body.adminToken))) return [{error: 'unauthorized'}, 401];
+  } else if (!signedIn) return [{error: 'unauthorized'}, 401];
   if (v) await ask(env, 'forget', {v});
   const [report, subs] = await Promise.all([ask(env, 'report'), allSubs(env)]);
   return [{...report, alerts: alertNumbers(subs), ...(adminToken ? {adminToken} : {})}, 200];
