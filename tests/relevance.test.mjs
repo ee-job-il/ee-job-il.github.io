@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {classify, experienceGroups, jobExcerpt, plain} from '../scraper/lib/matching.mjs';
+import {extractExperience, mandatoryRequirements} from '../scraper/lib/experience.mjs';
+import {degreeStatus} from '../scraper/lib/degree.mjs';
+
+const EE = 'B.Sc. in Electrical Engineering';
+const listed = (title, description) => classify({title, description, detailComplete: true}).fit !== 'irrelevant';
+const years = text => { const {minYears, maxYears, experienceConflict} = extractExperience(mandatoryRequirements(text)); return [minYears, maxYears, experienceConflict]; };
+
+test('trades and office roles stay out even when the ad mentions control, power or electronics', () => {
+  const body = 'עבודה עם הספק, בקרה ובדיקות במפעל אלקטרוניקה. תואר ראשון בהנדסת חשמל - יתרון';
+  for (const title of ['חרט.ת CNC', 'מפעיל.ת CNC', 'פלנר.ית - החלפה לחלד', 'קניין.ית לתחום האלקטרוניקה', 'מנהל.ת חוזים והתקשרויות אסטרטגיות', 'ממונה.ת EHS בטיחות וסביבה',
+    'מנהל.ת צוות תפ"י', 'מנהל.ת פרויקטי בינוי ותשתיות', 'מתכנן.ת פיתוח מכאני', 'איש.ת אחזקת מכונות', 'PMO', 'UAV Pilot']) assert.equal(listed(title, body), false, title);
+});
+test('software and IT operations stay out, hardware titles with the same words stay in', () => {
+  const body = `${EE}. Work with firmware, FPGA and embedded systems.`;
+  for (const title of ['DevOps Engineer', 'Senior Site Reliability Engineer', 'Senior Backend Software Engineer', 'iOS Software Engineer', 'Cloud System Engineer - Microsoft 365']) assert.equal(listed(title, body), false, title);
+  for (const title of ['Senior Hardware Security Architect', 'Senior Design Verification Engineer, Google Cloud', 'Senior Backend Design Engineer', 'VLSI Backend Team Leader', 'מרכיב.ה אלקטרומכאני', 'Electro-Mechanical Engineer']) assert.equal(listed(title, body), true, title);
+});
+test('an ad that asks for no electrical degree needs a technical title, not just a passing word', () => {
+  const body = 'You will work next to our embedded and RF teams.';
+  assert.equal(listed('Brand Designer', body), false);
+  assert.equal(listed('Senior AI Engineer', body), false);
+  assert.equal(listed('Board Testing Engineer', body), true);
+  assert.equal(listed('Layout Design Team Leader', 'PCB layout'), true);
+});
+test('web test automation is not industrial automation', () => {
+  assert.equal(listed('Senior Automation Engineer', 'UI automation with Playwright and Selenium for a bank.'), false);
+  assert.equal(listed('Automation Engineer', 'PLC programming, motion control. Selenium is a plus. Electrical engineering degree.'), true);
+});
+test('electrical engineering jobs that were hidden are listed', () => {
+  assert.equal(listed('Test & Characterization Engineer', 'Characterize memory devices in the lab.'), true);
+  assert.equal(listed('Package Layout Senior Principal Engineer', EE), true);
+  assert.equal(listed('GNC and Mission Analysis Lead', 'B.Sc. in Aerospace, Mechanical, Electrical Engineering'), true);
+  assert.equal(listed('Program Manager - Electronic Warfare', 'B.Sc. degree in Engineering'), true);
+  assert.equal(degreeStatus("Bachelor's degree in Engineering (any discipline)"), 'ee');
+  assert.equal(degreeStatus('B.A./B.Sc. in Engineering Science or equivalent experience'), 'ee');
+  assert.equal(degreeStatus("Bachelor's degree in Software Engineering (any university)"), 'other');
+});
+test('years of experience are read in the ways employers write them', () => {
+  assert.deepEqual(years('8+ overall years of experience, 3+ years of leading a team'), [8, null, false]);
+  assert.deepEqual(years('5 or more years of experience in RF system design'), [5, null, false]);
+  assert.deepEqual(years('Electronics Engineer. 5+ years of board design.'), [5, null, false]);
+  assert.deepEqual(years('3 שנים ומעלה ניסיון בפיתוח כלי מבדקים'), [3, null, false]);
+  assert.deepEqual(years('מהנדס/ת תהליך עם ותק של יותר מ-4 שנים. ניסיון ב-FAB הוא יתרון משמעותי.'), [4, null, false]);
+  assert.deepEqual(years("Bachelor's degree in Electrical Engineering or a related field, with 12+ years in embedded or Linux software."), [12, null, false]);
+  assert.deepEqual(years("At least 2 years' experience in multidisciplinary systems - Defense industry an advantage"), [2, null, false]);
+  assert.deepEqual(years('Requirements – Must Have\n3-7 years of experience in pre-sale\nRequirements – Advantages\n10 years of experience in RF'), [3, 7, false]);
+  assert.deepEqual(years('0–3 years of industry experience in hardware design Nice to Have\nSystemVerilog'), [0, 3, false]);
+});
+test('experience that is only an advantage stays optional', () => {
+  assert.equal(years('Experience in integration – an advantage\n3 years of experience in radar – a strong advantage')[0], null);
+  assert.equal(extractExperience('Previous experience in the semiconductor industry – a strong advantage').qualitative, false);
+  assert.equal(years('3-5 שנות ניסיון בבדיקת מעגלים - יתרון')[0], null);
+});
+test('a leadership range does not contradict the technical minimum', () => {
+  assert.deepEqual(years('7+ years of experience in DFT design\n1-3 years of experience in leadership or management roles'), [7, null, false]);
+  assert.equal(years('7+ years of experience in DFT design\nup to 3 years of experience in verification')[2], true);
+});
+test("a board's graduate tag does not override required years", () => {
+  const job = {title: 'Analog Designer', careerLevel: 'graduate', detailComplete: true};
+  assert.deepEqual(experienceGroups(classify({...job, description: `${EE}\n1-3 years of experience in analog design`})), ['oneTwo', 'threePlus']);
+  assert.equal(classify({...job, description: EE}).fit, 'entry');
+});
+test('HTML that arrives escaped is removed like any other', () => {
+  assert.equal(plain('&lt;ul&gt;&lt;li&gt;&lt;strong&gt;RTL&lt;/strong&gt; design&lt;/li&gt;&lt;/ul&gt;'), 'RTL design');
+  assert.equal(plain('&amp;lt;p class=&amp;quot;x&amp;quot;&amp;gt;3&amp;ndash;5 years&amp;lt;/p&amp;gt;'), '3–5 years');
+  assert.equal(plain('noise <5 mV and gain >10 dB'), 'noise <5 mV and gain >10 dB');
+  assert.equal(plain('R&amp;D &unknown; team'), 'R&D &unknown; team');
+});
+test('the job card shows the requirements, not the company introduction', () => {
+  assert.equal(jobExcerpt({description: 'About us: a global leader.\nRequirements:\nB.Sc. in Electrical Engineering and strong lab skills\nNice to have:\nPython'}), 'B.Sc. in Electrical Engineering and strong lab skills');
+  const role = 'Design and test the power supplies of our next product, from the schematic to the first units in the lab.';
+  assert.equal(jobExcerpt({description: `Acme is a global leader.\nAbout the role\n${role}`}), role);
+});

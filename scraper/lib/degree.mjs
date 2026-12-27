@@ -10,7 +10,7 @@ const stripDegree=l=>l.replace(new RegExp(DEGREE_ABBR.source,'g'),'').replace(ne
 // Computer engineering (הנדסת מחשבים) is taught within EE faculties in Israel, and these roles accept EE graduates.
 const EE=/אלק'|electrical|electical|electronic|\bEE\b|\bECE\b|\bCE\b|computer engineering|חשמל|אלקטרוניקה|אלקטרוניק|הנדסת מחשבים/i;
 // "Engineering" listed on its own (not "Mechanical Engineering") accepts EE graduates.
-const GENERIC=/(?:^|[\s,/(])(?:(?:in|of)\s+)?(?:an?\s+)?(?:relevant\s+|related\s+|technical\s+)?engineering(?:\s+(?:degree|field|discipline|or|,)|\s*[,/.;)]|\s*$)/i;
+const GENERIC=/(?:^|[\s,/(])(?:(?:in|of)\s+)?(?:an?\s+)?(?:relevant\s+|related\s+|technical\s+)?engineering(?:\s+(?:degree|field|discipline|sciences?|or|,)|\s*[,/.;()]|\s*$)/i;
 const SPECIFIC_BEFORE=/(?:mechanical|software|industrial|aerospace|aeronautical|chemical|materials|civil|biomedical|computer|systems?|data|quality|manufacturing|process|optical|mechatronics|reliability|test)\s+$/i;
 const HEB_GENERIC=/תואר\s+(?:אקדמי\s+)?הנדסי|השכלה\s+הנדסית|תואר[^\n]{0,30}?(?:ב)?הנדסה(?!\s*(?:מכונות|תעשי|אזרחית|כימית|ביו|תוכנה|אווירונאוטית|חומרים|מחשבים))/;
 const FIELD=/engineering|science|computer|math|physics|statistics|econom|business|finance|logistic|chemistry|biology|information systems|הנדסת|מדעי|מתמטיקה|פיזיקה|כלכלה|מנהל עסקים|לוגיסטיקה|תעשייה|מכונות|מערכות מידע|כימיה|ביולוגיה|תוכנה|מחשבים|אופטיקה|מכטרוניקה/i;

@@ -33,13 +33,39 @@ const TECHNICAL_TITLE=/algorithm|אלגורית|\bstudents?\b|\bintern(?:s|ship)
 export const isTechnicalTitle=title=>TECHNICAL_TITLE.test(title||'');
 export const fieldIds=categories.map(c=>c.id);
 export function categoryMatches(text){const matches=categories.filter(c=>c.patterns.some(re=>re.test(text))).map(c=>c.id);if(/(?:design|test|qa|software|verification|network|infrastructure).{0,25}automation|automation.{0,20}(?:test|qa|software)/i.test(text)&&!/robotics?|motion control|industrial automation|control systems?|mechatronic|בקרה תעשייתית/i.test(text))return matches.filter(id=>id!=='Control / Robotics');return matches;}
+// Titles that name a domain the general patterns miss. Titles only: in an ad's body these words prove little.
+const TITLE_FIELDS=[
+ ['Validation',/characteri[sz]ation/i],
+ ['Board Design',/\bpackage (?:layout|design)\b/i],
+ ['Control / Robotics',/\bGNC\b|guidance,? navigation/i],
+ ['RF / Communications',/electronic warfare|\bEW\b|\bradar\b|לוחמה אלקטרונית/i],
+ ['System Integration',/\bintegrators?\b/i],
+ ['Power / Energy',/חי?שמול/],
+];
+function titleFields(title){const found=categoryMatches(title);for(const [id,re] of TITLE_FIELDS)if(re.test(title)&&!found.includes(id))found.push(id);return found;}
+// Hardware words in a title: the job is about electronics even when its other words sound like software or IT.
+const HARDWARE_TITLE=/embedded|firmware|\bFW\b|hardware|\bHW\b|electr|silicon|\bchips?\b|\bSoC\b|\bVLSI\b|\bASIC\b|\bFPGA\b|\bRF|\bPCB\b|\bIC\b|serdes|\b[CGN]PU\b|wi-?fi|\bBT\b|bluetooth|\bBLE\b|cellular|wireless|real.?time|\bRT\b|drone|\bUAV\b|robot|autonom|radar|sensor|signal|image|imaging|camera|vision|video|audio|optic|laser|photon|analog|layout|telecom|kernel|drivers?\b|חומרה|אלקטרו|חי?שמ[ו]?ל|קושחה|משובצ|מכ"מ|לייזר/i;
+export const isHardwareTitle=title=>HARDWARE_TITLE.test(title||'');
+// Software, data, IT and office titles: a passing word in the ad's body does not make them electrical engineering jobs.
+const SOFTWARE_TITLE=/software|\bSW\b|\bAI\b|\bML\b|machine learning|\bLLM\b|\bdata\b|network|infrastructure|\bcloud\b|python|security|vulnerability|solutions? engineer|configuration|release|deploy|compliance|audits?\b|design control/i;
+const TECHNICAL_ROLE=/engineer|technician|algorithm|test|integrat|architect|physic|student|\bintern\b|developer|\bR&D\b|hardware|מהנדס|הנדסאי|טכנאי|חשמלאי|אינטגרטור|אינגרטור|אלגורית|סטודנט|מתכנ/i;
+// Everyday Hebrew words (control, supplier/power, tests...) that appear in ads for buyers, machinists and planners too.
+const GENERIC_HEBREW=/ה?הספק|בקרה|בקרת|אוטומציה|אנרגיה|בדיקות(?! חומרה)|אינטגרציה/g;
+// Fields read from the ad's body, used only when the title names none.
+function bodyFields(title,description,degree){
+ const technical=TECHNICAL_ROLE.test(title)||isHardwareTitle(title);
+ if(degree==='ee'&&technical)return categoryMatches(title+' '+description);
+ // No electrical degree is asked for: the title itself has to be a technical, non-software role.
+ if(degree!=='ee'&&(!technical||SOFTWARE_TITLE.test(title)&&!isHardwareTitle(title)&&!/student|\bintern\b|סטודנט/i.test(title)))return [];
+ return categoryMatches(title+' '+description.replace(GENERIC_HEBREW,' '));
+}
 const ROLE=/engineer|technician|designer|practical|assembl|electrician|מהנדס|הנדסאי|טכנאי|חשמלאי|מתכנ/i;
 function plainElectrical(title){
  if(!ROLE.test(title))return null;
  if(/electronic|אלקטרוני/i.test(title))return 'Board Design';
  return /electric|electro.?mechanic|חשמל/i.test(title)?'Power / Energy':null;
 }
-export function roleFields(title,description){const mentioned=categoryMatches(title+' '+description);let primary=categoryMatches(title);if(/\bqa\b|test automation/i.test(title)&&/electrical|electronics|hardware|silicon|asic|fpga|semiconductor|embedded|networking|הנדסת חשמל/i.test(title+' '+description)&&!primary.includes('Validation'))primary.push('Validation');// A plain "Electrical Engineer" / "Electronics Technician" names no narrower domain, but it is the core of this site.
+export function roleFields(title,description,degree='ee'){const mentioned=categoryMatches(title+' '+description);let primary=titleFields(title);if(/\bqa\b|test automation/i.test(title)&&/electrical|electronics|hardware|silicon|asic|fpga|semiconductor|embedded|networking|הנדסת חשמל/i.test(title+' '+description)&&!primary.includes('Validation'))primary.push('Validation');// A plain "Electrical Engineer" / "Electronics Technician" names no narrower domain, but it is the core of this site.
 if(!primary.length&&!mentioned.length){const plain=plainElectrical(title);if(plain)return {fields:[plain],relatedFields:[],fieldSource:'title'};}
-if(!primary.length)return {fields:mentioned,relatedFields:[],fieldSource:'description'};return {fields:primary,relatedFields:mentioned.filter(id=>!primary.includes(id)),fieldSource:'title'};}
+if(!primary.length)return {fields:bodyFields(title,description,degree),relatedFields:[],fieldSource:'description'};return {fields:primary,relatedFields:mentioned.filter(id=>!primary.includes(id)),fieldSource:'title'};}
 export function normalizeFields(values=[]){const out=[];for(const v of values){const arr=v==='Analog / RF'?['Analog / Mixed-Signal','RF / Communications']:v==='Power / Control'?['Power / Energy','Control / Robotics']:[v];for(const x of arr)if(fieldIds.includes(x)&&!out.includes(x))out.push(x)}return out;}
