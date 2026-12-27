@@ -328,9 +328,9 @@
   "url": "https://careers.towersemi.com/our-loactions/israel/",
   "cardSelector": "tr[data-job_id]",
   "linkSelector": "a[href*=\"job-description\"]",
-  "titleSelector": "td:first-child",
-  "cardLocationSelector": "td:nth-child(2)",
-  "contentSelector": ".elementor-widget-sf_job_description",
+  "titleSelector": "td[data-label=\"Job Position\"], td:first-child",
+  "cardLocationSelector": "td[data-label=\"Location\"]",
+  "contentSelector": ".sf-job-description, .elementor-widget-sf_job_description",
   "completeListing": true,
   "locationSelector": ""
  },
