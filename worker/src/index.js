@@ -1,9 +1,11 @@
 // eejobil-push: separate from any other worker on the account.
 // Stores the devices that asked for job alerts from the site (Web Push subscriptions).
-// The scanner (GitHub Actions) reads them with SEND_TOKEN and sends the notifications itself.
+// The scanner (GitHub Actions) reads them with its GitHub identity (github.js) and sends the notifications itself.
 // Each device has its own KV key (sub:<id>), so people who subscribe at the same moment never overwrite each other.
 // Devices saved in the older single "subs" key are moved over the next time the scanner reads the list.
 import {buildPushPayload} from '@block65/webcrypto-web-push';
+import {isScanRun} from './github.js';
+import {deviceExists, tooManySignups, validSubscription} from './signup.js';
 import {statsRoute} from './stats.js';
 export {Stats} from './stats.js';
 
@@ -59,11 +61,6 @@ async function allSubs(env) {
 // Attempts counted in memory too: requests sent all at once would each read the stored count before it is updated.
 let pinTries = [];
 
-function validSubscription(s) {
-  try { return s && new URL(s.endpoint).protocol === 'https:' && typeof s.keys?.p256dh === 'string' && typeof s.keys?.auth === 'string' && s.endpoint.length < 1000; }
-  catch { return false; }
-}
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -97,7 +94,13 @@ export default {
           await env.SUBS.put('adminTokens', JSON.stringify([await sha256('tok:' + adminToken), ...tokens].slice(0, 10)));
         }
         if (!groups.length && !admin) return json({error: 'choose a level'}, 400);
-        if (!current && (await subIds(env)).length >= 5000) return json({error: 'full'}, 503);
+        if (!current) {
+          const keys = await vapidKeys(env), limit = await tooManySignups(request, env, keys.privateKey);
+          if (limit.blocked) return json({error: 'too many'}, 429);
+          if ((await subIds(env)).length >= 5000) return json({error: 'full'}, 503);
+          if (!await deviceExists(body.subscription, keys)) return json({error: 'unknown device'}, 400);
+          await limit.counted();
+        }
         await putSub(env, id, {subscription: {endpoint: body.subscription.endpoint, keys: body.subscription.keys}, groups, cats, admin, at: new Date().toISOString()});
         return json({ok: true, admin, ...(adminToken ? {adminToken} : {})});
       }
@@ -127,7 +130,7 @@ export default {
 
       // Scanner only.
       if (url.pathname.startsWith('/admin/')) {
-        if (request.headers.get('Authorization') !== 'Bearer ' + env.SEND_TOKEN || !env.SEND_TOKEN) return json({error: 'unauthorized'}, 401);
+        if (!await isScanRun((request.headers.get('Authorization') || '').replace(/^Bearer /, ''))) return json({error: 'unauthorized'}, 401);
         if (url.pathname === '/admin/subs') return json({vapid: await vapidKeys(env), subs: await allSubs(env)});
         if (url.pathname === '/admin/remove' && request.method === 'POST') {
           const {ids = []} = await request.json();

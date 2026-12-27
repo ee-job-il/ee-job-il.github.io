@@ -45,11 +45,6 @@
   "reviewedAt": "2026-10-23T09:08:12.624Z"
  },
  {
-  "id": "foresight",
-  "reason": "HTTP 403",
-  "reviewedAt": "2026-10-23T09:08:12.624Z"
- },
- {
   "id": "tdklambda",
   "reason": "HTTP 403",
   "reviewedAt": "2026-10-23T09:08:12.624Z"
@@ -92,11 +87,6 @@
  {
   "id": "polyn",
   "reason": "HTTP 403",
-  "reviewedAt": "2026-10-23T09:08:12.624Z"
- },
- {
-  "id": "newphotonics",
-  "reason": "עמוד החברה הרשמי מפנה למשרות בלינקדאין בלבד. לא זוהה לוח מעסיק ציבורי לאיסוף אוטומטי.",
   "reviewedAt": "2026-10-23T09:08:12.624Z"
  },
  {

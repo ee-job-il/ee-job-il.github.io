@@ -62,18 +62,21 @@ $('enable').addEventListener('click', async () => {
     if (await Notification.requestPermission() !== 'granted') { status('ההתראות לא אושרו. אפשר לאשר אותן בהגדרות הדפדפן או הטלפון ולנסות שוב.'); return; }
     const reg = await registration();
     let sub = await reg.pushManager.getSubscription();
-    if (!sub) {
-      const {publicKey} = await call('/vapid');
-      sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey)});
-    }
+    const fresh = async () => { const {publicKey} = await call('/vapid'); return reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey)}); };
+    sub ||= await fresh();
     const adminToken = localStorage.getItem('adminToken') || undefined;
-    const r = await call('/subscribe', {subscription: sub.toJSON(), groups, cats, ...(adminPin ? {adminPin} : {adminToken})});
+    const subscribe = () => call('/subscribe', {subscription: sub.toJSON(), groups, cats, ...(adminPin ? {adminPin} : {adminToken})});
+    const r = await subscribe().catch(async e => {
+      // The browser kept an address that its push service no longer knows: get a new one and try once more.
+      if (e.message !== 'unknown device') throw e;
+      await sub.unsubscribe(); sub = await fresh(); return subscribe();
+    });
     if (r.adminToken) localStorage.setItem('adminToken', r.adminToken);
     localStorage.setItem('alertChoice', JSON.stringify({groups, cats}));
     if (r.admin) markAdmin();
     showState(true); localStorage.setItem('alertsOn', '1'); localStorage.removeItem('wantAlerts');
     status(r.admin ? 'מעולה! ההתראות פעילות, כולל התראות מנהל.' : 'מעולה! ההתראות פעילות. אפשר ללחוץ על "התראת ניסיון" כדי לבדוק.');
-  } catch (e) { status(e.status === 403 ? 'קוד המנהל שגוי.' : e.status === 429 ? 'יותר מדי ניסיונות שגויים. נסו שוב בעוד שעה.' : 'ההפעלה נכשלה. נסו שוב בעוד דקה.'); }
+  } catch (e) { status(e.status === 403 ? 'קוד המנהל שגוי.' : e.status === 429 ? (adminPin ? 'יותר מדי ניסיונות שגויים. נסו שוב בעוד שעה.' : 'יותר מדי הרשמות מאותו חיבור לאינטרנט. נסו שוב מאוחר יותר.') : 'ההפעלה נכשלה. נסו שוב בעוד דקה.'); }
 });
 $('test').addEventListener('click', async () => {
   status('שולח…');

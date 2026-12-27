@@ -1666,5 +1666,101 @@
   "url": "https://apply.workable.com/juganu/",
   "type": "discover",
   "color": "#16a34a"
+ },
+ {
+  "id": "rada",
+  "name": "DRS RADA",
+  "sector": "מכ\"ם וחישה",
+  "url": "https://www.comeet.com/jobs/rada/73.009",
+  "type": "discover",
+  "color": "#1d4e79"
+ },
+ {
+  "id": "kela",
+  "name": "Kela Technologies",
+  "sector": "מערכות ביטחוניות ואינטגרציה",
+  "url": "https://www.comeet.com/jobs/kelatechnologies/2A.007",
+  "type": "discover",
+  "color": "#3f4a5a"
+ },
+ {
+  "id": "enercon",
+  "name": "Enercon Technologies",
+  "sector": "ספקי כוח",
+  "url": "https://www.comeet.com/jobs/enercon/A4.00D",
+  "type": "discover",
+  "color": "#c2410c"
+ },
+ {
+  "id": "aitech",
+  "name": "Aitech Systems",
+  "sector": "כרטיסים ומחשוב מוקשח",
+  "url": "https://www.comeet.com/jobs/aitechsystems/88.004",
+  "type": "discover",
+  "color": "#1f6f8b"
+ },
+ {
+  "id": "commit",
+  "name": "CommIT",
+  "sector": "שירותי הנדסה, חומרה ואינטגרציה",
+  "url": "https://www.comeet.com/jobs/comm-it/76.008",
+  "type": "discover",
+  "color": "#5b6ee1"
+ },
+ {
+  "id": "isi",
+  "name": "ISI (ImageSat)",
+  "sector": "תקשורת לוויינית וחלל",
+  "url": "https://www.comeet.com/jobs/isi/86.000",
+  "type": "discover",
+  "color": "#24406e"
+ },
+ {
+  "id": "uppro",
+  "name": "U.P.PRO",
+  "sector": "אופטיקה וייצור אלקטרוני",
+  "url": "https://www.comeet.com/jobs/uppro/18.003",
+  "type": "discover",
+  "color": "#7a5c2e"
+ },
+ {
+  "id": "flooptics",
+  "name": "Flo Optics",
+  "sector": "אופטיקה וייצור אלקטרוני",
+  "url": "https://www.comeet.com/jobs/flo_optics/EA.00E",
+  "type": "discover",
+  "color": "#2a7f9e"
+ },
+ {
+  "id": "orcaai",
+  "name": "Orca AI",
+  "sector": "ראייה ממוחשבת וחיישנים",
+  "url": "https://www.comeet.com/jobs/Orca-AI/86.003",
+  "type": "discover",
+  "color": "#0f4c5c"
+ },
+ {
+  "id": "bluewhite",
+  "name": "Bluewhite",
+  "sector": "רובוטיקה ובקרה",
+  "url": "https://www.comeet.com/jobs/bluewhite/D5.00D",
+  "type": "discover",
+  "color": "#2563eb"
+ },
+ {
+  "id": "beewise",
+  "name": "Beewise",
+  "sector": "רובוטיקה ובקרה",
+  "url": "https://www.comeet.com/jobs/beewise/0B.001",
+  "type": "discover",
+  "color": "#d99a00"
+ },
+ {
+  "id": "nextvision",
+  "name": "NextVision",
+  "sector": "אלקטרואופטיקה",
+  "url": "https://nextvision-sys.com/careers/",
+  "type": "discover",
+  "color": "#1b3a57"
  }
 ]

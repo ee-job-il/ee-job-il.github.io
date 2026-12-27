@@ -12,15 +12,34 @@ import worker from '../worker/src/index.js';
 // Cloudflare KV stand-in with a delay, so simultaneous requests really overlap.
 function fakeEnv() {
   const kv = new Map(), wait = () => new Promise(r => setTimeout(r, 2));
-  return {kv, SEND_TOKEN: 'secret', SUBS: {
+  return {kv, SUBS: {
     get: async (k, type) => { await wait(); const v = kv.get(k); return v === undefined ? null : type === 'json' ? JSON.parse(v) : v; },
     put: async (k, v) => { await wait(); kv.set(k, v); }, delete: async k => { await wait(); kv.delete(k); },
     list: async ({prefix}) => { await wait(); return {keys: [...kv.keys()].filter(k => k.startsWith(prefix)).map(name => ({name})), list_complete: true}; },
   }};
 }
-const post = (env, path, body) => worker.fetch(new Request('https://w' + path, {method: 'POST', body: JSON.stringify(body)}), env);
-const admin = async env => (await (await worker.fetch(new Request('https://w/admin/subs', {headers: {Authorization: 'Bearer secret'}}), env)).json()).subs;
-const device = (n, groups = ['entry']) => ({subscription: {endpoint: 'https://push.example/' + n, keys: {p256dh: 'a', auth: 'b'}}, groups});
+// Stand-ins for the push services and for GitHub's public keys; nothing leaves the machine.
+const b64u = data => Buffer.from(data).toString('base64url');
+const RSA = {name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'};
+const github = await crypto.subtle.generateKey(RSA, true, ['sign', 'verify']), stranger = await crypto.subtle.generateKey(RSA, true, ['sign', 'verify']);
+const realFetch = globalThis.fetch, welcomed = [];
+let pushReply = 201;
+globalThis.fetch = async (url, options) => {
+  if (String(url) === 'https://token.actions.githubusercontent.com/.well-known/jwks') return Response.json({keys: [{...await crypto.subtle.exportKey('jwk', github.publicKey), kid: 'k1'}]});
+  if (/googleapis|mozilla|apple/.test(String(url))) { welcomed.push(String(url)); if (pushReply === 'down') throw new TypeError('fetch failed'); return new Response(null, {status: pushReply}); }
+  return realFetch(url, options);
+};
+const SCAN = {iss: 'https://token.actions.githubusercontent.com', aud: 'eejobil-push', repository: 'ee-job-il/ee-job-il.github.io', ref: 'refs/heads/main', workflow_ref: 'ee-job-il/ee-job-il.github.io/.github/workflows/scan.yml@refs/heads/main'};
+async function identity(claims = {}, key = github.privateKey, header = {alg: 'RS256', kid: 'k1'}) {
+  const now = Math.floor(Date.now() / 1000), text = b64u(JSON.stringify(header)) + '.' + b64u(JSON.stringify({...SCAN, nbf: now - 10, exp: now + 300, ...claims}));
+  return text + '.' + b64u(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, Buffer.from(text)));
+}
+const post = (env, path, body, ip = '192.0.2.1') => worker.fetch(new Request('https://w' + path, {method: 'POST', headers: {'CF-Connecting-IP': ip}, body: JSON.stringify(body)}), env);
+const list = async (env, token) => worker.fetch(new Request('https://w/admin/subs', {headers: {Authorization: 'Bearer ' + token}}), env);
+const pair = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, true, ['deriveBits']);
+const KEYS = {p256dh: b64u(await crypto.subtle.exportKey('raw', pair.publicKey)), auth: b64u(new Uint8Array(16))};
+const admin = async env => (await (await list(env, await identity())).json()).subs;
+const device = (n, groups = ['entry']) => ({subscription: {endpoint: 'https://fcm.googleapis.com/fcm/send/' + n, keys: KEYS}, groups});
 
 test('devices that subscribe at the same moment are all kept, each with its own levels', async () => {
   const env = fakeEnv(), levels = ['student', 'threePlus', 'entry', 'oneTwo', 'all'];
@@ -31,9 +50,9 @@ test('devices from the old single list are moved, work meanwhile, and can unsubs
   const env = fakeEnv(), old = fakeEnv();
   for (const n of [1, 2]) await post(old, '/subscribe', device(n, ['student']));
   env.kv.set('subs', JSON.stringify(await admin(old)));
-  const status = async n => (await (await post(env, '/status', {endpoint: 'https://push.example/' + n})).json());
+  const status = async n => (await (await post(env, '/status', {endpoint: 'https://fcm.googleapis.com/fcm/send/' + n})).json());
   assert.deepEqual((await status(1)).groups, ['student']);
-  await post(env, '/unsubscribe', {endpoint: 'https://push.example/1'});
+  await post(env, '/unsubscribe', {endpoint: 'https://fcm.googleapis.com/fcm/send/1'});
   assert.equal(Object.keys(await admin(env)).length, 1);
   assert.equal(Object.keys(await admin(env)).length, 1);
   assert.equal(env.kv.has('subs'), false);
@@ -47,6 +66,40 @@ test('wrong admin codes sent all at once are locked after five; the scanner list
   assert.equal(replies.filter(r => r.status === 403).length, 5);
   assert.equal(replies.filter(r => r.status === 429).length, 25);
   assert.equal((await worker.fetch(new Request('https://w/admin/subs'), env)).status, 401);
+});
+test('made-up devices are refused and store nothing; a push service that is down does not block anyone', async () => {
+  const env = fakeEnv(), sub = (endpoint, keys = KEYS) => ({subscription: {endpoint, keys}, groups: ['entry']});
+  const stored = () => [...env.kv.keys()].filter(k => k.startsWith('sub:')).length;
+  for (const bad of [sub('https://example.com/1'), sub('https://fcm.googleapis.com.example.com/1'), sub('http://fcm.googleapis.com/1'), sub('https://fcm.googleapis.com:8080/1'), sub('https://fcm.googleapis.com/1', {p256dh: 'a', auth: 'b'})]) assert.equal((await post(env, '/subscribe', bad)).status, 400);
+  try {
+    for (const status of [400, 401, 403, 404, 410]) { pushReply = status; assert.equal((await post(env, '/subscribe', device('gone'))).status, 400); }
+    assert.equal(stored(), 0);
+    pushReply = 'down'; assert.equal((await post(env, '/subscribe', device('a'))).status, 200);
+    pushReply = 503; assert.equal((await post(env, '/subscribe', device('b'))).status, 200);
+    assert.equal(stored(), 2);
+  } finally { pushReply = 201; }
+});
+test('a device is welcomed once, and changing its choice later sends nothing', async () => {
+  const env = fakeEnv(), before = welcomed.length;
+  for (const groups of [['entry'], ['student'], ['all']]) assert.equal((await post(env, '/subscribe', device('same', groups))).status, 200);
+  assert.equal(welcomed.length - before, 1);
+});
+test('one connection can add only so many new devices a day; others, and devices already signed up, are not affected', async () => {
+  const env = fakeEnv();
+  for (let n = 0; n < 30; n++) assert.equal((await post(env, '/subscribe', device('d' + n))).status, 200);
+  assert.equal((await post(env, '/subscribe', device('d30'))).status, 429);
+  assert.equal((await post(env, '/subscribe', device('d0', ['all']))).status, 200);
+  assert.equal((await post(env, '/subscribe', device('d31'), '198.51.100.7')).status, 200);
+  assert.equal([...env.kv.keys()].some(k => k.includes('192.0.2.1')), false);
+  env.SIGNUPS = {limit: async () => ({success: false})};
+  assert.equal((await post(env, '/subscribe', device('d32'), '198.51.100.8')).status, 429);
+});
+test('only the scan of this repository, from its main branch, reads the list of devices', async () => {
+  const env = fakeEnv(), past = Math.floor(Date.now() / 1000) - 3600;
+  assert.equal((await list(env, await identity())).status, 200);
+  const unsigned = (await identity({}, github.privateKey, {alg: 'none', kid: 'k1'})).replace(/[^.]+$/, '');
+  for (const token of ['', 'secret', unsigned, await identity({}, stranger.privateKey), await identity({exp: past}), await identity({aud: 'other'}), await identity({repository: 'someone/fork'}),
+    await identity({ref: 'refs/pull/9/merge'}), await identity({workflow_ref: SCAN.workflow_ref.replace('scan.yml', 'other.yml')})]) assert.equal((await list(env, token)).status, 401);
 });
 test('each device gets only the levels it chose', () => {
   const student = {t: 'a', c: 'x', g: ['student'], cat: ['FPGA']}, senior = {t: 'b', c: 'x', g: ['threePlus'], cat: ['FPGA']};
@@ -85,10 +138,11 @@ test('alerts wait for the next run when the alerts server is down, and are not r
   writeFileSync(join(state, 'sources.json'), JSON.stringify({apple: {state: 'ok', lastSuccessAt: now, lastCompleteAt: now}}));
   writeFileSync(join(state, 'notify-pending.json'), '["apple:1"]');
   let up = false;
-  const server = createServer((q, r) => { r.writeHead(up ? 200 : 500); r.end(JSON.stringify({vapid: {}, subs: {}})); });
+  const server = createServer((q, r) => { const identity = q.url.startsWith('/identity'); r.writeHead(up || identity ? 200 : 500); r.end(JSON.stringify(identity ? {value: 'x'} : {vapid: {}, subs: {}})); });
   await new Promise(r => server.listen(0, r));
+  const address = 'http://127.0.0.1:' + server.address().port;
   const scan = () => new Promise(done => spawn(process.execPath, ['scraper/run.mjs', '--state', state, '--site', site, '--only', 'none', '--notify'],
-    {cwd: new URL('..', import.meta.url), env: {...process.env, CF_TOKEN: 'x', PUSH_URL: 'http://127.0.0.1:' + server.address().port}}).on('close', done));
+    {cwd: new URL('..', import.meta.url), env: {...process.env, ACTIONS_ID_TOKEN_REQUEST_URL: address + '/identity?v=1', ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'x', PUSH_URL: address}}).on('close', done));
   const pending = () => JSON.parse(readFileSync(join(state, 'notify-pending.json'), 'utf8'));
   try {
     assert.equal(await scan(), 0);
