@@ -32,6 +32,7 @@ function daily(days) {
     cols.append(b);
   }
   const axis = el('div', 'st-axis', el('span', '', date(days[0].day)), el('span', '', days.length > 1 ? date(days.at(-1).day) : '')); axis.dir = 'ltr';
+  for (const part of [cols, axis]) part.style.maxWidth = Math.max(80, days.length * 28) + 'px';
   return el('div', '', read, cols, axis);
 }
 
