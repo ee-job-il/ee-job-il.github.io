@@ -1,4 +1,5 @@
 import './admin-nav.js';
+import {countOpen, countVisit} from './count.js';
 import {loadData} from './data-source.js';
 import {REGIONS, haystack, queryTest} from './search.js';
 // All text is inserted with textContent; nothing from the data is parsed as HTML.
@@ -61,7 +62,7 @@ function writeState() {
   history.replaceState(null, '', p.toString() ? '#' + p : location.pathname);
   const keep = new URLSearchParams();
   for (const k of ['exp', 'cat', 'reg']) if (p.has(k)) keep.set(k, p.get(k));
-  localStorage.setItem('filters', keep.toString());
+  if (localStorage.getItem('filters') !== keep.toString()) { localStorage.setItem('filters', keep.toString()); countVisit(); }
 }
 
 // every filter except experience; the tiles show counts for the other filters
@@ -148,7 +149,7 @@ function card(j) {
   if (opened.has(j.id)) markOpened();
   const onOpen = () => {
     if (opened.has(j.id) || document.body.classList.contains('compact') && !n.classList.contains('open') && matchMedia('(max-width:700px)').matches) return;
-    opened.add(j.id); markOpened();
+    opened.add(j.id); markOpened(); countOpen(j.id);
     const ids = new Set(jobs.map(x => x.id));
     localStorage.setItem('opened', JSON.stringify([...opened].filter(id => ids.has(id))));
   };

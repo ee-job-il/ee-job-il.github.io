@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="description" content="משרות הנדסת חשמל, אלקטרוניקה וחומרה בישראל, ישירות מאתרי הקריירה של החברות. מתעדכן אוטומטית.">
-<title>יומן התראות למנהל</title>
+<title>נתוני שימוש ויומן התראות למנהל</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
@@ -19,14 +19,18 @@
 <body>
 <header class="top"><div class="wrap hero"><div>
   <p class="kicker"><img src="logo.svg?v=2" alt="" class="klogo"> עמוד מנהל</p>
-  <h1>יומן התראות</h1>
-  <p class="sub">כל התראה על תקלה בסריקה נשמרת כאן ל-30 יום, החדשה למעלה.</p>
+  <h1>נתוני האתר</h1>
+  <p class="sub">כמה אנשים משתמשים באתר ובהתראות, ומתחת יומן התקלות של הסריקה.</p>
   </div><nav><a href="index.html">משרות</a><a href="alerts.html">התראות</a><a href="sources.html">מצב החיבורים</a><a href="about.html">איך זה עובד</a></nav>
 </div></header>
 <main class="wrap">
+  <div id="stats"><p>טוען…</p></div>
+  <h2 id="log-title">יומן תקלות</h2>
+  <p class="muted">כל התראה על תקלה בסריקה נשמרת כאן ל-30 יום, החדשה למעלה.</p>
   <details class="alog-now"><summary id="now">טוען…</summary><ul id="nowlist" class="alog-lines"></ul></details>
   <div id="log"><p>טוען…</p></div>
 </main>
 <script type="module" src="admin.js"></script>
+<script type="module" src="admin-stats.js"></script>
 </body>
 </html>

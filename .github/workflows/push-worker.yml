@@ -35,7 +35,7 @@ jobs:
             id=$(curl -sf -X POST -H "$auth" -H "Content-Type: application/json" -d '{"title":"eejobil-push-subs"}' "$api/storage/kv/namespaces" | jq -r .result.id)
           fi
           [ -n "$id" ] && [ "$id" != null ] || { echo "::error::Could not create the KV storage"; exit 1; }
-          printf 'name = "eejobil-push"\nmain = "src/index.js"\ncompatibility_date = "2026-12-01"\nworkers_dev = true\n\n[[kv_namespaces]]\nbinding = "SUBS"\nid = "%s"\n\n[[ratelimits]]\nname = "SIGNUPS"\nnamespace_id = "1001"\nsimple = { limit = 5, period = 60 }\n' "$id" > worker/wrangler.toml
+          printf 'name = "eejobil-push"\nmain = "src/index.js"\ncompatibility_date = "2026-12-01"\nworkers_dev = true\n\n[[kv_namespaces]]\nbinding = "SUBS"\nid = "%s"\n\n[[ratelimits]]\nname = "SIGNUPS"\nnamespace_id = "1001"\nsimple = { limit = 5, period = 60 }\n\n[[durable_objects.bindings]]\nname = "STATS"\nclass_name = "Stats"\n\n[[migrations]]\ntag = "v1"\nnew_sqlite_classes = ["Stats"]\n' "$id" > worker/wrangler.toml
       - name: Deploy
         working-directory: worker
         run: |
