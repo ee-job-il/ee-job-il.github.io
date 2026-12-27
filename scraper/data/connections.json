@@ -713,9 +713,8 @@
   "completeListing": true
  },
  "newphotonics": {
-  "kind": "directory",
-  "url": "https://newphotonics.com/",
-  "message": "עמוד החברה הרשמי מפנה למשרות בלינקדאין בלבד. לא זוהה לוח מעסיק ציבורי לאיסוף אוטומטי."
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/newphotonics/89.000"
  },
  "eltek": {
   "kind": "directory",
@@ -830,5 +829,63 @@
   "contentSelector": ".abstract",
   "verifiedLocation": "מגדל העמק, ישראל",
   "completeListing": true
+ },
+ "rada": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/rada/73.009"
+ },
+ "kela": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/kelatechnologies/2A.007"
+ },
+ "enercon": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/enercon/A4.00D"
+ },
+ "aitech": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/aitechsystems/88.004"
+ },
+ "commit": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/comm-it/76.008"
+ },
+ "isi": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/isi/86.000"
+ },
+ "uppro": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/uppro/18.003"
+ },
+ "flooptics": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/flo_optics/EA.00E"
+ },
+ "orcaai": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/Orca-AI/86.003"
+ },
+ "bluewhite": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/bluewhite/D5.00D"
+ },
+ "beewise": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/beewise/0B.001"
+ },
+ "nextvision": {
+  "kind": "html",
+  "url": "https://nextvision-sys.com/careers/",
+  "inline": true,
+  "cardSelector": "details.e-n-accordion-item",
+  "titleSelector": ".e-n-accordion-item-title-text",
+  "contentSelector": ".jet-listing-dynamic-field > .jet-listing-dynamic-field__inline-wrap > div.jet-listing-dynamic-field__content",
+  "verifiedLocation": "Ra'anana, Israel",
+  "completeListing": true
+ },
+ "foresight": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/foresightauto/13.000"
  }
 }

@@ -14,7 +14,7 @@ import {join, resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {sources, scanSource} from './lib/sources.mjs';
 import {withCollectionBudget} from './lib/collection-budget.mjs';
-import {classify, experienceGroups, experienceLabel} from './lib/matching.mjs';
+import {jobExcerpt, classify, experienceGroups, experienceLabel} from './lib/matching.mjs';
 import {preservePublication, publicationTime} from './lib/job-dates.mjs';
 import {collectionPolicy, deferredCollection, failureKind} from './lib/source-policy.mjs';
 import {locationWithCity, englishLocation} from './lib/city.mjs';
@@ -292,7 +292,7 @@ const publicJobs = listed.map(j => {
     e: (j.classificationEvidence || j.evidence || []).slice(0, 3).map(x => clip(x, 300)),
     cat: j.fields || [],
     st: now - last > 12 * 3600000 ? 'stale' : 'fresh',
-    d: clip((j.requirements || j.description || '').replace(/\s+/g, ' '), 600),
+    d: clip(jobExcerpt(j).replace(/\s+/g, ' ').trim(), 600),
     sector: s.sector || '',
   };
 });
@@ -371,6 +371,8 @@ if (args.notify) {
   if (prevJobs.size) for (const j of publicJobs) {
     // A recent job that only now became readable, or moved to another level, is news for the levels it gained.
     if (now - Date.parse(j.f) >= 3 * DAY || oldPost(j)) continue;
+    // The first successful scan of a newly added company finds all its open jobs at once: they are on the site, but they are not news.
+    if (j.f === nowIso && !prevSources[j.c]?.lastSuccessAt) continue;
     const old = prevJobs.get(j.id);
     const news = newsFor(j, old && j.f !== nowIso ? {listed: wasListed.has(j.id), g: experienceGroups(old)} : null);
     if (news === null && old && j.f !== nowIso && old.status === 'open' && old.fit !== 'irrelevant') continue; // only its listing lapsed for a while
