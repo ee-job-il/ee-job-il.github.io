@@ -1,11 +1,16 @@
 // Job alerts from the site itself (Web Push): the Cloudflare Worker keeps the subscribed devices,
 // this sends the notifications. Each device chose experience levels and optionally fields.
-import {createHash} from 'node:crypto';
 import {buildPushPayload} from '@block65/webcrypto-web-push';
 
 export const PUSH_URL = process.env.PUSH_URL || 'https://eejobil-push.ahr795613.workers.dev';
 const MAX_PER_DEVICE = 8;
-export const sendToken = cfToken => createHash('sha256').update('eejobil-push:' + cfToken).digest('base64url');
+// The scan holds no password: GitHub gives each run a short-lived identity token that the worker checks.
+async function scanIdentity(env = process.env) {
+  if (!env.ACTIONS_ID_TOKEN_REQUEST_URL) throw new Error('this run has no GitHub identity (id-token permission)');
+  const r = await fetch(env.ACTIONS_ID_TOKEN_REQUEST_URL + '&audience=eejobil-push', {headers: {'Authorization': 'Bearer ' + env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}, signal: AbortSignal.timeout(20000)});
+  if (!r.ok) throw new Error('GitHub identity HTTP ' + r.status);
+  return (await r.json()).value;
+}
 
 // "Experience required, years not stated" (unspecified) has no box of its own; it goes to "3 years and up".
 export function matches(sub, job) {
@@ -16,7 +21,8 @@ export function matches(sub, job) {
   return levelOk && catOk;
 }
 
-async function api(path, token, body) {
+async function api(path, body) {
+  const token = await scanIdentity();
   const r = await fetch(PUSH_URL + path, {method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(20000),
     headers: {'Authorization': 'Bearer ' + token, ...(body ? {'Content-Type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
   if (!r.ok) throw new Error('push worker HTTP ' + r.status);
@@ -26,10 +32,9 @@ async function api(path, token, body) {
 // messagesFor(sub) returns the notifications for one device: [{title, body, url}].
 // Messages that could not be delivered come back in `undelivered`; pass them as `retry` on the next run.
 // Throws if the list of devices can't be read, so the caller keeps everything for the next run.
-export async function pushAll(cfToken, messagesFor, {retry = [], now = Date.now(), timeLimitMs = 180000} = {}) {
-  if (!cfToken) return {skipped: 'no token', undelivered: retry};
-  const token = sendToken(cfToken);
-  const {vapid, subs} = await api('/admin/subs', token);
+export async function pushAll(messagesFor, {retry = [], now = Date.now(), timeLimitMs = 180000} = {}) {
+  if (!process.env.GITHUB_ACTIONS && !process.env.ACTIONS_ID_TOKEN_REQUEST_URL) return {skipped: 'not a GitHub run', undelivered: retry};
+  const {vapid, subs} = await api('/admin/subs');
   const started = Date.now(), dead = [], undelivered = [];
   let sent = 0, failed = 0;
   const waiting = new Map();
@@ -52,7 +57,7 @@ export async function pushAll(cfToken, messagesFor, {retry = [], now = Date.now(
     }
   }
   await Promise.all(Array.from({length: 10}, worker));
-  if (dead.length) await api('/admin/remove', token, {ids: dead}).catch(() => {});
+  if (dead.length) await api('/admin/remove', {ids: dead}).catch(() => {});
   return {devices: Object.keys(subs || {}).length, sent, failed, removed: dead.length, undelivered};
 }
 const RETRY_FOR_MS = 6 * 3600000;

@@ -35,14 +35,14 @@ jobs:
             id=$(curl -sf -X POST -H "$auth" -H "Content-Type: application/json" -d '{"title":"eejobil-push-subs"}' "$api/storage/kv/namespaces" | jq -r .result.id)
           fi
           [ -n "$id" ] && [ "$id" != null ] || { echo "::error::Could not create the KV storage"; exit 1; }
-          printf 'name = "eejobil-push"\nmain = "src/index.js"\ncompatibility_date = "2026-12-01"\nworkers_dev = true\n\n[[kv_namespaces]]\nbinding = "SUBS"\nid = "%s"\n' "$id" > worker/wrangler.toml
+          printf 'name = "eejobil-push"\nmain = "src/index.js"\ncompatibility_date = "2026-12-01"\nworkers_dev = true\n\n[[kv_namespaces]]\nbinding = "SUBS"\nid = "%s"\n\n[[ratelimits]]\nname = "SIGNUPS"\nnamespace_id = "1001"\nsimple = { limit = 5, period = 60 }\n' "$id" > worker/wrangler.toml
       - name: Deploy
         working-directory: worker
         run: |
           npm install --no-audit --no-fund --ignore-scripts
           npx --yes wrangler@4.174.0 deploy
-          # The scanner proves itself with a token derived from the same Cloudflare secret, so no extra secret is needed.
-          node -e 'process.stdout.write(require("crypto").createHash("sha256").update("eejobil-push:"+process.env.CLOUDFLARE_API_TOKEN).digest("base64url"))' | npx --yes wrangler@4.174.0 secret put SEND_TOKEN
+          # The scanner used to prove itself with this secret; it now uses its GitHub identity (src/github.js).
+          if npx --yes wrangler@4.174.0 secret list | grep -q SEND_TOKEN; then echo y | npx --yes wrangler@4.174.0 secret delete SEND_TOKEN; fi
       - name: Show the address
         run: |
           sub=$(curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r .result.subdomain)

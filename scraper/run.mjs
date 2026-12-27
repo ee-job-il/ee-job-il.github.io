@@ -400,7 +400,7 @@ if (args.notify) {
   let delivered = true;
   if (!quietNow() && (ready.length || health.length || weeklyDue || retry.length)) {
     try {
-      const result = await pushAll(process.env.CF_TOKEN, sub => {
+      const result = await pushAll(sub => {
         const out = jobMessages(sub, ready, companyName);
         if (sub.admin && health.length) out.push({title: 'מצב הסריקה', body: health.slice(0, 12).join('\n'), url: 'https://ee-job-il.github.io/admin.html'});
         if (weeklyDue) {
