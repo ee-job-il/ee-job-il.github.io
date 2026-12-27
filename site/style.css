@@ -251,5 +251,5 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,150,200,.16
 .st-name{overflow-wrap:anywhere;font-size:.92rem;text-align:right}.st-track{display:block;height:14px}.st-track i{display:block;height:100%;min-width:0;background:#3987e5;border-start-end-radius:4px;border-end-end-radius:4px}
 .st-read{margin:0 0 8px;font-weight:700}.st-cols{display:flex;align-items:stretch;gap:2px;height:140px;border-bottom:1px solid var(--line)}
 .st-cols button{flex:1;min-width:0;padding:0;border:0;border-radius:0;background:none;display:flex;align-items:flex-end;cursor:pointer}.st-cols i{display:block;width:100%;background:#3987e5;border-radius:4px 4px 0 0}.st-cols button:hover i,.st-cols button:focus-visible i{background:#86b6ef}
-.st-axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem;margin-top:4px}.st-code{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.st-axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem;margin-top:4px}.st-code{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.st-code[hidden]{display:none}
 @media (max-width:500px){.st-tiles{grid-template-columns:1fr 1fr}.st-bars li{grid-template-columns:minmax(0,8.5rem) 1fr 2.2rem}}
