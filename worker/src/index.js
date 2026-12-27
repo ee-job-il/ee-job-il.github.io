@@ -4,6 +4,8 @@
 // Each device has its own KV key (sub:<id>), so people who subscribe at the same moment never overwrite each other.
 // Devices saved in the older single "subs" key are moved over the next time the scanner reads the list.
 import {buildPushPayload} from '@block65/webcrypto-web-push';
+import {statsRoute} from './stats.js';
+export {Stats} from './stats.js';
 
 const ORIGIN = 'https://ee-job-il.github.io';
 const GROUPS = ['student', 'entry', 'oneTwo', 'threePlus', 'all'];
@@ -118,6 +120,10 @@ export default {
         const r = await fetch(sub.subscription.endpoint, payload);
         return json({ok: r.ok, status: r.status});
       }
+
+      // Usage numbers for the admin page.
+      const stats = await statsRoute(url.pathname, request, env, {origin: ORIGIN, sha256, allSubs});
+      if (stats) return json(...stats);
 
       // Scanner only.
       if (url.pathname.startsWith('/admin/')) {

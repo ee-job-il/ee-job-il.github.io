@@ -96,3 +96,56 @@ test('every page fits a small phone and loads without errors', async () => {
     await page.context().close();
   }
 });
+// Opens a page with the usage counter on (it ignores automatic browsers) and records what it sends.
+async function counted(path, storage, reply = () => ({json: {ok: true}}), options = {}) {
+  const context = await browser.newContext(options), page = await context.newPage(), sent = [], errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await context.route(/raw\.githubusercontent\.com/, r => r.abort());
+  await context.route(/example\.com/, r => r.fulfill({body: 'ad'}));
+  await context.route(/workers\.dev/, r => {
+    const q = r.request(), headers = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type'};
+    if (q.method() === 'OPTIONS') return r.fulfill({headers});
+    if (q.method() === 'POST') sent.push([new URL(q.url()).pathname, q.postDataJSON()]);
+    return r.fulfill({headers, ...reply(q.postDataJSON())});
+  });
+  await context.addInitScript(s => { Object.defineProperty(Navigator.prototype, 'webdriver', {get: () => false}); if (!localStorage.set) { localStorage.set = '1'; for (const k in s) localStorage.setItem(k, s[k]); } }, storage);
+  await page.goto(url + path);
+  return {page, sent, errors};
+}
+test('a visitor is reported once a day with one number, and an opened job once', async () => {
+  const {page, sent, errors} = await counted('#j=' + code('nvidia:1'), {onboarded: '1', filters: 'exp=student'}, undefined, {viewport: {width: 1000, height: 800}});
+  await page.waitForTimeout(3600);
+  assert.equal(sent.length, 1);
+  assert.deepEqual({...sent[0][1], v: 0}, {v: 0, level: 'student', kind: 'computer', source: 'shared-job'});
+  await page.goto(url + 'about.html');
+  await page.waitForTimeout(3600);
+  assert.equal(sent.length, 1);
+  await page.goto(url);
+  for (let i = 0; i < 2; i++) { await page.click('.title'); await page.waitForTimeout(400); }
+  assert.deepEqual(sent.filter(s => s[0] === '/open').map(s => s[1].job), ['nvidia:1']);
+  assert.equal(new Set(sent.map(s => s[1].v)).size, 1);
+  assert.deepEqual(errors, []);
+});
+test('the admin device is not counted', async () => {
+  const {page, sent} = await counted('about.html', {isAdmin: '1'});
+  await page.waitForTimeout(3600);
+  assert.deepEqual(sent.filter(s => ['/visit', '/open'].includes(s[0])), []);
+});
+const NUMBERS = {since: '2026-12-26', today: 3, week: 5, month: 5, total: 5, returning: 2, openers: 4, daily: [{day: '2026-12-26', n: 4}, {day: '2026-12-27', n: 3}],
+  levels: {student: 3, none: 2}, kinds: {phone: 4, computer: 1}, sources: {direct: 5}, jobs: [{job: 'nvidia:1', n: 3}, {job: 'gone:9', n: 2}], companies: [{company: 'nvidia', n: 3}],
+  alerts: {total: 7, admins: 1, several: 2, levels: {student: 4, entry: 3, oneTwo: 1, threePlus: 1, all: 0}, allFields: 6, fields: {FPGA: 1}}};
+test('the admin page asks for the code once and then shows the numbers', async () => {
+  const {page, errors} = await counted('admin.html', {}, b => b?.adminPin === '1234' ? {json: {...NUMBERS, adminToken: 'key'}} : b?.adminToken === 'key' ? {json: NUMBERS} : {status: 403, json: {}}, {viewport: {width: 320, height: 640}});
+  await page.fill('#stats input', 'bad'); await page.press('#stats input', 'Enter');
+  await page.waitForSelector('text=קוד המנהל שגוי');
+  await page.fill('#stats input', '1234'); await page.click('#stats .primary');
+  await page.waitForSelector('.st-tiles');
+  await page.reload();
+  await page.waitForSelector('.st-tiles');
+  const text = await page.textContent('#stats');
+  assert.match(text, /סטודנטים4/);
+  assert.match(text, /FPGA Student · NVIDIA3/);
+  assert.doesNotMatch(text, /gone|undefined|NaN/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+  assert.deepEqual(errors, []);
+});

@@ -6,14 +6,14 @@ export function addAdminLink() {
   const nav = document.querySelector('header.top nav');
   if (!nav || link || localStorage.getItem('isAdmin') !== '1') return;
   link = document.createElement('a');
-  link.href = 'admin.html'; link.className = 'admin-link'; link.textContent = '🛡️ מנהל · יומן תקלות';
+  link.href = 'admin.html'; link.className = 'admin-link'; link.textContent = '🛡️ מנהל · נתונים ותקלות';
   if (location.pathname.endsWith('/admin.html')) link.setAttribute('aria-current', 'page');
   nav.append(link);
 }
 function setState(ok) {
   if (!link) return;
   link.classList.toggle('ok', ok); link.classList.toggle('off', !ok);
-  link.textContent = ok ? '🛡️ מנהל ✓ · יומן תקלות' : '⚠️ מנהל: התראות כבויות';
+  link.textContent = ok ? '🛡️ מנהל ✓ · נתונים ותקלות' : '⚠️ מנהל: התראות כבויות';
   link.title = ok ? 'המכשיר הזה מקבל התראות מנהל' : 'המכשיר הזה לא מקבל כרגע התראות מנהל. לחצו להפעלה מחדש.';
   if (!ok) link.href = 'alerts.html#admin';
 }

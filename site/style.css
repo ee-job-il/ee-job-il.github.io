@@ -242,3 +242,14 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,150,200,.16
 @media (max-width:700px){.compact .card:not(.open) .loc::after{order:-1;margin-inline-start:0;margin-inline-end:auto}}
 /* Phone: lower number boxes */
 @media (max-width:700px){.hstats{gap:8px}.hstats button{padding:6px 4px;border-radius:12px}.hstats b{font-size:1.05rem}.hstats span{font-size:.7rem;display:block}}
+
+/* admin usage numbers */
+#stats h2,#log-title{margin:26px 0 8px}#stats h3{margin:0 0 6px;font-size:1rem}#stats p.muted{margin:0 0 10px}
+.st-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 12px}
+.st-tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;gap:2px}.st-tile span,.st-tile small{color:var(--muted);font-size:.88rem}.st-tile b{font-size:1.8rem;line-height:1.2}.st-tile small:empty{display:none}
+.st-bars{list-style:none;margin:0;padding:0;display:grid;gap:10px}.st-bars li{display:grid;grid-template-columns:minmax(0,11rem) 1fr 3rem;gap:10px;align-items:center}
+.st-name{overflow-wrap:anywhere;font-size:.92rem;text-align:start}.st-track{display:block;height:14px}.st-track i{display:block;height:100%;min-width:0;background:#3987e5;border-start-end-radius:4px;border-end-end-radius:4px}
+.st-read{margin:0 0 8px;font-weight:700}.st-cols{display:flex;align-items:stretch;gap:2px;height:140px;border-bottom:1px solid var(--line)}
+.st-cols button{flex:1;max-width:26px;min-width:0;padding:0;border:0;border-radius:0;background:none;display:flex;align-items:flex-end;cursor:pointer}.st-cols i{display:block;width:100%;background:#3987e5;border-radius:4px 4px 0 0}.st-cols button:hover i,.st-cols button:focus-visible i{background:#86b6ef}
+.st-axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem;margin-top:4px}.st-code{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+@media (max-width:500px){.st-tiles{grid-template-columns:1fr 1fr}.st-bars li{grid-template-columns:minmax(0,8.5rem) 1fr 2.2rem}}
