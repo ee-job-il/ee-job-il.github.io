@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write   # only to save scan state on the "data" branch
+      id-token: write   # proves to the alerts service that this is the scan; no password is stored
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -46,8 +47,6 @@ jobs:
             test -s state/jobs.json && test -s state/sources.json
           else echo "could not reach the saved state; stopping without scanning"; exit 1; fi
       - name: Scan employer career sites
-        env:
-          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scraper/run.mjs --state state --site site --budget-min 12 --notify
       - name: Save state to the data branch
         env:
