@@ -36,6 +36,11 @@ function daily(days) {
   return el('div', '', read, cols, axis);
 }
 
+// The latest devices, one line each, so it is clear what the totals are made of.
+const regions = new Intl.DisplayNames(['he'], {type: 'region'}), time = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit'});
+const country = c => { try { return c === '??' || c === 'T1' || c === 'XX' ? 'מדינה לא ידועה' : regions.of(c); } catch { return c; } };
+const visitor = d => el('li', '', [d.seen ? `${date(d.last)} ${time.format(new Date(d.seen))}` : date(d.last), d.country ? country(d.country) : 'לא נבדק, לא נספר', KINDS[d.kind], SOURCES[d.source], LEVELS[d.level || 'none'], d.days > 1 && `${he(d.days)} ימי ביקור`, d.opened && `משרות שנפתחו: ${he(d.opened)}`].filter(Boolean).join(' · '));
+
 async function show(s) {
   const [jobs, sources, meta] = await Promise.all(['jobs', 'sources', 'meta'].map(n => loadData(n).catch(() => null)));
   const company = new Map((sources || []).map(x => [x.id, x.name])), title = new Map((jobs || []).map(j => [j.id, j.t]));
@@ -45,8 +50,10 @@ async function show(s) {
     el('h2', '', 'מבקרים באתר'),
     el('p', 'muted', s.since ? `נספר מאז ${date(s.since)}. כל מכשיר נספר פעם אחת, גם אם נכנס הרבה פעמים.` : 'הספירה התחילה, ועוד לא נרשמו מבקרים.'),
     el('div', 'st-tiles', tile('היום', s.today), tile('7 ימים', s.week), tile('30 ימים', s.month), tile('סך הכול', s.total)),
+    ...(s.unchecked ? [el('p', 'muted', `עוד ${he(s.unchecked)} מכשירים נרשמו לפני 28.12, כשעוד לא בדקנו שמדובר באדם ולא ברובוט. הם לא נכללים במספרים, ומי מהם שיחזור לאתר יתווסף.`)] : []),
+    ...(s.recent?.length ? [el('details', 'alog-now', el('summary', '', 'המכשירים האחרונים, אחד אחד'), el('ul', 'alog-lines', ...s.recent.map(visitor)))] : []),
     ...(s.daily.length ? [section('מבקרים בכל יום', '', daily(s.daily))] : []),
-    section('מה עשו ב-30 הימים האחרונים', '', el('ul', 'alog-lines', el('li', '', `חזרו לאתר ביותר מיום אחד: ${he(s.returning)}${share(s.returning)}`), el('li', '', `פתחו לפחות משרה אחת: ${he(s.openers)}${share(s.openers)}`))),
+    section('מה עשו ב-30 הימים האחרונים', '', el('ul', 'alog-lines', el('li', '', `חזרו לאתר ביותר מיום אחד: ${he(s.returning)}${share(s.returning)}`), el('li', '', `עברו לפחות פעם אחת למודעה באתר של חברה: ${he(s.openers)}${share(s.openers)}`))),
     el('h2', '', 'התראות לטלפון'),
     el('div', 'st-tiles', tile('מכשירים שמקבלים התראות', a.total, a.admins ? `ועוד ${he(a.admins)} של המנהל, לא נספרים כאן` : '')),
     section('לפי רמת ניסיון', a.several ? `${he(a.several)} מכשירים בחרו כמה רמות ומופיעים בכל אחת מהן, ולכן סכום השורות גדול מהסך הכול.` : '', bars(['student', 'entry', 'oneTwo', 'threePlus', 'all'].map(k => [LEVELS[k], a.levels[k]]))),
@@ -61,7 +68,7 @@ async function show(s) {
       el('li', '', 'המספרים הם של מכשירים, לא של אנשים. מי שנכנס גם מהטלפון וגם מהמחשב נספר פעמיים.'),
       el('li', '', 'באייפון, Safari והאייקון במסך הבית נחשבים שני מכשירים. גלישה פרטית או ניקוי הדפדפן יוצרים מבקר חדש.'),
       el('li', '', 'Safari עלול למחוק את הזיהוי אחרי שבוע בלי כניסה, ואז מי שחוזר נספר כמבקר חדש.'),
-      el('li', '', 'מי שחוסם מעקב בדפדפן אולי לא נספר בכלל. רובוטים מוכרים והמכשירים של המנהל לא נספרים.'),
+      el('li', '', 'מי שחוסם מעקב בדפדפן אולי לא נספר בכלל. מכשיר נספר רק אחרי נגיעה, גלילה או הזזת עכבר. רובוטים מוכרים, גלישה דרך שרתי ענן והמכשירים של המנהל לא נספרים.'),
       el('li', '', 'מכשיר שהפסיק לקבל התראות נמחק מהרשימה כששולחים לו את ההתראה הבאה.'))),
     changeCode());
 }

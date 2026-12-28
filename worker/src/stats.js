@@ -7,6 +7,9 @@ const VISITOR_LEVELS = ['student', 'entry', 'oneTwo', 'threePlus', 'unspecified'
 const KINDS = ['app', 'phone', 'computer'];
 const SOURCES = ['shared-job', 'shared-site', 'google', 'linkedin', 'facebook', 'whatsapp', 'telegram', 'other', 'direct'];
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|whatsapp\/|python|curl|wget/i;
+// Networks of cloud and hosting companies, where automatic browsers run: Amazon, Google, Microsoft, Meta, Oracle, DigitalOcean, OVH, Hetzner,
+// Linode, Vultr, Scaleway, Contabo, Leaseweb, Alibaba, Tencent, Huawei. Not Cloudflare, Akamai or Fastly: iPhones with Private Relay come through them.
+const CLOUDS = new Set([16509, 14618, 15169, 396982, 8075, 32934, 31898, 14061, 16276, 24940, 63949, 20473, 12876, 51167, 60781, 45102, 37963, 45090, 132203, 136907]);
 const ID = /^[0-9a-f-]{36}$/, JOB = /^[a-z0-9_.-]{1,60}:[^\s<>]{1,200}$/i;
 const one = (list, value, other) => list.includes(value) ? value : other;
 // The date in Israel, as YYYY-MM-DD.
@@ -23,6 +26,9 @@ export class Stats {
       'opens (id TEXT, job TEXT, day TEXT, PRIMARY KEY (id, job))',
     ]) this.sql.exec(`CREATE TABLE IF NOT EXISTS ${table} WITHOUT ROWID`);
     this.sql.exec('CREATE TABLE IF NOT EXISTS tries (at INTEGER)');
+    // Added on 28.12.2026. A device without a country was counted before visitors had to touch the page, so it may be a robot:
+    // it stays out of the numbers until it comes back and passes that check.
+    for (const column of ['country', 'seen']) try { this.sql.exec(`ALTER TABLE devices ADD COLUMN ${column} TEXT`); } catch {} // already there
   }
   rows(query, ...values) { return this.sql.exec(query, ...values).toArray(); }
   number(query, ...values) { return this.rows(query, ...values)[0].n; }
@@ -30,8 +36,8 @@ export class Stats {
     const {action, ...data} = await request.json();
     return Response.json(this[{visit: 'visit', open: 'open', report: 'report', forget: 'forget', tryPin: 'tryPin', pinOk: 'pinOk', pinReset: 'pinReset'}[action]](data, Date.now()) ?? {ok: true});
   }
-  visit({v, level, kind, source, ip}, now) {
-    const day = israelDay(now), known = this.rows('SELECT last, level FROM devices WHERE id = ?', v)[0];
+  visit({v, level, kind, source, ip, country}, now) {
+    const day = israelDay(now), known = this.rows('SELECT last, level, country FROM devices WHERE id = ?', v)[0];
     const newLevel = one(VISITOR_LEVELS, level, null);
     if (!known) {
       // A flood of made-up visitors from one address stops here. Generous, because a campus shares one address.
@@ -40,9 +46,9 @@ export class Stats {
       const n = (this.newBy.get(ip) || 0) + 1;
       this.newBy.set(ip, n);
       if (n > NEW_PER_HOUR) return {ok: false};
-      this.sql.exec('INSERT INTO devices VALUES (?, ?, ?, ?, ?, ?)', v, day, day, one(KINDS, kind, 'computer'), one(SOURCES, source, 'other'), newLevel);
-    } else if (known.last !== day || (newLevel && newLevel !== known.level)) {
-      this.sql.exec('UPDATE devices SET last = ?, kind = ?, level = ? WHERE id = ?', day, one(KINDS, kind, 'computer'), newLevel || known.level, v);
+      this.sql.exec('INSERT INTO devices (id, first, last, kind, source, level, country, seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', v, day, day, one(KINDS, kind, 'computer'), one(SOURCES, source, 'other'), newLevel, country || '??', new Date(now).toISOString());
+    } else if (known.last !== day || !known.country || (newLevel && newLevel !== known.level)) {
+      this.sql.exec('UPDATE devices SET last = ?, kind = ?, level = ?, country = ?, seen = ? WHERE id = ?', day, one(KINDS, kind, 'computer'), newLevel || known.level, country || '??', new Date(now).toISOString(), v);
     }
     if (known?.last !== day) this.sql.exec('INSERT OR IGNORE INTO visits VALUES (?, ?)', day, v);
     if (this.cleaned !== day) {
@@ -71,19 +77,23 @@ export class Stats {
   pinOk() { this.sql.exec('DELETE FROM tries WHERE rowid = (SELECT MAX(rowid) FROM tries)'); }
   report(_, now) {
     const today = israelDay(now), week = daysBefore(today, 6), month = daysBefore(today, 29);
-    const people = from => this.number('SELECT COUNT(DISTINCT id) n FROM visits WHERE day >= ?', from);
-    const split = column => Object.fromEntries(this.rows(`SELECT ${column} k, COUNT(*) n FROM devices WHERE last >= ? GROUP BY ${column}`, month).map(r => [r.k ?? 'none', r.n]));
-    const perDay = new Map(this.rows('SELECT day, COUNT(*) n FROM visits WHERE day >= ? GROUP BY day', month).map(r => [r.day, r.n]));
-    const since = this.rows('SELECT MIN(day) d FROM visits')[0].d;
+    const checked = 'id IN (SELECT id FROM devices WHERE country IS NOT NULL)';
+    const people = from => this.number(`SELECT COUNT(DISTINCT id) n FROM visits WHERE day >= ? AND ${checked}`, from);
+    const split = column => Object.fromEntries(this.rows(`SELECT ${column} k, COUNT(*) n FROM devices WHERE last >= ? AND country IS NOT NULL GROUP BY ${column}`, month).map(r => [r.k ?? 'none', r.n]));
+    const perDay = new Map(this.rows(`SELECT day, COUNT(*) n FROM visits WHERE day >= ? AND ${checked} GROUP BY day`, month).map(r => [r.day, r.n]));
+    const since = this.rows(`SELECT MIN(day) d FROM visits WHERE ${checked}`)[0].d;
     return {
-      since, today: perDay.get(today) || 0, week: people(week), month: people(month), total: this.number('SELECT COUNT(*) n FROM devices'),
-      returning: this.number('SELECT COUNT(*) n FROM (SELECT id FROM visits WHERE day >= ? GROUP BY id HAVING COUNT(*) > 1)', month),
-      openers: this.number('SELECT COUNT(DISTINCT id) n FROM opens WHERE day >= ?', month),
+      since, today: perDay.get(today) || 0, week: people(week), month: people(month), total: this.number('SELECT COUNT(*) n FROM devices WHERE country IS NOT NULL'),
+      unchecked: this.number('SELECT COUNT(*) n FROM devices WHERE country IS NULL'),
+      // The latest devices one by one, without their numbers, so the admin can see what the totals are made of.
+      recent: this.rows('SELECT last, seen, kind, source, level, country, (SELECT COUNT(*) FROM visits WHERE id = devices.id) days, (SELECT COUNT(*) FROM opens WHERE id = devices.id) opened FROM devices ORDER BY last DESC, seen DESC LIMIT 40'),
+      returning: this.number(`SELECT COUNT(*) n FROM (SELECT id FROM visits WHERE day >= ? AND ${checked} GROUP BY id HAVING COUNT(*) > 1)`, month),
+      openers: this.number(`SELECT COUNT(DISTINCT id) n FROM opens WHERE day >= ? AND ${checked}`, month),
       // Days before the counting began are left out: they are unknown, not zero.
       daily: Array.from({length: 30}, (_, i) => daysBefore(today, 29 - i)).filter(d => since && d >= since).map(day => ({day, n: perDay.get(day) || 0})),
       levels: split('level'), kinds: split('kind'), sources: split('source'),
-      jobs: this.rows('SELECT job, COUNT(*) n FROM opens WHERE day >= ? GROUP BY job ORDER BY n DESC, job LIMIT 40', month),
-      companies: this.rows("SELECT substr(job, 1, instr(job, ':') - 1) company, COUNT(DISTINCT id) n FROM opens WHERE day >= ? GROUP BY company ORDER BY n DESC, company LIMIT 40", month),
+      jobs: this.rows(`SELECT job, COUNT(*) n FROM opens WHERE day >= ? AND ${checked} GROUP BY job ORDER BY n DESC, job LIMIT 40`, month),
+      companies: this.rows(`SELECT substr(job, 1, instr(job, ':') - 1) company, COUNT(DISTINCT id) n FROM opens WHERE day >= ? AND ${checked} GROUP BY company ORDER BY n DESC, company LIMIT 40`, month),
     };
   }
 }
@@ -109,8 +119,9 @@ export async function statsRoute(path, request, env, {origin, sha256, allSubs}) 
     if (request.headers.get('Origin') !== origin || BOT.test(request.headers.get('User-Agent') || 'bot')) return [{ok: false}, 200];
     if (!v || (path === '/open' && !JOB.test(body.job))) return [{error: 'bad request'}, 400];
     if (path === '/open') return [await ask(env, 'open', {v, job: body.job}), 200];
+    if (body.human !== true || CLOUDS.has(request.cf?.asn)) return [{ok: false}, 200];
     const ip = await sha256('ip:' + (request.headers.get('CF-Connecting-IP') || ''));
-    return [await ask(env, 'visit', {v, level: body.level, kind: body.kind, source: body.source, ip}), 200];
+    return [await ask(env, 'visit', {v, level: body.level, kind: body.kind, source: body.source, ip, country: request.cf?.country}), 200];
   }
   const tokens = JSON.parse(await env.SUBS.get('adminTokens') || '[]');
   const signedIn = typeof body.adminToken === 'string' && tokens.includes(await sha256('tok:' + body.adminToken));

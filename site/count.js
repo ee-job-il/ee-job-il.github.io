@@ -1,6 +1,6 @@
 import {PUSH_URL} from './push-config.js';
 // Counts visitors for the admin page. The browser keeps a random number, so coming back is not counted as a new visitor.
-// Nothing about the person is sent: only that number, the level chosen, phone or computer, and which kind of site led here.
+// Nothing about the person is sent: only that number, the level chosen, phone or computer, and which kind of site led here. The server adds the country.
 // The admin's own devices and automatic browsers are not counted.
 const store = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }};
 const counts = () => !navigator.webdriver && store.get('isAdmin') !== '1';
@@ -21,22 +21,32 @@ const source = (() => {
 })();
 const kind = matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'app' : matchMedia('(pointer:coarse)').matches ? 'phone' : 'computer';
 
+// A robot can open the page and wait, so a visit counts only after a real touch, key, mouse move or scroll.
+let human = false;
+const ACTIONS = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'];
+function acted(e) {
+  if (!e.isTrusted) return;
+  human = true;
+  for (const a of ACTIONS) removeEventListener(a, acted, true);
+  countVisit();
+}
+for (const a of ACTIONS) addEventListener(a, acted, {capture: true, passive: true});
 let timer;
 // Once a day, and again when the level changes. Only after the page was really on screen for 3 seconds.
 export function countVisit() {
   clearTimeout(timer);
   timer = setTimeout(async () => {
-    if (!counts() || document.visibilityState !== 'visible') return;
+    if (!human || !counts() || document.visibilityState !== 'visible') return;
     const level = new URLSearchParams(store.get('filters') || '').get('exp') || '';
     const mark = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Jerusalem'}) + ' ' + level;
     const v = store.get('counted') !== mark && visitorId();
-    if (v && await send('/visit', {v, level, kind, source}).catch(() => false)) store.set('counted', mark);
+    if (v && await send('/visit', {v, level, kind, source, human}).catch(() => false)) store.set('counted', mark);
   }, 3000);
 }
 export function countOpen(job) {
   const v = counts() && visitorId();
   // Someone who opens a job within the first seconds is a visitor already.
-  if (v) send('/visit', {v, level: '', kind, source}).then(() => send('/open', {v, job})).catch(() => {});
+  if (v) send('/visit', {v, level: '', kind, source, human: true}).then(() => send('/open', {v, job})).catch(() => {});
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') countVisit(); });
 countVisit();

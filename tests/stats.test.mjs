@@ -15,7 +15,7 @@ function fakeEnv() {
     list: async ({prefix}) => ({keys: [...kv.keys()].filter(k => k.startsWith(prefix)).map(name => ({name})), list_complete: true}),
   }};
 }
-const post = (env, path, body, headers = {}) => worker.fetch(new Request('https://w' + path, {method: 'POST', body: JSON.stringify(body), headers: {Origin: 'https://ee-job-il.github.io', 'User-Agent': 'Mozilla/5.0 Safari', 'CF-Connecting-IP': '1.1.1.1', ...headers}}), env);
+const post = (env, path, body, headers = {}, cf = {country: 'IL', asn: 8551}) => worker.fetch(Object.assign(new Request('https://w' + path, {method: 'POST', body: JSON.stringify(path === '/visit' ? {human: true, ...body} : body), headers: {Origin: 'https://ee-job-il.github.io', 'User-Agent': 'Mozilla/5.0 Safari', 'CF-Connecting-IP': '1.1.1.1', ...headers}}), {cf}), env);
 // Subscriptions are written as the worker stores them, so these tests don't depend on how sign-up is checked.
 async function withAdmin(env) {
   const sha = async t => Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))).toString('base64url');
@@ -58,6 +58,23 @@ test('robots, other sites, damaged data and floods from one address are not coun
   assert.deepEqual([(await report(env, token)).total, (await report(env, token)).openers], [0, 0]);
   for (let i = 0; i < 130; i++) await post(env, '/visit', {v: randomUUID()});
   assert.equal((await report(env, token)).total, 100);
+});
+test('a page nobody touched and a browser in a cloud network are not counted', async () => {
+  const env = fakeEnv(), token = await withAdmin(env);
+  await post(env, '/visit', {v: randomUUID(), human: undefined});
+  await post(env, '/visit', {v: randomUUID()}, {}, {country: 'US', asn: 16509});
+  assert.equal((await report(env, token)).total, 0);
+});
+test('a device from before that check is left out until it comes back, and then its earlier day counts', () => {
+  const {stats} = fakeEnv(), now = Date.parse('2026-12-28T10:00:00Z'), v = randomUUID();
+  for (const id of [v, 'robot']) { stats.visit({v: id}, now - 86400000); stats.visit({v: id}, now); }
+  stats.sql.exec('UPDATE devices SET country = NULL, seen = NULL');
+  let r = stats.report({}, now);
+  assert.deepEqual([r.today, r.total, r.unchecked, r.since, r.daily, r.recent.length], [0, 0, 2, null, [], 2]);
+  stats.visit({v, country: 'IL'}, now);
+  r = stats.report({}, now);
+  assert.deepEqual([r.today, r.total, r.unchecked, r.returning, r.since], [1, 1, 1, 1, '2026-12-27']);
+  assert.deepEqual([r.recent[0].country, r.recent[0].days, 'id' in r.recent[0]], ['IL', 2, false]);
 });
 test('only the admin sees the numbers, guesses are limited, and the admin device is not counted', async () => {
   const env = fakeEnv(), v = randomUUID();
