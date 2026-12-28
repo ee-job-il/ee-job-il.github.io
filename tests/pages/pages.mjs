@@ -115,9 +115,13 @@ async function counted(path, storage, reply = () => ({json: {ok: true}}), option
 test('a visitor is reported once a day with one number, and an opened job once', async () => {
   const {page, sent, errors} = await counted('#j=' + code('nvidia:1'), {onboarded: '1', filters: 'exp=student'}, undefined, {viewport: {width: 1000, height: 800}});
   await page.waitForTimeout(3600);
+  assert.equal(sent.length, 0); // open, but nobody touched it
+  await page.mouse.move(200, 300);
+  await page.waitForTimeout(3600);
   assert.equal(sent.length, 1);
-  assert.deepEqual({...sent[0][1], v: 0}, {v: 0, level: 'student', kind: 'computer', source: 'shared-job'});
+  assert.deepEqual({...sent[0][1], v: 0}, {human: true, v: 0, level: 'student', kind: 'computer', source: 'shared-job'});
   await page.goto(url + 'about.html');
+  await page.mouse.move(100, 200);
   await page.waitForTimeout(3600);
   assert.equal(sent.length, 1);
   await page.goto(url);
@@ -128,10 +132,11 @@ test('a visitor is reported once a day with one number, and an opened job once',
 });
 test('the admin device is not counted', async () => {
   const {page, sent} = await counted('about.html', {isAdmin: '1'});
+  await page.mouse.move(100, 200);
   await page.waitForTimeout(3600);
   assert.deepEqual(sent.filter(s => ['/visit', '/open'].includes(s[0])), []);
 });
-const NUMBERS = {since: '2026-12-26', today: 3, week: 5, month: 5, total: 5, returning: 2, openers: 4, daily: [{day: '2026-12-26', n: 4}, {day: '2026-12-27', n: 3}],
+const NUMBERS = {unchecked: 24, recent: [{last: '2026-12-28', seen: '2026-12-28T17:20:00.000Z', kind: 'phone', source: 'direct', level: 'student', country: 'IL', days: 2, opened: 1}, {last: '2026-12-28', seen: null, kind: 'computer', source: 'other', level: null, country: null, days: 1, opened: 0}], since: '2026-12-26', today: 3, week: 5, month: 5, total: 5, returning: 2, openers: 4, daily: [{day: '2026-12-26', n: 4}, {day: '2026-12-27', n: 3}],
   levels: {student: 3, none: 2}, kinds: {phone: 4, computer: 1}, sources: {direct: 5}, jobs: [{job: 'nvidia:1', n: 3}, {job: 'gone:9', n: 2}], companies: [{company: 'nvidia', n: 3}],
   alerts: {total: 7, admins: 1, several: 2, levels: {student: 4, entry: 3, oneTwo: 1, threePlus: 1, all: 0}, allFields: 6, fields: {FPGA: 1}}};
 test('the admin page asks for the code once and then shows the numbers', async () => {
@@ -144,6 +149,7 @@ test('the admin page asks for the code once and then shows the numbers', async (
   await page.waitForSelector('.st-tiles');
   const text = await page.textContent('#stats');
   assert.match(text, /סטודנטים4/);
+  assert.match(text, /28\.12 19:20 · ישראל · טלפון.*2 ימי ביקור · משרות שנפתחו: 1/);
   assert.match(text, /FPGA Student · NVIDIA3/);
   assert.doesNotMatch(text, /gone|undefined|NaN/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
