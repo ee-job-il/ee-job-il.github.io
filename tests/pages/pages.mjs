@@ -185,3 +185,14 @@ test('the banner tip shows only on Android, once alerts are on', async () => {
     await page.context().close();
   }
 });
+test('a job that newly opened comes first, also when the company dates it months ago', async () => {
+  const old = new Date(Date.now() - 200 * 86400000).toISOString(), before = DATA.jobs;
+  DATA.jobs = [...before.map(j => ({...j, p: new Date(Date.now() - 86400000).toISOString()})), {...job(8, 'Old FPGA Engineer', 'Haifa, Israel', 'entry'), p: old}, {...job(9, 'Reopened FPGA Engineer', 'Haifa, Israel', 'entry'), p: old, o: now}];
+  try {
+    const {page, count} = await open();
+    assert.match(await page.textContent('#list > :first-child'), /Reopened FPGA Engineer/);
+    await page.evaluate(() => document.querySelector('[data-age="7"]').click());
+    assert.equal(await count(), before.length + 1);
+    await page.context().close();
+  } finally { DATA.jobs = before; }
+});
