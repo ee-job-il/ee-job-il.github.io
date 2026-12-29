@@ -253,3 +253,7 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,150,200,.16
 .st-cols button{flex:1;min-width:0;padding:0;border:0;border-radius:0;background:none;display:flex;align-items:flex-end;cursor:pointer}.st-cols i{display:block;width:100%;background:#3987e5;border-radius:4px 4px 0 0}.st-cols button:hover i,.st-cols button:focus-visible i{background:#86b6ef}
 .st-axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem;margin-top:4px}.st-code{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.st-code[hidden]{display:none}
 @media (max-width:500px){.st-tiles{grid-template-columns:1fr 1fr}.st-bars li{grid-template-columns:minmax(0,8.5rem) 1fr 2.2rem}}
+/* The Samsung steps on the alerts page: a drawing of the setting to turn on. */
+#android-banner h3{font-size:1rem;margin:14px 0 4px}#android-banner li{margin-bottom:6px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#17181c;color:#fff;border-radius:14px;padding:10px 14px;margin-top:6px}
+.switch{flex:none;width:38px;height:22px;border-radius:11px;background:#3e7bfa;position:relative}.switch::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
