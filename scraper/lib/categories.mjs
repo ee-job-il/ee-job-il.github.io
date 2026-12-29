@@ -65,7 +65,10 @@ function plainElectrical(title){
  if(/electronic|אלקטרוני/i.test(title))return 'Board Design';
  return /electric|electro.?mechanic|חשמל/i.test(title)?'Power / Energy':null;
 }
+// A general engineering student job ("R&D Student") that asks for electrical engineering students but names no domain.
+const generalStudent=(title,description,degree)=>degree==='ee'&&/student|\bintern\b|סטודנט/i.test(title)&&!SOFTWARE_TITLE.test(title)&&!/developer|מתכנת/i.test(title)&&/electrical engineering|electronics? engineering|הנדסת (?:ה)?(?:חשמל|אלקטרוניקה)/i.test(description);
 export function roleFields(title,description,degree='ee'){const mentioned=categoryMatches(title+' '+description);let primary=titleFields(title);if(/\bqa\b|test automation/i.test(title)&&/electrical|electronics|hardware|silicon|asic|fpga|semiconductor|embedded|networking|הנדסת חשמל/i.test(title+' '+description)&&!primary.includes('Validation'))primary.push('Validation');// A plain "Electrical Engineer" / "Electronics Technician" names no narrower domain, but it is the core of this site.
 if(!primary.length&&!mentioned.length){const plain=plainElectrical(title);if(plain)return {fields:[plain],relatedFields:[],fieldSource:'title'};}
+if(!primary.length&&!mentioned.length&&generalStudent(title,description,degree))return {fields:['Systems'],relatedFields:[],fieldSource:'description'};
 if(!primary.length)return {fields:bodyFields(title,description,degree),relatedFields:[],fieldSource:'description'};return {fields:primary,relatedFields:mentioned.filter(id=>!primary.includes(id)),fieldSource:'title'};}
 export function normalizeFields(values=[]){const out=[];for(const v of values){const arr=v==='Analog / RF'?['Analog / Mixed-Signal','RF / Communications']:v==='Power / Control'?['Power / Energy','Control / Robotics']:[v];for(const x of arr)if(fieldIds.includes(x)&&!out.includes(x))out.push(x)}return out;}

@@ -39,11 +39,18 @@ export function normalizeExperience(text){
   .replace(/שנה\s*(?:-|–|עד|או)\s*שנתיים/g,'1-2 שנות').replace(/שנה\s*(?:-|–|עד)\s*(?:שלוש|3)\s+שנ(?:ים|ות)/g,'1-3 שנות')
   .replace(/שנתיים/g,'2 שנות').replace(/(?:שלוש|שלושה)\s+שנ(?:ים|ות)/g,'3 שנות').replace(/(?:ארבע|ארבעה)\s+שנ(?:ים|ות)/g,'4 שנות').replace(/(?:חמש|חמישה)\s+שנ(?:ים|ות)/g,'5 שנות').replace(/שנה(?=\s+(?:ניסיון|נסיון))/g,'1 שנות').replace(/(?:לפחות\s+)?שנה(?=\s+לפחות|\s+כ[א-ת]|\s+בתעשייה)/g,'1 שנות').replace(/ניסון/g,'ניסיון').replace(/[‐‑‒–—−]/g,'-').replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)(?=\s*(?:to\s+\w+\s+)?(?:\+|plus)?\s*(?:years?|yrs?)\b)/gi,m=>String(words[m.toLowerCase()])).replace(/בין\s+(\d{1,2})\s+ל[-\s]?(\d{1,2})/g,'$1-$2').replace(/(\d)\s+עד\s+(\d)/g,'$1-$2').replace(/between\s+(\d{1,2})\s+and\s+(\d{1,2})/gi,'$1-$2').replace(/(\d)\s+to\s+(\d)/gi,'$1-$2').replace(/\bplus\b/gi,'+').replace(/\b(?:a minimum of|minimum of|at least)\s+/gi,'');
 }
+// "Experience in A, B, or C - Advantage": the closing tag covers the whole list, not only its last item.
+// A line that also states years, or whose last part is a requirement of its own, is still read part by part.
+function optionalList(line){
+ const m=line.match(/^(.*),\s*(?:or|and|and\/or|או)\s+([^,]*?)\s*-\s*(?:(?:an?\s+)?(?:big\s+|strong\s+|significant\s+)?advantage|a plus|יתרון)\s*[.*]*\s*$/i);
+ return !!m&&!/\d\s*\+?\s*(?:years?|yrs?|שנ)|\b(?:must|required|mandatory|proven)\b|חובה/i.test(m[1])&&!/experience|knowledge|familiarity|proficien|ability|degree|ניסיון|נסיון|ידע|היכרות|תואר/i.test(m[2]);
+}
 export function extractExperience(requirements){
  const normalized=normalizeExperience(requirements);const evidence=[],values=[],upperBounds=[],mandatoryClauses=[];
  for(const original of normalized.split(/\n|;|[.!?](?=\s+(?:[A-Z]|\d{1,2}\s*\+\s*years?\b))|[.](?=\s+[א-ת])|\s-\s(?!\s*(?:an?|is|will|would|strong|big|huge|great|major|significant|considered|definite|clear|preferred|advantage)\b)(?=[^\n]*\b(?:an? (?:strong |big |significant )?advantage|a plus)\b)|(?<=experience)\s*-\s*(?=Experience\b)/)){
   // An optional specialization in parentheses does not make the preceding
   // experience requirement optional: "proven experience ... (יתרון לניסיון עם ...)".
+  if(optionalList(original))continue;
   const scoped=original.replace(/\((?:יתרון ל|(?:an? )?advantage (?:for|with)|preferred (?:experience|knowledge) (?:in|with))[^()]*\)/gi,'');
   // Keep mandatory clauses even when a later comma-delimited clause is optional.
   for(const clause of scoped.split(/,\s*(?=[^,]*(?:preferred|advantage|a plus|יתרון))/i)){
