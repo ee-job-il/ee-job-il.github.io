@@ -4,6 +4,7 @@ import {PUSH_URL} from './push-config.js';
 const $ = id => document.getElementById(id);
 const status = t => { $('status').textContent = t; };
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const android = /Android/.test(navigator.userAgent);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 // The admin field is hidden: it opens with #admin in the address, or 5 quick taps on the page title.
@@ -31,7 +32,9 @@ async function call(path, body) {
 }
 const b64ToBytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 async function registration() { return navigator.serviceWorker.register('sw.js'); }
-function showState(on) { $('enable').textContent = on ? '💾 שמירת הבחירה' : '🔔 הפעלת התראות'; $('test').hidden = !on; $('disable').hidden = !on; }
+function showState(on) { $('enable').textContent = on ? '💾 שמירת הבחירה' : '🔔 הפעלת התראות'; $('test').hidden = !on; $('disable').hidden = !on;
+  // Chrome on Android shows alerts without a banner until the person allows it; a site can't turn it on.
+  $('android-banner').hidden = !(on && android); }
 
 let subscribed = false;
 if (!supported) { if (ios && !standalone) $('ios-howto').hidden = false; else $('unsupported').hidden = false; $('form').hidden = true; }

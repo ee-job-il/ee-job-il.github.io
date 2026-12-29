@@ -26,12 +26,14 @@ before(async () => {
   browser = await chromium.launch();
 });
 after(async () => { await browser?.close(); server?.close(); });
-async function open(path = '', {storage = {onboarded: '1'}, options = {}, status} = {}) {
+async function open(path = '', {storage = {onboarded: '1'}, options = {}, status, subscribed} = {}) {
   const context = await browser.newContext(options), page = await context.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await context.route(/raw\.githubusercontent\.com/, r => r.abort());
   await context.route(/workers\.dev/, r => status ? r.fulfill({headers: {'Access-Control-Allow-Origin': '*'}, json: status}) : r.abort());
   await page.addInitScript(s => { if (!sessionStorage.set) { sessionStorage.set = '1'; for (const k in s) localStorage.setItem(k, s[k]); } }, storage);
+  // A browser that already has an alerts subscription, without contacting a real push service.
+  if (subscribed) await page.addInitScript(() => { PushManager.prototype.getSubscription = async () => ({endpoint: 'https://push.example/1'}); });
   await page.goto(url + path);
   if (!path.includes('.html')) await page.waitForFunction(() => /\d/.test(document.querySelector('#count').textContent));
   return {page, errors, count: async () => parseInt(await page.textContent('#count')), search: async q => { await page.fill('#hq', q); await page.press('#hq', 'Enter'); }};
@@ -171,4 +173,15 @@ test('a signed-in admin device can set a new code, typed twice', async () => {
   assert.equal(await first.isVisible(), false);
   assert.equal(await first.inputValue(), '');
   assert.deepEqual(errors, []);
+});
+
+test('the banner tip shows only on Android, once alerts are on', async () => {
+  for (const [userAgent, on, shown] of [['Mozilla/5.0 (Linux; Android 16) Chrome/140', true, true], ['Mozilla/5.0 (Linux; Android 16) Chrome/140', false, false], ['Mozilla/5.0 (Windows NT 10.0) Chrome/140', true, false]]) {
+    const {page, errors} = await open('alerts.html', {options: {userAgent}, status: {subscribed: on, groups: ['entry'], cats: []}, subscribed: true});
+    await page.waitForFunction(() => document.querySelectorAll('#cats input').length);
+    if (on) await page.waitForSelector('#test:not([hidden])'); else await page.waitForTimeout(300);
+    assert.equal(await page.isVisible('#android-banner'), shown);
+    assert.deepEqual(errors, []);
+    await page.context().close();
+  }
 });
