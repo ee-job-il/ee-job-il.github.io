@@ -65,6 +65,7 @@ const NO_PUBLIC_BOARD={
  neureality:'מערכת הגיוס של NeuReality (Comeet) סגורה, ובאתר אין כרגע רשימת משרות.',
  flytech:'באתר FlyTech אין עמוד משרות.',
  storedot:'עמוד הקריירה של StoreDot מפנה לכתובת שלא עובדת.',
+ lidwave:'עמוד הקריירה של Lidwave מפנה רק ל-LinkedIn ולמייל, בלי רשימת משרות באתר.',
 };
 export async function scanSource(source) {
  if(NO_PUBLIC_BOARD[source.id]){const r=await scanSourceInner(source);if(r.state!=='pending'&&!(r.state==='error'&&!r.retryAt&&!/HTTP (?:403|429)/.test(r.message||'')))return r;return {...r,state:'noboard',message:NO_PUBLIC_BOARD[source.id]+' החברה לא מפרסמת משרות ברשת, ולכן אין מה לחבר. בודקים שוב כל כמה שעות, ואם יופיע לוח משרות הוא יתחבר אוטומטית.'};}
