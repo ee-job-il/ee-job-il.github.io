@@ -74,3 +74,16 @@ test('the job card shows the requirements, not the company introduction', () => 
   const role = 'Design and test the power supplies of our next product, from the schematic to the first units in the lab.';
   assert.equal(jobExcerpt({description: `Acme is a global leader.\nAbout the role\n${role}`}), role);
 });
+test('an advantage tag at the end of a list covers the whole list', () => {
+  const ad = lines => classify({title: 'System Engineer', detailComplete: true, description: `Requirements:\nB.Sc. in Electrical Engineering\n${lines}`});
+  assert.equal(ad('Experience in development or operation of radar systems, SIGINT systems, or intelligence systems - Advantage').fit, 'entry');
+  assert.equal(ad('Proven experience in radar systems, SIGINT systems, or intelligence systems - Advantage').fit, 'experienced');
+  assert.equal(ad('Experience in radar systems, and knowledge of Python - Advantage').fit, 'experienced');
+  assert.equal(ad('3+ years of experience in radar systems, SIGINT systems, or intelligence systems - Advantage').minYears, 3);
+});
+test('a general student job that asks for electrical engineering students is listed', () => {
+  const description = 'מי מתאים להצטרף?\nסטודנטיות וסטודנטים לתואר בהנדסת חשמל ואלקטרוניקה, הנדסת מכונות ופיזיקה';
+  assert.equal(classify({title: 'R&D Student', detailComplete: true, description}).fit, 'student');
+  assert.equal(classify({title: 'Software Student', detailComplete: true, description: 'B.Sc. student in Computer Science'}).fit, 'irrelevant');
+  assert.equal(classify({title: 'סטודנט.ית לרווחה', detailComplete: true, description}).fit, 'irrelevant');
+});
