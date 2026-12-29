@@ -22,7 +22,8 @@ function israelDay(t) {
   const [d, m, y] = fmt.format(t).split('.').map(Number);
   return Date.UTC(y, m - 1, d) / DAY;
 }
-const jobTime = j => Date.parse(j.p || j.f) || 0;
+// j.o: the job newly opened on the company's site on this date, although the company dates it earlier.
+const jobTime = j => Date.parse(j.o || j.p || j.f) || 0;
 function relDays(t) {
   const days = israelDay(Date.now()) - israelDay(t);
   return days <= 0 ? 'היום' : days === 1 ? 'אתמול' : `לפני ${days} ימים`;
@@ -31,6 +32,7 @@ function dateLabel(j) {
   const t = jobTime(j);
   if (!t) return 'תאריך לא ידוע';
   const when = `${fmt.format(t)} (${relDays(t)})`;
+  if (j.o) return 'נפתחה באתר החברה ב-' + when;
   if (j.p) return (j.pp === 'relative-day' ? 'פורסמה בערך ב-' : 'פורסמה ב-') + when;
   return 'אין תאריך פרסום · נמצאה לראשונה ' + when;
 }
@@ -252,12 +254,12 @@ const catText = () => [...cats].map(c => catLabels.get(c)).join(' + ');
 // "new" = first found here in the last 24 hours, and not an old posting by the company's own date
 function isNew(j) {
   const f = Date.parse(j.f) || 0, p = Date.parse(j.p || '') || 0;
-  return Date.now() - f < DAY && (!p || Date.now() - p < 3 * DAY);
+  return Date.now() - f < DAY && (j.o || !p || Date.now() - p < 3 * DAY);
 }
 // "today" = first found here on today's Israel date (and not an old posting by the company's own date)
 function isToday(j) {
   const f = Date.parse(j.f) || 0, p = Date.parse(j.p || '') || 0;
-  return israelDay(f) === israelDay(Date.now()) && (!p || Date.now() - p < 3 * DAY);
+  return israelDay(f) === israelDay(Date.now()) && (j.o || !p || Date.now() - p < 3 * DAY);
 }
 function fillCats(items) {
   for (const [id, label] of items) {

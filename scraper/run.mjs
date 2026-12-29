@@ -22,6 +22,7 @@ import {markDuplicates} from './lib/job-tools.mjs';
 import {categories} from './lib/categories.mjs';
 import {quietNow} from './notify.mjs';
 import {pushAll, jobMessages, matches, newsFor, readPending, savePending} from './push.mjs';
+import {collectorSignature, boardWasKnown, newlyOpened, reopenedJobs, oldDate} from './lib/opened.mjs';
 import {workdayGraduateIds} from './lib/workday-graduate.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -82,6 +83,7 @@ async function newestEightfold(source) {
 function configSig(source) {
   return createHash('sha1').update(JSON.stringify([source.type, source.url, source.resolved || null])).digest('hex').slice(0, 12);
 }
+const COLLECTOR_SIG = collectorSignature();
 const started = Date.now();
 let cursor = 0;
 async function worker() {
@@ -163,19 +165,22 @@ for (const source of sources) {
     durationMs: r.durationMs,
     lastAttempt: 'scanned',
     configSig: configSig(source),
+    ...(ok ? {collectorSig: COLLECTOR_SIG} : {}),
     ...(r.quickSeen ? {quickSeen: r.quickSeen} : {}),
   };
   if (!ok) continue; // errors never touch stored jobs
 
-  const seen = new Set();
+  const seen = new Set(), arrivals = [];
+  const stored = [...prevJobs.values()].filter(job => job.sourceId === source.id);
+  const reopenedIds = reopenedJobs({ids: new Set((r.jobs || []).map(j => j?.id)), stored, sameCode: prev.collectorSig === COLLECTOR_SIG && prev.configSig === configSig(source), now});
   for (const raw of r.jobs || []) {
     if (!raw || !raw.id || !raw.title) continue;
     const url = safeUrl(raw.url);
     if (!url) continue;
     seen.add(raw.id);
     const before = jobs.get(raw.id) || {};
-    // A job that was closed for over a day and is published again is a new opening: it gets the NEW badge and an alert.
-    const reopened = before.status === 'missing' && now - (Date.parse(before.missingSince || '') || now) > DAY;
+    // A job that closed and is published again is a new opening: first in the list, with the NEW badge and an alert.
+    const reopened = reopenedIds.has(raw.id);
     const merged = preservePublication({
       ...before,
       ...raw,
@@ -187,13 +192,17 @@ for (const source of sources) {
       sourceId: source.id,
       status: 'open',
       missingSince: null,
-      firstSeenAt: reopened ? nowIso : [before.firstSeenAt, seedFirstSeen[raw.id]].filter(Boolean).sort()[0] || nowIso,
-      ...(reopened ? {reopenedAt: nowIso, originalFirstSeenAt: before.originalFirstSeenAt || before.firstSeenAt} : {}),
+      missedScans: 0,
+      firstSeenAt: reopened ? nowIso : before.firstSeenAt || seedFirstSeen[raw.id] || nowIso,
+      ...(reopened ? {reopenedAt: nowIso, openedAt: nowIso, originalFirstSeenAt: before.originalFirstSeenAt || before.firstSeenAt} : {}),
       lastSeenAt: nowIso,
     }, reopened ? {...before, publishedAt: null} : before, nowIso);
+    if (!before.id) arrivals.push(merged);
     jobs.set(raw.id, {...merged, ...classify(merged)});
   }
   for (const id of r.seenIds || []) seen.add(id);
+  const known = boardWasKnown(prev, COLLECTOR_SIG, configSig(source), now);
+  for (const id of newlyOpened({arrivals, stored, seen, known, now})) jobs.set(id, {...jobs.get(id), openedAt: nowIso, firstSeenAt: nowIso});
   // A job still listed on the company board counts as seen, even when its detail page was not re-read this time.
   if (r.state === 'ok' || r.state === 'partial') {
     for (const id of seen) {
@@ -214,8 +223,10 @@ for (const source of sources) {
       console.log('big drop held back', source.id, gone.length, 'of', open.length);
     } else {
       sourceState[source.id].shrinkSince = null;
-      for (const job of gone) jobs.set(job.id, {...job, status: 'missing', missingSince: nowIso});
+      for (const job of gone) jobs.set(job.id, {...job, status: 'missing', missingSince: nowIso, missedScans: 1});
     }
+    // Every full scan that still doesn't list a closed job confirms that it closed.
+    for (const job of stored) if (job.status === 'missing' && !seen.has(job.id)) jobs.set(job.id, {...jobs.get(job.id), missedScans: (job.missedScans ?? 3) + 1});
   }
 }
 
@@ -284,6 +295,8 @@ const publicJobs = listed.map(j => {
     p: publicationTime(j.publishedAt) ? j.publishedAt : null,
     pp: j.publicationPrecision || null,
     f: j.firstSeenAt,
+    // newly opened on the company's board on this date, although the company dates it earlier
+    ...(j.openedAt && oldDate(j.publishedAt, j.publishedAge, Date.parse(j.openedAt)) ? {o: j.openedAt} : {}),
     s: j.lastSeenAt,
     fit: j.fit,
     g: experienceGroups(j),
@@ -364,9 +377,10 @@ if (args.notify) {
   const unsentPath = join(STATE_DIR, 'notify-unsent.json');
   const unsent = readJSON(unsentPath, {}) || {};
   // a fresh state would make every job look new; never alert on the first run
-  // Only genuinely new postings: a job the company published days ago and we only now
+  // Only genuinely new openings: a job the company published days ago and we only now
   // found (e.g. after fixing a connector) is not news and would flood the phone.
-  const oldPost = j => now - Date.parse(j.p || '') >= 3 * DAY || /\d\s*\+\s*days/i.test(jobs.get(j.id)?.publishedAge || '');
+  // j.o says that the job did newly open on the board, whatever its date.
+  const oldPost = j => !j.o && oldDate(j.p, jobs.get(j.id)?.publishedAge, now);
   const wasListed = new Set((readJSON(join(STATE_DIR, 'public', 'jobs.json'), []) || []).map(j => j.id));
   if (prevJobs.size) for (const j of publicJobs) {
     // A recent job that only now became readable, or moved to another level, is news for the levels it gained.
@@ -375,7 +389,7 @@ if (args.notify) {
     if (j.f === nowIso && !prevSources[j.c]?.lastSuccessAt) continue;
     const old = prevJobs.get(j.id);
     const news = newsFor(j, old && j.f !== nowIso ? {listed: wasListed.has(j.id), g: experienceGroups(old)} : null);
-    if (news === null && old && j.f !== nowIso && old.status === 'open' && old.fit !== 'irrelevant') continue; // only its listing lapsed for a while
+    if (news === null && old && j.f !== nowIso && old.fit !== 'irrelevant') continue; // only its listing lapsed for a while
     if (news === null) pending.set(j.id, null);
     else if (news && pending.get(j.id) !== null) pending.set(j.id, [...new Set([...(pending.get(j.id) || []), ...news])]);
   }
@@ -392,7 +406,7 @@ if (args.notify) {
   const part = t => il.find(x => x.type === t)?.value;
   const today = `${part('year')}-${part('month')}-${part('day')}`;
   const weeklyDue = part('weekday') === 'Sun' && Number(part('hour')) >= 9 && weekly.lastSent !== today;
-  const week = weeklyDue ? publicJobs.filter(j => now - Date.parse(j.f) < 7 * DAY && (!j.p || now - Date.parse(j.p) < 10 * DAY)) : [];
+  const week = weeklyDue ? publicJobs.filter(j => now - Date.parse(j.f) < 7 * DAY && (j.o || !j.p || now - Date.parse(j.p) < 10 * DAY)) : [];
   const topCompanies = list => Object.entries(list.reduce((a, j) => (a[j.c] = (a[j.c] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 5)
     .map(([c, n]) => `${companyName(c)} (${n})`).join(', ');
   // Notifications from the site itself, for devices that subscribed on the alerts page.
@@ -423,5 +437,7 @@ if (args.notify) {
   if (ready.length && delivered) pending.clear();
   // forget anything that is no longer listed
   const listedIds = new Set(publicJobs.map(j => j.id));
+  // A job that dropped off the board moments ago keeps its waiting alert, in case it is back on the next scans.
+  for (const [id] of pending) if (jobs.get(id)?.status === 'missing' && now - Date.parse(jobs.get(id).missingSince) < 3 * 3600000) listedIds.add(id);
   writeJSON(pendingPath, savePending(new Map([...pending].filter(([id]) => listedIds.has(id)))));
 }
