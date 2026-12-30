@@ -35,7 +35,8 @@ export function workdayDetailTargets(list,cached,graduatePaths,idOf,now=Date.now
  const changed=rows.filter(r=>r.changed).sort(preferred);
  const fresh=rows.filter(r=>r.missing).sort(preferred);
  const cities=rows.filter(r=>r.missingCities&&now-r.checked>=6*3600000).sort(preferred);
- const rotation=rows.filter(r=>!r.missing).sort((a,b)=>a.checked-b.checked||a.index-b.index);
+ // A stored text is re-read once a day at most: Workday limits requests, and texts rarely change.
+ const rotation=rows.filter(r=>!r.missing&&now-r.checked>=dayMs).sort((a,b)=>a.checked-b.checked||a.index-b.index);
  const result=new Set();
  function add(group,quota){for(const r of group){if(quota<=0||result.size>=12)break;if(!result.has(r.id)){result.add(r.id);quota--;}}}
  // Even a steady stream of unseen rows must not starve existing records.
