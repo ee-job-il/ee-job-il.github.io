@@ -24,6 +24,8 @@ import {quietNow} from './notify.mjs';
 import {pushAll, jobMessages, matches, newsFor, readPending, savePending} from './push.mjs';
 import {collectorSignature, boardWasKnown, newlyOpened, reopenedJobs, oldDate} from './lib/opened.mjs';
 import {workdayGraduateIds} from './lib/workday-graduate.mjs';
+import {isWorkday} from './lib/workday.mjs';
+import {runWorkdayLane, workdayOrder, workdayRetryAt} from './lib/workday-lane.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]);
@@ -86,9 +88,33 @@ function configSig(source) {
 const COLLECTOR_SIG = collectorSignature();
 const started = Date.now();
 let cursor = 0;
+async function scanNow(source, quickSeen = null) {
+  const existingJobs = [...prevJobs.values()].filter(j => j.sourceId === source.id);
+  const t0 = Date.now();
+  let result;
+  try {
+    result = await withCollectionBudget(() => scanSource({...source, existingJobs, workdayHint: prevSources[source.id]?.workdayHint}), 150000);
+    if (quickSeen) result.quickSeen = quickSeen;
+  } catch (e) {
+    result = {sourceId: source.id, state: 'error', message: String(e?.message || e), jobs: [], complete: false};
+  }
+  result.durationMs = Date.now() - t0;
+  results.set(source.id, result);
+  process.stdout.write(`${source.id.padEnd(22)} ${String(result.state).padEnd(8)} ${String(result.jobs?.length ?? '').padStart(4)}  ${(result.message || '').slice(0, 90)}\n`);
+  return result;
+}
+// Workday boards are read one after another, next to the other sites.
+const workdayQueue = queue.filter(isWorkday), otherQueue = queue.filter(s => !isWorkday(s));
+async function workdayLane() {
+  // A board whose connection settings changed is due right away.
+  const previous = Object.fromEntries(workdayQueue.map(s => [s.id, prevSources[s.id]?.configSig === configSig(s) ? prevSources[s.id] : {}]));
+  const openJobs = id => [...prevJobs.values()].some(j => j.sourceId === id && j.status === 'open');
+  await runWorkdayLane(workdayOrder(workdayQueue, previous, openJobs, now), s => scanNow(s), {stop: () => Date.now() - started > RUN_BUDGET_MS});
+  for (const s of workdayQueue) if (!results.has(s.id)) results.set(s.id, {sourceId: s.id, state: 'deferred', message: 'ממתין לתורו: מערכת Workday מגבילה את קצב הבדיקות.'});
+}
 async function worker() {
-  while (cursor < queue.length) {
-    const source = queue[cursor++];
+  while (cursor < otherQueue.length) {
+    const source = otherQueue[cursor++];
     const previous = prevSources[source.id] || {};
     // A source whose connection settings changed since its last failure is tried right away, not after the backoff.
     const deferred = previous.configSig === configSig(source) ? deferredCollection(source.id, previous, now) : null;
@@ -117,21 +143,10 @@ async function worker() {
       results.set(source.id, {sourceId: source.id, state: 'skipped', message: 'לא נסרק בריצה זו בגלל מגבלת זמן; ייסרק בריצה הבאה.'});
       continue;
     }
-    const existingJobs = [...prevJobs.values()].filter(j => j.sourceId === source.id);
-    const t0 = Date.now();
-    let result;
-    try {
-      result = await withCollectionBudget(() => scanSource({...source, existingJobs}), 150000);
-      if (quickSeen) result.quickSeen = quickSeen;
-    } catch (e) {
-      result = {sourceId: source.id, state: 'error', message: String(e?.message || e), jobs: [], complete: false};
-    }
-    result.durationMs = Date.now() - t0;
-    results.set(source.id, result);
-    process.stdout.write(`${source.id.padEnd(22)} ${String(result.state).padEnd(8)} ${String(result.jobs?.length ?? '').padStart(4)}  ${(result.message || '').slice(0, 90)}\n`);
+    await scanNow(source, quickSeen);
   }
 }
-await Promise.all(Array.from({length: CONCURRENCY}, worker));
+await Promise.all([workdayLane(), ...Array.from({length: CONCURRENCY}, worker)]);
 
 // ---------- merge ----------
 // When several unrelated sites that worked last time refuse us (403/captcha) in the same run, the block is on
@@ -154,6 +169,10 @@ for (const source of sources) {
   const ok = r.state === 'ok' || r.state === 'partial';
   const policy = collectionPolicy(r, prev, now);
   if (runnerBlocked.has(source.id)) policy.nextRetryAt = new Date(now + 20 * 60000).toISOString();
+  // These refusals are short and usually caused by other visitors on the shared GitHub addresses, so half an hour is
+  // enough (longer when the site asks for it). The lane keeps the total number of requests lower than before.
+  // Qualcomm answers about half of our visits.
+  if (r.state === 'error' && policy.failureKind === 'rate_limit' && (isWorkday(source) || source.id === 'qualcomm')) policy.nextRetryAt = workdayRetryAt(r, now);
   sourceState[source.id] = {
     ...prev, ...policy,
     state: r.state,
@@ -167,6 +186,7 @@ for (const source of sources) {
     configSig: configSig(source),
     ...(ok ? {collectorSig: COLLECTOR_SIG} : {}),
     ...(r.quickSeen ? {quickSeen: r.quickSeen} : {}),
+    ...(isWorkday(source) && ok ? {workdayHint: r.workdayHint || null, pendingDetails: !!r.pendingDetails} : {}),
   };
   if (!ok) continue; // errors never touch stored jobs
 
@@ -327,7 +347,7 @@ function scanGapMin(source) {
   // Sites that limit automated traffic (Workday) are checked at most once an hour.
   const kind = source.resolved?.kind || source.type;
   // Qualcomm's Eightfold site answers 429 when visited every 30 minutes, so it is checked hourly.
-  const slow = kind === 'workday' || source.id === 'qualcomm' || (/myworkdayjobs/.test(source.url || '') && !['eightfold', 'phenom'].includes(source.resolved?.kind));
+  const slow = isWorkday(source) || source.id === 'qualcomm';
   // Eightfold sites rate-limit frequent visitors, so they are checked every ~30 minutes.
   // Small company websites (not a recruiting platform) block frequent visits, so every ~30 minutes too.
   const FAST = new Set(['greenhouse', 'lever', 'ashby', 'comeet-public', 'comeet', 'smartrecruiters', 'workable', 'phenom', 'breezy', 'apple', 'amazon', 'elbit', 'google', 'microsoft']);
