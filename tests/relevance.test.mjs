@@ -111,3 +111,11 @@ test('Hardware Engineer and Board Design Engineer roles are apart from technicia
   const pc = classify({title: 'טכנאי/ת PC', description: 'טיפול בתקלות חומרה ותוכנה', detailComplete: true});
   assert.equal(pc.fit, 'irrelevant');
 });
+test('a job is sorted by what its ad is about, not by every field it mentions', () => {
+  const fields = (title, body) => classify({title, description: `${EE}\n${body}`, detailComplete: true}).fields;
+  const passing = 'Work with the verification, physical design, DFT and post-silicon teams.';
+  assert.deepEqual(fields('WiFi FW Engineer', `Develop firmware for wireless chips.\nFirmware debug in C.\nKnowledge of WiFi and RF.\nWiFi standards.\n${passing}`), ['Embedded', 'RF / Communications']);
+  assert.equal(fields('Senior VLSI Engineer', passing).length, 1);
+  assert.ok(!fields('Quality Automation Engineer', 'Test plans and validation.').includes('Control / Robotics'));
+  assert.ok(fields('Automation Engineer', 'PLC and motion control.').includes('Control / Robotics'));
+});
