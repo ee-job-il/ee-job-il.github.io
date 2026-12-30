@@ -3,7 +3,7 @@ import { plain } from './matching.mjs';
 import {isTechnicalTitle} from './categories.mjs';
 import {collectYael,collectLogica,collectRST} from './engineering-services.mjs';
 import {upstreamError} from './upstream-http.mjs';
-import {workdayLocation,workdayDetailTargets} from './workday-details.mjs';
+import {collectWorkday} from './workday.mjs';
 import {collectionFetch} from './collection-budget.mjs';
 import {collectSuccessFactors} from './successfactors.mjs';
 import {collectApple} from './apple.mjs';
@@ -11,7 +11,7 @@ import {collectAeronautics} from './aeronautics.mjs';
 import {collectIEC} from './iec.mjs';
 import {collectMatrix} from './matrix.mjs';
 import {collectMDA} from './mda.mjs';
-import {scanRafael} from './rafael.mjs';
+import {scanRafael,collectIAIPublic} from './rafael.mjs';
 import {collectDiscovered,isIsraeli} from './discovery.mjs';
 import extra from '../data/companies.json' with {type:'json'};
 import connections from '../data/connections.json' with {type:'json'};
@@ -67,7 +67,16 @@ const NO_PUBLIC_BOARD={
  storedot:'עמוד הקריירה של StoreDot מפנה לכתובת שלא עובדת.',
  lidwave:'עמוד הקריירה של Lidwave מפנה רק ל-LinkedIn ולמייל, בלי רשימת משרות באתר.',
 };
+async function scanIAI(source,now=Date.now()){
+ const checkedAt=new Date(now).toISOString();
+ // The company's own site is still tried about every two and a half hours, in case it opens to us.
+ if(Math.floor(now/1500000)%6===0){const own=await scanSourceInner({...source,type:'iai'});if(own.state==='ok')return own;}
+ try{
+  return {...await collectIAIPublic(),sourceId:source.id,checkedAt,state:'partial',message:'אתר הקריירה של התעשייה האווירית חוסם איסוף אוטומטי. מוצגות רק משרות מתאימות שהחברה מפרסמת גם בלוח דרושים, ולכן ייתכן שחסרות משרות.'};
+ }catch(e){return {sourceId:source.id,checkedAt,state:'error',jobs:[],complete:false,message:String(e.message||e)};}
+}
 export async function scanSource(source) {
+ if(source.id==='iai')return scanIAI(source);
  if(NO_PUBLIC_BOARD[source.id]){const r=await scanSourceInner(source);if(r.state!=='pending'&&!(r.state==='error'&&!r.retryAt&&!/HTTP (?:403|429)/.test(r.message||'')))return r;return {...r,state:'noboard',message:NO_PUBLIC_BOARD[source.id]+' החברה לא מפרסמת משרות ברשת, ולכן אין מה לחבר. בודקים שוב כל כמה שעות, ואם יופיע לוח משרות הוא יתחבר אוטומטית.'};}
  return scanSourceInner(source);
 }
@@ -96,56 +105,16 @@ async function scanSourceInner(source) {
  if(source.id==='google')return scanCompany(source,collectGoogle);
  // Microsoft's full official board is on Eightfold; the Israel R&D site lists only a few jobs and is the fallback.
  if(source.id==='microsoft'&&source.resolved?.kind!=='eightfold')return scanCompany(source,collectMicrosoft);
- if(source.id==='iai')source={...source,type:'iai'};
  if(source.aliasOf)return {sourceId:source.id,state:'alias',checkedAt:new Date().toISOString(),message:'המותג נכלל בסריקת החברה האם. המשרות מוצגות פעם אחת בלבד.',jobs:[],complete:false};
  if(['eightfold','phenom','comeet-public'].includes(source.resolved?.kind)){return collectDiscovered({...source,type:'discover'});}
  if(source.type==='discover'){const r=await collectDiscovered(source);if(r.delegate){const result=await scanSourceInner(r.delegate);return {...result,resolved:r.resolved};}return r;}
  const start=new Date().toISOString();
  try{
- if(source.id==='iai')source={...source,type:'iai'};
  if(source.type==='pending')return {sourceId:source.id,state:'pending',message:'עמוד הקריירה אותר; חיבור איסוף אוטומטי עדיין לא הושלם.',jobs:[],complete:false,checkedAt:start};
  let jobs=[], complete=true, total=0, seenIds=[], retryAt=null;
  if(source.type==='workday'){
-  const api=`${source.host}/wday/cxs/${source.tenant}/${source.board}`;
-  let countryFacet=null,countryValue=null,graduateFacet=null;
-  try{const meta=await getJSON(api+'/jobs',{limit:20,offset:0,appliedFacets:{},searchText:''});
-   const flattened=[];function facets(list){for(const f of list||[]){if(f.facetParameter)flattened.push(f);if(f.values)facets(f.values);}}facets(meta.facets);
-   for(const f of flattened){const v=f.values?.find(v=>/^(?:new college grad(?:uate)?s?|university graduates?|recent graduates?|graduates?|entry[- ]level|early career)$/i.test((v.descriptor||'').trim()));if(v){graduateFacet={parameter:f.facetParameter,id:v.id};break;}}
-   for(const f of flattened){const exact=f.values?.filter(v=>v.id&&/^Israel$/i.test(v.descriptor||''));if(exact?.length){countryFacet=f.facetParameter;countryValue=exact.map(v=>v.id);break;}}
-   if(!countryFacet)for(const f of flattened.filter(f=>/location|country/i.test(f.facetParameter))){const values=f.values?.filter(v=>v.id&&isIsraeli(v.descriptor));if(values?.length){countryFacet=f.facetParameter;countryValue=values.map(v=>v.id);break;}}
-  }catch(e){throw e;}
-  const appliedFacets=countryFacet?{[countryFacet]:countryValue}:{};
-  let listings=[];
-  for(let offset=0;offset<1000;offset+=20){
-   const data=await getJSON(api+'/jobs',{limit:20,offset,appliedFacets,searchText:countryFacet?'':'Israel'});
-   if(!Array.isArray(data.jobPostings))throw new Error('מבנה רשימת המשרות השתנה');
-   if(offset===0)total=data.total;listings.push(...data.jobPostings);
-   if(offset+data.jobPostings.length>=total || !data.jobPostings.length)break;
-  }
-  complete=listings.length>=total;
-  // A malformed upstream row must not discard every valid job in the board.
-  const validListing=j=>j&&typeof j.title==='string'&&typeof j.externalPath==='string'&&/^\/job\//.test(j.externalPath);
-  if(listings.some(j=>!validListing(j)))complete=false;
-  listings=listings.filter(validListing);
-  seenIds=listings.map(j=>source.id+':'+j.externalPath.split('_').at(-1));
-  const graduatePaths=new Set();let graduateComplete=true;
-  if(graduateFacet&&countryFacet){
-   try{for(let offset=0;offset<500;offset+=20){const data=await getJSON(api+'/jobs',{limit:20,offset,appliedFacets:{...appliedFacets,[graduateFacet.parameter]:[graduateFacet.id]},searchText:''});if(!Array.isArray(data.jobPostings))throw new Error('Invalid graduate listing');for(const j of data.jobPostings){if(!validListing(j)){complete=false;continue;}graduatePaths.add(j.externalPath);if(!listings.some(x=>x.externalPath===j.externalPath))listings.push(j);}if(offset+data.jobPostings.length>=data.total||!data.jobPostings.length)break;}}catch(e){graduateComplete=false;complete=false;retryAt=e.retryAt||retryAt;}
-  }
-  seenIds=listings.map(j=>source.id+':'+j.externalPath.split('_').at(-1));let detailBlocked=false;
-  const candidates=listings.filter(j=>isRelevant(j.title));
-  // Production refreshes reuse stored descriptions and rotate a bounded detail batch.
-  // Every listing is still checked each run; new/missing descriptions are fetched first.
-  const cached=new Map((source.existingJobs||[]).map(j=>[j.id,j]));
-  const idOf=j=>source.id+':'+j.externalPath.split('_').at(-1);
-  const detailTargets=Array.isArray(source.existingJobs)?workdayDetailTargets(candidates,cached,graduatePaths,idOf):null;
-  jobs=await mapLimit(candidates,4,async j=>{
-   const previous=cached.get(idOf(j));
-   let d=null;if(!detailBlocked&&(!detailTargets||detailTargets.has(idOf(j))))try{d=(await getJSON(api+j.externalPath)).jobPostingInfo;if(!d?.jobDescription){d=null;complete=false;}}catch(e){complete=false;retryAt=e.retryAt||retryAt;if(/HTTP (?:401|403|429|247)/.test(e.message)||e.retryAt)detailBlocked=true;}
-   const loc=workdayLocation(d,j.locationsText,previous?.location);
-   if(!countryFacet&&!israel.test(loc+' '+j.externalPath))return null;
-   return {id:idOf(j),sourceId:source.id,requisitionId:d?.jobReqId||previous?.requisitionId||null,careerLevel:graduatePaths.has(j.externalPath)?'graduate':!graduateComplete?previous?.careerLevel||null:null,title:j.title,location:loc,url:source.host+'/en-US/'+source.board+j.externalPath,description:d?plain(d.jobDescription||''):previous?.description||'',publishedAt:d?.startDate||previous?.publishedAt||null,publishedAge:d?.postedOn||j.postedOn||previous?.publishedAge||null,detailComplete:!!d||!!previous?.detailComplete,detailCheckedAt:d?new Date().toISOString():previous?.detailCheckedAt||null,requirements:d?null:previous?.requirements||null};
-  });
+  const r=await collectWorkday(source,{getJSON,isRelevant});
+  return {sourceId:source.id,state:r.complete?'ok':'partial',message:!r.complete?'נאסף חלק מהמקור. הכיסוי עדיין אינו מלא.':r.pendingDetails?'רשימת המשרות נאספה במלואה. חלק מהתיאורים ייקראו בסריקה הבאה.':'הרשימה נאספה בהצלחה. ההתאמה נקבעת לפי הטקסט הזמין.',checkedAt:start,...r};
  }
  if(source.type==='amazon'){
   let list=[];
@@ -211,7 +180,7 @@ async function scanSourceInner(source) {
  seenIds=jobs.map(j=>j.id);
  }
  jobs=jobs.filter(Boolean);
- if(!jobs.length&&!(source.type==='workday'&&complete)) return {sourceId:source.id,state:'attention',message:'לא נאספו משרות רלוונטיות. נדרש אימות ידני לפני הסקת מסקנות.',jobs:[],complete:false,checkedAt:start,total};
+ if(!jobs.length) return {sourceId:source.id,state:'attention',message:'לא נאספו משרות רלוונטיות. נדרש אימות ידני לפני הסקת מסקנות.',jobs:[],complete:false,checkedAt:start,total};
  return {sourceId:source.id,state:complete?'ok':'partial',message:complete?'הרשימה נאספה בהצלחה. ההתאמה נקבעת לפי הטקסט הזמין.':'נאסף חלק מהמקור. הכיסוי עדיין אינו מלא.',jobs,complete,seenIds,checkedAt:start,total,...(retryAt?{retryAt}:{})};
  }catch(e){return {sourceId:source.id,state:'error',message:String(e.message||e),...(e.retryAt?{retryAt:e.retryAt}:{}),jobs:[],complete:false,checkedAt:start};}
 }

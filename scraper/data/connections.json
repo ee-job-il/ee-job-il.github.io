@@ -773,8 +773,10 @@
   "domain": "nvidia.com"
  },
  "medtronic": {
-  "kind": "phenom",
-  "base": "https://careers.medtronic.com/global/en/"
+  "kind": "workday",
+  "tenant": "medtronic",
+  "host": "https://medtronic.wd1.myworkdayjobs.com",
+  "board": "MedtronicCareers"
  },
  "betshemesh": {
   "kind": "comeet-public",
@@ -887,5 +889,11 @@
  "foresight": {
   "kind": "comeet-public",
   "board": "https://www.comeet.com/jobs/foresightauto/13.000"
+ },
+ "harman": {
+  "kind": "workday",
+  "tenant": "harman",
+  "host": "https://harman.wd3.myworkdayjobs.com",
+  "board": "HARMAN"
  }
 }

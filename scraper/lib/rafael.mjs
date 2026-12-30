@@ -18,6 +18,30 @@ async function fetchHtml(url){
  throw new Error('המקור החזיר עמוד ריק');
 }
 
+// Israel Aerospace Industries: its own careers site shows automated visitors a browser check, which we respect.
+// Like Rafael, it also publishes openings on its public Drushim page; only that part of its openings can be shown.
+const IAI_BOARD='https://www.drushim.co.il/%D7%93%D7%A8%D7%95%D7%A9%D7%99%D7%9D-183961-%D7%AA%D7%A2%D7%A9%D7%99%D7%99%D7%94-%D7%90%D7%95%D7%95%D7%99%D7%A8%D7%99%D7%AA/';
+const IAI_NAME='התעשייה האווירית';
+export async function collectIAIPublic(fetchPage=fetchHtml){
+ const profile=nextData(await fetchPage(IAI_BOARD))?.props?.pageProps?.profile;
+ if(!Array.isArray(profile?.jobs)||profile.name!==IAI_NAME)throw new Error('מבנה לוח התעשייה האווירית בדרושים השתנה');
+ const rows=profile.jobs.filter(j=>j?.companyName===IAI_NAME&&j.id&&j.title&&j.jobUrl);
+ let failures=0;
+ const jobs=(await pooled(rows,2,async row=>{
+  try{
+   const url=new URL(row.jobUrl,'https://www.drushim.co.il');
+   if(url.origin!=='https://www.drushim.co.il')throw new Error('קישור המשרה אינו בלוח');
+   const detail=nextData(await fetchPage(url.href))?.props?.pageProps?.job;
+   if(detail?.companyName!==IAI_NAME)throw new Error('פרטי המשרה לא אומתו');
+   const description=plain([...(detail.description||[]),'דרישות התפקיד',...(detail.requirements||[])].join('\n'));
+   if(description.length<40)throw new Error('תיאור המשרה חסר');
+   return {id:'iai:drushim-'+row.id,sourceId:'iai',title:plain(row.title),location:(detail.cities||row.cities||[]).join(' · ')||'ישראל',url:url.href,description,requirements:plain((detail.requirements||[]).join('\n'))||null,publishedAt:detail.publishedDate||row.publishedAtIso||null,detailComplete:true,availabilityUnverified:true};
+  }catch{failures++;return null;}
+ })).filter(Boolean).filter(j=>classify(j).fit!=='irrelevant');
+ if(rows.length&&failures===rows.length)throw new Error('פרטי המשרות של התעשייה האווירית לא נקראו');
+ return {jobs,total:rows.length,complete:false,seenIds:rows.map(j=>'iai:drushim-'+j.id)};
+}
+
 function nextData(html){
  const $=load(html),raw=$('#__NEXT_DATA__').text();
  if(!raw)throw new Error('נתוני לוח רפאל לא נמצאו');
