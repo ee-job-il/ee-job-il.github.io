@@ -36,13 +36,11 @@ export function categoryMatches(text){const matches=categories.filter(c=>c.patte
 // Titles that name a domain the general patterns miss. Titles only: in an ad's body these words prove little.
 const TITLE_FIELDS=[
  ['Validation',/characteri[sz]ation/i],
- ['Board Design',/\bpackage (?:layout|design)\b/i],
  ['Control / Robotics',/\bGNC\b|guidance,? navigation/i],
  ['RF / Communications',/electronic warfare|\bEW\b|\bradar\b|לוחמה אלקטרונית/i],
  ['System Integration',/\bintegrators?\b/i],
  ['Power / Energy',/חי?שמול/],
 ];
-function titleFields(title){const found=categoryMatches(title);for(const [id,re] of TITLE_FIELDS)if(re.test(title)&&!found.includes(id))found.push(id);return found;}
 // Hardware words in a title: the job is about electronics even when its other words sound like software or IT.
 const HARDWARE_TITLE=/embedded|firmware|\bFW\b|hardware|\bHW\b|electr|silicon|\bchips?\b|\bSoC\b|\bVLSI\b|\bASIC\b|\bFPGA\b|\bRF|\bPCB\b|\bIC\b|serdes|\b[CGN]PU\b|wi-?fi|\bBT\b|bluetooth|\bBLE\b|cellular|wireless|real.?time|\bRT\b|drone|\bUAV\b|robot|autonom|radar|sensor|signal|image|imaging|camera|vision|video|audio|optic|laser|photon|analog|layout|telecom|kernel|drivers?\b|חומרה|אלקטרו|חי?שמ[ו]?ל|קושחה|משובצ|מכ"מ|לייזר/i;
 export const isHardwareTitle=title=>HARDWARE_TITLE.test(title||'');
@@ -59,6 +57,47 @@ function bodyFields(title,description,degree){
  if(degree!=='ee'&&(!technical||SOFTWARE_TITLE.test(title)&&!isHardwareTitle(title)&&!/student|\bintern\b|סטודנט/i.test(title)))return [];
  return categoryMatches(title+' '+description.replace(GENERIC_HEBREW,' '));
 }
+// ---- Hardware and board design ----
+// Almost every ad in this industry says "hardware" somewhere, so that word alone proves nothing. The field is given by
+// a title that names boards or electronics, or by an ad that describes board work itself.
+const BOARD_TITLE=/\bboards?\b|\bPCBA?\b|schematic|\bSI\s?[\/&]\s?PI\b|signal (?:(?:and|&) power )?integrity|power integrity|\bpackage (?:layout|design)\b|כרטיסים|מעגלים (?:אלקטרוניים|מודפסים)/i;
+const ELECTRONICS_TITLE=/hardware|\bHW\b|\bPWA\b|\bSMT\b|\belectronics?\b(?! warfare)|חומרה|אלקטרוניקה|אלקטרוני(?:ת|ים|ות)?(?![א-ת])/i;
+const HARDWARE_ROLE=/engineer|technician|designer|practical|architect|expert|\blead|manager|director|integrator|tester|\bQA\b|student|\bintern\b|מהנדס|הנדסאי|הנדסת|טכנאי|בודק|אופרטור|עורכ|אינטגרטור|מתכנ|סטודנט|ראש|אחראי|\bQA\b/i;
+// "Hardware" that means the chip itself, or software and quality work next to the hardware.
+const CHIP_TITLE=/\bASIC\b|\bchips?\b|\bSoC\b|silicon|\b[CGN]PU\b|\bRTL\b|\bVLSI\b|emulation|verification|physical design|timing|deep learning|artificial intelligence|\bAI\b|\bML\b|machine learning|modell?ing|security|firmware|\bFW\b|software|\bSW\b|architect|camera HW|לוחמה|איכות/i;
+const PLAIN_HARDWARE=/system hardware|hardware systems?|hardware (?:and|&) software|hardware engineer(?!ing)|מהנדס\S* חומרה/i;
+const BOARD_EVIDENCE=[
+ /\bboards?(?:[- ]level)? (?:design|layout|development|bring)|\b(?:design|develop)\w*(?: [\w,&\/-]+){0,4} (?:boards?|PCBA?s?)\b|\bPCBA? (?:design|layout)|(?:תכנון|פיתוח|תכן|עריכת)[^\n.]{0,25}(?:כרטיס|מעגלים (?:אלקטרוניים|מודפסים))/i,
+ /schematic|סכמ(?:ה|ות) (?:חשמלי|אלקטרוני)/i,
+ /\bPCBA?s?\b/i,
+ /altium|or-?cad|\ballegro\b|xpedition|dxdesigner/i,
+ /signal integrity|power integrity|\bSI\/PI\b/i,
+];
+function boardField(title,description,named){
+ const evidence=BOARD_EVIDENCE.filter(re=>re.test(description)),designs=evidence.includes(BOARD_EVIDENCE[0]);
+ const chip=CHIP_TITLE.test(title),software=SOFTWARE_TITLE.test(title)&&!isHardwareTitle(title);
+ if(BOARD_TITLE.test(title)&&!(chip&&!/\b(?:boards?|PCBA?|package)\b|signal|כרטיסים/i.test(title)))return true;
+ if(ELECTRONICS_TITLE.test(title)&&HARDWARE_ROLE.test(title))return !chip||PLAIN_HARDWARE.test(title)||designs&&evidence.length>=2;
+ // New-product introduction is electronics work only where the ad says so.
+ if(/\bNPI\b|new product introduction/i.test(title)&&!/תהליכי|process|installation|mechanical|optical/i.test(title)&&(evidence.length||/electronic|אלקטרוני/i.test(description)))return true;
+ if(/interconnect|high.?speed/i.test(title)&&evidence.length>=2)return true;
+ if(chip||software)return false;
+ // The title names another field (RF, validation...): only an ad that is mostly about designing boards adds this one.
+ return designs&&evidence.length>=(named?3:2);
+}
+function titleFields(title,description){
+ const found=categoryMatches(title).filter(id=>id!=='Board Design');
+ for(const [id,re] of TITLE_FIELDS)if(re.test(title)&&!found.includes(id))found.push(id);
+ if(boardField(title,description,found.length>0))found.push('Board Design');
+ return found;
+}
+// The ad names no field except the word "hardware": a software job is not listed for it, a chip architect belongs with chip design.
+function onlyHardwareWord(title,description,degree){
+ if(!bodyFields(title,description,degree).includes('Board Design'))return [];
+ if(/architect/i.test(title)&&isHardwareTitle(title))return ['Logic Design'];
+ if(SOFTWARE_TITLE.test(title)&&!isHardwareTitle(title))return [];
+ return [/\btest|\bATE\b|בדיק/i.test(title)?'Validation':'Board Design'];
+}
 const ROLE=/engineer|technician|designer|practical|assembl|electrician|מהנדס|הנדסאי|טכנאי|חשמלאי|מתכנ/i;
 function plainElectrical(title){
  if(!ROLE.test(title))return null;
@@ -67,8 +106,11 @@ function plainElectrical(title){
 }
 // A general engineering student job ("R&D Student") that asks for electrical engineering students but names no domain.
 const generalStudent=(title,description,degree)=>degree==='ee'&&/student|\bintern\b|סטודנט/i.test(title)&&!SOFTWARE_TITLE.test(title)&&!/developer|מתכנת/i.test(title)&&/electrical engineering|electronics? engineering|הנדסת (?:ה)?(?:חשמל|אלקטרוניקה)/i.test(description);
-export function roleFields(title,description,degree='ee'){const mentioned=categoryMatches(title+' '+description);let primary=titleFields(title);if(/\bqa\b|test automation/i.test(title)&&/electrical|electronics|hardware|silicon|asic|fpga|semiconductor|embedded|networking|הנדסת חשמל/i.test(title+' '+description)&&!primary.includes('Validation'))primary.push('Validation');// A plain "Electrical Engineer" / "Electronics Technician" names no narrower domain, but it is the core of this site.
+export function roleFields(title,description,degree='ee'){const mentioned=categoryMatches(title+' '+description);let primary=titleFields(title,description);if(/\bqa\b|test automation/i.test(title)&&/electrical|electronics|hardware|silicon|asic|fpga|semiconductor|embedded|networking|הנדסת חשמל/i.test(title+' '+description)&&!primary.includes('Validation'))primary.push('Validation');// A plain "Electrical Engineer" / "Electronics Technician" names no narrower domain, but it is the core of this site.
 if(!primary.length&&!mentioned.length){const plain=plainElectrical(title);if(plain)return {fields:[plain],relatedFields:[],fieldSource:'title'};}
 if(!primary.length&&!mentioned.length&&generalStudent(title,description,degree))return {fields:['Systems'],relatedFields:[],fieldSource:'description'};
-if(!primary.length)return {fields:bodyFields(title,description,degree),relatedFields:[],fieldSource:'description'};return {fields:primary,relatedFields:mentioned.filter(id=>!primary.includes(id)),fieldSource:'title'};}
+const body=()=>bodyFields(title,description,degree).filter(id=>id!=='Board Design');
+// "Electronics Engineer" is a wide title: the ad says what else the job is about.
+if(primary.length===1&&primary[0]==='Board Design'&&!BOARD_TITLE.test(title)&&!/hardware|חומרה/i.test(title))return {fields:[...primary,...body()],relatedFields:[],fieldSource:'title'};
+if(!primary.length){const found=body();return {fields:found.length?found:onlyHardwareWord(title,description,degree),relatedFields:[],fieldSource:'description'};};return {fields:primary,relatedFields:mentioned.filter(id=>!primary.includes(id)),fieldSource:'title'};}
 export function normalizeFields(values=[]){const out=[];for(const v of values){const arr=v==='Analog / RF'?['Analog / Mixed-Signal','RF / Communications']:v==='Power / Control'?['Power / Energy','Control / Robotics']:[v];for(const x of arr)if(fieldIds.includes(x)&&!out.includes(x))out.push(x)}return out;}

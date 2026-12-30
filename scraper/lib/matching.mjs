@@ -84,7 +84,7 @@ export function classify(job) {
  if(fit==='entry'&&job.careerLevel==='graduate')classificationEvidence.unshift('סיווג המעסיק: New College Graduate');
  if(fit==='entry'&&!classificationEvidence.length){const line=text.split('\n').find(line=>/no .*experience|without .*experience|ללא ניסיון|looking for.*(?:junior|graduate)|recent graduates?|new graduates?|פתוחה גם לבוגרים/i.test(line));if(line)classificationEvidence.push(line.slice(0,450));}
  const careerStage=fit==='student'?'student':fit==='entry'?'graduate':fit==='experienced'?(senior?'senior':'experienced'):'uncertain';
- return reviewedClassification(job,{classificationVersion:'2026-12-27.1',careerStage,classificationEvidence:classificationEvidence.slice(0,4),fields:tags,relatedFields,fieldSource,fit,reason,minYears,maxYears,experienceConflict,evidence:[...new Set(evidence)].slice(0,4),degreeMatch:ee,degreeStatus:degree,student,detailComplete:full});
+ return reviewedClassification(job,{classificationVersion:'2026-12-31.1',careerStage,classificationEvidence:classificationEvidence.slice(0,4),fields:tags,relatedFields,fieldSource,fit,reason,minYears,maxYears,experienceConflict,evidence:[...new Set(evidence)].slice(0,4),degreeMatch:ee,degreeStatus:degree,student,detailComplete:full});
 }
 
 export function experienceGroup(job){if(job.fit==='student')return 'student';if(job.fit==='entry')return 'entry';if(job.minYears!==null&&job.minYears!==undefined&&job.minYears>=1&&job.minYears<=2)return 'oneTwo';if(job.minYears>=3)return 'threePlus';if(job.fit==='experienced')return 'unspecified';return 'unknown';}

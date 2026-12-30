@@ -87,3 +87,20 @@ test('a general student job that asks for electrical engineering students is lis
   assert.equal(classify({title: 'Software Student', detailComplete: true, description: 'B.Sc. student in Computer Science'}).fit, 'irrelevant');
   assert.equal(classify({title: 'סטודנט.ית לרווחה', detailComplete: true, description}).fit, 'irrelevant');
 });
+test('hardware and board design: the field needs a board or electronics title, or an ad about designing boards', () => {
+  const board = (title, description) => classify({title, description: `${EE}\n${description}`, detailComplete: true}).fields.includes('Board Design');
+  const passing = 'Work with embedded teams and hardware engineers to design the next generation. Validation of RTL.';
+  for (const title of ['AI Software Engineer', 'Machine Learning Engineer', 'Senior C++ Software Engineer', 'ML Research Engineer', 'Senior Chip Architect', 'Machine Learning Hardware Architect', 'Hardware Verification Engineer', 'Electronic Warfare Team Leader']) assert.equal(board(title, passing), false, title);
+  for (const title of ['Hardware Engineer', 'Board Design Engineer', 'HW Lead Engineer', 'Electronics Engineer', 'PCB Layout Designer', 'Signal Integrity Engineer', 'Hardware Manufacturing Integrator', 'Hardware and Software System Engineer', 'Hardware Systems Architect',
+    'הנדסאי.ת בדיקות כרטיסים אלקטרוניים', 'מהנדס.ת פיתוח חומרה', 'מהנדס/ת אלקטרוניקה', 'מהנדס/ת חומרה – התמחות ב Firmware', 'ASIC Board Design Engineer']) assert.equal(board(title, passing), true, title);
+  const design = 'Board design from schematics to PCB layout, with Altium.';
+  assert.equal(board('Development Engineer', design), true);
+  assert.equal(board('Development Engineer', 'Read schematics, firmware validation.'), false);
+  assert.equal(board('Senior RF Engineer', design), true);
+  assert.equal(board('Embedded Software Engineer', design), false);
+});
+test('a software job whose ad only says "hardware" is not listed; a chip architect goes to chip design', () => {
+  const passing = 'Our hardware engineers and software engineers work together.';
+  assert.equal(listed('Senior Software Engineer', `${EE}\n${passing}`), false);
+  assert.deepEqual(classify({title: 'Hardware Architect, Deep Learning', description: `${EE}\n${passing}`, detailComplete: true}).fields, ['Logic Design']);
+});
