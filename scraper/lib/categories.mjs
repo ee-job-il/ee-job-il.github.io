@@ -5,6 +5,7 @@ export const categories=[
 {id:'DFT',label:'תכנון לבדיקת שבבים',short:'DFT / ATPG',description:'DFT, ATPG, Scan, MBIST, BIST, Design for Test',examples:['DFT Engineer'],patterns:[/\bdft\b|\batpg\b|\bmbist\b|design.for.test|scan insertion/i]},
 {id:'Analog / Mixed-Signal',label:'תכנון אנלוגי ומשולב',short:'Analog / Mixed-Signal',description:'Analog IC, Mixed-Signal, Circuit Design, ADC, DAC, PLL',examples:['Analog IC Design Engineer','Mixed-Signal Design Engineer'],patterns:[/analog.*(?:design|ic|circuit|engineer)|mixed.signal|circuit design|\badc\b|\bdac\b|\bpll\b/i]},
 {id:'Board Design',label:'תכנון חומרה וכרטיסים',short:'Hardware / Board Design',description:'Hardware, Board Design, PCB Layout, Signal Integrity, Power Integrity, High-Speed',examples:['Hardware Design Engineer','Board Design Engineer','PCB Layout Engineer','Signal Integrity Engineer','Power Integrity Engineer','High-Speed Hardware Engineer','Embedded Hardware Engineer'],patterns:[/תכנון כרטיסים|פיתוח כרטיסים|תכן כרטיסים|חומרה|board design|pcb|schematic|hardware.*(?:design|engineer)|embedded hardware|signal integrity|power integrity|high.speed hardware|\bsi\/pi\b/i]},
+{id:'Electronics Lab',label:'אלקטרוניקה: בדיקות, ייצור וטכנאים',short:'Electronics Test / Production',description:'Electronics technicians, board testing, hardware validation, NPI, production and quality',examples:['Electronics Technician','Board Test Engineer','Hardware Validation Engineer','NPI Engineer'],patterns:[]},
 {id:'FPGA',label:'תכנון ופיתוח FPGA',short:'FPGA',description:'FPGA Design, FPGA Verification, Prototyping, Vivado, Quartus',examples:['FPGA Design Engineer','FPGA Verification Engineer','FPGA Prototyping Engineer'],patterns:[/fpga|vivado|quartus/i]},
 {id:'Embedded',label:'מערכות משובצות וקושחה',short:'Embedded / Firmware',description:'Embedded Software, Firmware, Embedded Linux, BSP, Drivers, RTOS',examples:['Embedded Software Engineer','Firmware Engineer','Embedded Linux Engineer','BSP Engineer'],patterns:[/network operating systems?|\bsonic\b|embedded software|embedded linux|firmware|\brtos\b|\bbsp\b|device drivers?|embedded engineer/i]},
 {id:'RF / Communications',label:'תקשורת, RF ועיבוד אותות',short:'RF / Wireless / DSP',description:'RF, Antenna, Communication Systems, Wireless, DSP, PHY, Modem',examples:['RF Engineer','Antenna Engineer','Communication Systems Engineer','Wireless Systems Engineer','DSP Engineer'],patterns:[/\brf\b|antennas?|radio frequency|wireless|communication systems?|\bdsp\b|signal processing|\bphy\b|modem/i]},
@@ -85,14 +86,18 @@ function boardField(title,description,named){
  // The title names another field (RF, validation...): only an ad that is mostly about designing boards adds this one.
  return designs&&evidence.length>=(named?3:2);
 }
+// Soldering is electronics work where the ad speaks of boards.
+const SOLDERING=/solder|מלחימ/i;
 function titleFields(title,description){
  const found=categoryMatches(title).filter(id=>id!=='Board Design');
  for(const [id,re] of TITLE_FIELDS)if(re.test(title)&&!found.includes(id))found.push(id);
- if(boardField(title,description,found.length>0))found.push('Board Design');
+ if(boardField(title,description,found.length>0)||SOLDERING.test(title)&&/\bPCBA?\b|\bBGA\b|כרטיסים אלקטרוניים/i.test(description))found.push('Board Design');
  return found;
 }
 // The ad names no field except the word "hardware": a software job is not listed for it, a chip architect belongs with chip design.
 function onlyHardwareWord(title,description,degree){
+ // Office computer and phone support, not electronics.
+ if(/\bPC\b|\bIT\b|מחשוב|סלולר|help ?desk/i.test(title))return [];
  if(!bodyFields(title,description,degree).includes('Board Design'))return [];
  if(/architect/i.test(title)&&isHardwareTitle(title))return ['Logic Design'];
  if(SOFTWARE_TITLE.test(title)&&!isHardwareTitle(title))return [];
@@ -106,7 +111,17 @@ function plainElectrical(title){
 }
 // A general engineering student job ("R&D Student") that asks for electrical engineering students but names no domain.
 const generalStudent=(title,description,degree)=>degree==='ee'&&/student|\bintern\b|סטודנט/i.test(title)&&!SOFTWARE_TITLE.test(title)&&!/developer|מתכנת/i.test(title)&&/electrical engineering|electronics? engineering|הנדסת (?:ה)?(?:חשמל|אלקטרוניקה)/i.test(description);
-export function roleFields(title,description,degree='ee'){const mentioned=categoryMatches(title+' '+description);let primary=titleFields(title,description);if(/\bqa\b|test automation/i.test(title)&&/electrical|electronics|hardware|silicon|asic|fpga|semiconductor|embedded|networking|הנדסת חשמל/i.test(title+' '+description)&&!primary.includes('Validation'))primary.push('Validation');// A plain "Electrical Engineer" / "Electronics Technician" names no narrower domain, but it is the core of this site.
+// The hardware field is for the people who design the hardware: Hardware Engineer and Board Design Engineer. Technicians, testers,
+// production, quality and project roles around the same boards have a field of their own.
+const DESIGN_TITLE=/hardware (?:system |design |development )?engineer\b|\bHW (?:design )?engineer\b|board design(?:er)? engineer|מהנדס\S* (?:פיתוח )?חומרה/i;
+const LAB_TITLE=/technician|practical|\btest(?:er|ing|s)?\b|validation|characteri[sz]ation|quality|reliability|\bQA\b|\bNPI\b|manufactur|production|integrat|operator|assembl|wiring|solder|\bSMT\b|\bPWA\b|\bATE\b|certification|configuration|sales|applications? engineer|application|customer|maintenance|sustaining|(?:program|project) manager|product engineer|הנדסאי|טכנאי|בודק|בדיקות|אופרטור|איכות|ייצור|אינטגרטור|מלחימ|מדידות|מבדק|פרויקט|רכיבים|ניסויים|צב\s*["״']?\s*ד/i;
+const ALWAYS_LAB=/validation|characteri[sz]ation|\bquality\b|\bATE\b|failure analysis|\bNPI\b|test (?:and|&)|technician|practical|הנדסאי|טכנאי/i;
+const designsHardware=title=>!ALWAYS_LAB.test(title)&&(!LAB_TITLE.test(title)||DESIGN_TITLE.test(title));
+export function roleFields(title,description,degree='ee'){
+ const result=rawFields(title,description,degree);
+ return designsHardware(title)?result:{...result,fields:result.fields.map(id=>id==='Board Design'?'Electronics Lab':id)};
+}
+function rawFields(title,description,degree='ee'){const mentioned=categoryMatches(title+' '+description);let primary=titleFields(title,description);if(/\bqa\b|test automation/i.test(title)&&/electrical|electronics|hardware|silicon|asic|fpga|semiconductor|embedded|networking|הנדסת חשמל/i.test(title+' '+description)&&!primary.includes('Validation'))primary.push('Validation');// A plain "Electrical Engineer" / "Electronics Technician" names no narrower domain, but it is the core of this site.
 if(!primary.length&&!mentioned.length){const plain=plainElectrical(title);if(plain)return {fields:[plain],relatedFields:[],fieldSource:'title'};}
 if(!primary.length&&!mentioned.length&&generalStudent(title,description,degree))return {fields:['Systems'],relatedFields:[],fieldSource:'description'};
 const body=()=>bodyFields(title,description,degree).filter(id=>id!=='Board Design');
