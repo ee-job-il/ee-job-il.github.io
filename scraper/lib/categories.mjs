@@ -33,10 +33,11 @@ categories.find(c=>c.id==='RF / Communications').patterns.push(/עיבוד או�
 const TECHNICAL_TITLE=/algorithm|אלגורית|\bstudents?\b|\bintern(?:s|ship)?\b|סטודנט|technician|טכנאי|הנדסאי|\b(?:RF|DSP|DFT|ASIC|SoC|VLSI|RTL|IC|HW|PCB|EMC|EMI|EDA|FW)\b|analog|antenna|radar|electro|silicon|\bchips?\b|embedded|photonic|\blaser|integrator|אינטגרטור|חומרה|קושחה|אנטנ|לייזר|מכ"מ/i;
 export const isTechnicalTitle=title=>TECHNICAL_TITLE.test(title||'');
 export const fieldIds=categories.map(c=>c.id);
-export function categoryMatches(text){const matches=categories.filter(c=>c.patterns.some(re=>re.test(text))).map(c=>c.id);if(/(?:design|test|qa|software|verification|network|infrastructure).{0,25}automation|automation.{0,20}(?:test|qa|software)/i.test(text)&&!/robotics?|motion control|industrial automation|control systems?|mechatronic|בקרה תעשייתית/i.test(text))return matches.filter(id=>id!=='Control / Robotics');return matches;}
+export function categoryMatches(text){const matches=categories.filter(c=>c.patterns.some(re=>re.test(text))).map(c=>c.id);if(/(?:design|test|qa|quality|security|layout|\bcad\b|software|verification|network|infrastructure).{0,25}automation|automation.{0,20}(?:test|qa|software)|(?:test|qa|בדיקות|בודק).{0,15}אוטומ/i.test(text)&&!/robotics?|motion control|industrial automation|control systems?|mechatronic|בקרה תעשייתית/i.test(text))return matches.filter(id=>id!=='Control / Robotics');return matches;}
 // Titles that name a domain the general patterns miss. Titles only: in an ad's body these words prove little.
 const TITLE_FIELDS=[
  ['Validation',/characteri[sz]ation/i],
+ ['Validation',/quality automation/i],
  ['Control / Robotics',/\bGNC\b|guidance,? navigation/i],
  ['RF / Communications',/electronic warfare|\bEW\b|\bradar\b|לוחמה אלקטרונית/i],
  ['System Integration',/\bintegrators?\b/i],
@@ -103,6 +104,26 @@ function onlyHardwareWord(title,description,degree){
  if(SOFTWARE_TITLE.test(title)&&!isHardwareTitle(title))return [];
  return [/\btest|\bATE\b|בדיק/i.test(title)?'Validation':'Board Design'];
 }
+// What a title says about the field although it is too general to list a job by itself.
+const TITLE_HINTS=[
+ ['Validation',/quality|\bQA\b|\btest|\bATE\b|debug|diagnostics|איכות|בודק|בדיק|צב["״']?ד/i],
+ ['Embedded',/\bFW\b|real.?time|kernel|drivers?\b|system software|\bBT SW\b/i],
+ ['Logic Design',/\bVLSI\b|\bASIC\b|\bSoC\b|\b[CGN]PU\b|\bchip\b/i],
+ ['RF / Communications',/\bRFIC\b|wi-?fi|\bBT\b|bluetooth|physical layer/i],
+ ['Computer Vision / Navigation',/deep learning|object perception|image processing|\bcamera system/i],
+ ['System Integration',/integration/i],
+ ['Optics / Electro-Optics',/laser|optic|camera|imaging/i],
+ ['Systems',/system.{0,12}architect|system designer|algorithm/i],
+ ['Power / Energy',/\bpower\b|electrical/i],
+];
+// An ad's body names many fields in passing ("you will work with the validation team"). The job belongs to the few it keeps
+// coming back to: those on two lines or more, at most three. The strongest one always stays, so no job is lost.
+function strongest(title,description,found){
+ if(found.length<2)return found;
+ const lines=description.split(/\n|(?<=[.;])\s+/),hits=id=>{const c=categories.find(x=>x.id===id);return lines.filter(l=>c.patterns.some(re=>re.test(l))).length+(TITLE_HINTS.some(([f,re])=>f===id&&re.test(title))?10:0);};
+ const ranked=found.map(id=>({id,n:hits(id)})).sort((x,y)=>y.n-x.n);
+ return ranked.filter((x,i)=>i===0||i<3&&x.n>=2).map(x=>x.id);
+}
 const ROLE=/engineer|technician|designer|practical|assembl|electrician|מהנדס|הנדסאי|טכנאי|חשמלאי|מתכנ/i;
 function plainElectrical(title){
  if(!ROLE.test(title))return null;
@@ -124,7 +145,7 @@ export function roleFields(title,description,degree='ee'){
 function rawFields(title,description,degree='ee'){const mentioned=categoryMatches(title+' '+description);let primary=titleFields(title,description);if(/\bqa\b|test automation/i.test(title)&&/electrical|electronics|hardware|silicon|asic|fpga|semiconductor|embedded|networking|הנדסת חשמל/i.test(title+' '+description)&&!primary.includes('Validation'))primary.push('Validation');// A plain "Electrical Engineer" / "Electronics Technician" names no narrower domain, but it is the core of this site.
 if(!primary.length&&!mentioned.length){const plain=plainElectrical(title);if(plain)return {fields:[plain],relatedFields:[],fieldSource:'title'};}
 if(!primary.length&&!mentioned.length&&generalStudent(title,description,degree))return {fields:['Systems'],relatedFields:[],fieldSource:'description'};
-const body=()=>bodyFields(title,description,degree).filter(id=>id!=='Board Design');
+const body=()=>strongest(title,description,bodyFields(title,description,degree).filter(id=>id!=='Board Design'));
 // "Electronics Engineer" is a wide title: the ad says what else the job is about.
 if(primary.length===1&&primary[0]==='Board Design'&&!BOARD_TITLE.test(title)&&!/hardware|חומרה/i.test(title))return {fields:[...primary,...body()],relatedFields:[],fieldSource:'title'};
 if(!primary.length){const found=body();return {fields:found.length?found:onlyHardwareWord(title,description,degree),relatedFields:[],fieldSource:'description'};};return {fields:primary,relatedFields:mentioned.filter(id=>!primary.includes(id)),fieldSource:'title'};}
