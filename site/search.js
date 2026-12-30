@@ -30,6 +30,7 @@ const COMPANIES = {
   flytrex: 'פליטרקס', regulus: 'רגולוס', smartshooter: 'סמארטשוטר', micron: 'מיקרון', microchip: 'מיקרוצ\'יפ', altera: 'אלטרה', renesas: 'רנסאס', arm: 'ארם', motorola: 'מוטורולה', stratasys: 'סטרטסיס', eitanmedical: 'איתן מדיקל',
   kornit: 'קורנית', landacorp: 'לנדא', ti: 'טקסס אינסטרומנטס', harman: 'הרמן', infineon: 'אינפיניון', hp: 'אינדיגו', ethernity: 'אתרניטי', yaelgroup: 'קבוצת יעל', lumus: 'לומוס', enlight: 'אנלייט', betshemesh: 'מנועי בית שמש',
   unitronics: 'יוניטרוניקס', elspec: 'אלספק', supercom: 'סופרקום', xtend: 'אקסטנד', kla: 'קיי אל איי', gehealthcare: 'ג\'נרל אלקטריק', iec: 'חברת החשמל', noga: 'נגה',
+  infinidat: 'אינפינידט', cardo: 'קארדו', liveu: 'לייביו', redler: 'רדלר', raphael: 'מגופים', magal: 'מגל', megoafek: 'מגו אפק', mergroup: 'קבוצת מר', mentee: 'מנטי', uveye: 'יובאיי', opsys: 'אופסיס', ophir: 'אופיר', acsmotion: 'איי סי אס',
 };
 // Matched against the job title and its fields, never the ad text, so a passing mention adds nothing.
 const TERMS = [

@@ -1762,5 +1762,141 @@
   "url": "https://nextvision-sys.com/careers/",
   "type": "discover",
   "color": "#1b3a57"
+ },
+ {
+  "id": "mentee",
+  "name": "Mentee Robotics",
+  "sector": "רובוטיקה, חומרה ובקרה",
+  "url": "https://www.comeet.com/jobs/mentee_robotics/6A.002",
+  "type": "discover",
+  "color": "#28615c"
+ },
+ {
+  "id": "infinidat",
+  "name": "Infinidat",
+  "sector": "מערכות אחסון וחומרה",
+  "url": "https://www.comeet.com/jobs/infinidat/D6.003",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "cardo",
+  "name": "Cardo Systems",
+  "sector": "חומרה, RF ותקשורת",
+  "url": "https://www.comeet.com/jobs/cardosystems/F2.003",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "majesticlabs",
+  "name": "Majestic Labs",
+  "sector": "שרתי AI, חומרה ושבבים",
+  "url": "https://www.comeet.com/jobs/majesticlabs/AA.004",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "acsmotion",
+  "name": "ACS Motion Control",
+  "sector": "בקרת תנועה והספק",
+  "url": "https://www.comeet.com/jobs/acs/14.000",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "asio",
+  "name": "ASIO Technologies",
+  "sector": "ביטחון, רחפנים וחומרה",
+  "url": "https://www.comeet.com/jobs/asiotechnologies/7B.002",
+  "type": "discover",
+  "color": "#28615c"
+ },
+ {
+  "id": "liveu",
+  "name": "LiveU",
+  "sector": "שידור וידאו וחומרה",
+  "url": "https://www.comeet.com/jobs/liveu/90.00C",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "uveye",
+  "name": "UVeye",
+  "sector": "חיישנים, ראייה ומערכות",
+  "url": "https://www.comeet.com/jobs/uveye/92.00F",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "megoafek",
+  "name": "Mego Afek",
+  "sector": "מכשור רפואי ואלקטרוניקה",
+  "url": "https://www.comeet.com/jobs/megoafek/7A.003",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "magal",
+  "name": "Magal Solutions",
+  "sector": "מערכות אבטחה וחומרה",
+  "url": "https://www.comeet.com/jobs/magalsolutions/7A.005",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "pixelsight",
+  "name": "PixelSight",
+  "sector": "אלקטרואופטיקה ו-Embedded",
+  "url": "https://www.comeet.com/jobs/pixelsight/7B.00E",
+  "type": "discover",
+  "color": "#28615c"
+ },
+ {
+  "id": "mergroup",
+  "name": "Mer Group",
+  "sector": "תקשורת, ביטחון ומערכות",
+  "url": "https://www.comeet.com/jobs/mergroup/0B.00B",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "unconventional",
+  "name": "Unconventional",
+  "sector": "שבבי AI",
+  "url": "https://unconv.ai/careers",
+  "type": "discover",
+  "color": "#3b82a8"
+ },
+ {
+  "id": "ophir",
+  "name": "Ophir · MKS",
+  "sector": "אופטיקה, לייזר ואלקטרוניקה",
+  "url": "https://mksinst.wd1.myworkdayjobs.com/MKSCareersEMEA",
+  "type": "discover",
+  "color": "#4e9b79"
+ },
+ {
+  "id": "redler",
+  "name": "Redler Technologies",
+  "sector": "בקרי מנועים והספק",
+  "url": "https://redlertechnologies.com/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "raphael",
+  "name": "Raphael Valves",
+  "sector": "בקרה ואלקטרוניקה למערכות מים",
+  "url": "https://www.raphael-valves.com/contact/careers",
+  "type": "discover",
+  "color": "#28615c"
+ },
+ {
+  "id": "opsys",
+  "name": "Opsys Technologies",
+  "sector": "LiDAR, אלקטרוניקה ומערכות רכב",
+  "url": "https://www.opsys-tech.com/careers",
+  "type": "discover",
+  "color": "#7864b3"
  }
 ]

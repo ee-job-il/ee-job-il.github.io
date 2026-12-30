@@ -887,5 +887,95 @@
  "foresight": {
   "kind": "comeet-public",
   "board": "https://www.comeet.com/jobs/foresightauto/13.000"
+ },
+ "mentee": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/mentee_robotics/6A.002"
+ },
+ "infinidat": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/infinidat/D6.003"
+ },
+ "cardo": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/cardosystems/F2.003"
+ },
+ "majesticlabs": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/majesticlabs/AA.004"
+ },
+ "acsmotion": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/acs/14.000"
+ },
+ "asio": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/asiotechnologies/7B.002"
+ },
+ "liveu": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/liveu/90.00C"
+ },
+ "uveye": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/uveye/92.00F"
+ },
+ "megoafek": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/megoafek/7A.003"
+ },
+ "magal": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/magalsolutions/7A.005"
+ },
+ "pixelsight": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/pixelsight/7B.00E"
+ },
+ "mergroup": {
+  "kind": "comeet-public",
+  "board": "https://www.comeet.com/jobs/mergroup/0B.00B"
+ },
+ "unconventional": {
+  "kind": "greenhouse",
+  "board": "unconventionalinc"
+ },
+ "ophir": {
+  "kind": "workday",
+  "tenant": "mksinst",
+  "host": "https://mksinst.wd1.myworkdayjobs.com",
+  "board": "MKSCareersEMEA"
+ },
+ "redler": {
+  "kind": "html",
+  "url": "https://redlertechnologies.com/careers/",
+  "cardSelector": "a[href*='/careers/']",
+  "linkPattern": "/careers/[A-Za-z0-9]{15,}/?$",
+  "contentSelector": "main section:nth-of-type(2)",
+  "detailTitleSelector": "h1",
+  "locationPattern": "Location:\\s*([^\\n]*?Israel)",
+  "verifiedLocation": "Kfar Saba, Israel",
+  "completeListing": true
+ },
+ "raphael": {
+  "kind": "html",
+  "url": "https://www.raphael-valves.com/contact/careers",
+  "cardSelector": "a[href*='/contact/careers/']",
+  "linkPattern": "/contact/careers/[^/]+$",
+  "contentSelector": ".job__main",
+  "detailTitleSelector": "h1",
+  "verifiedLocation": "Or Akiva, Israel",
+  "completeListing": true
+ },
+ "opsys": {
+  "kind": "html",
+  "url": "https://www.opsys-tech.com/careers",
+  "cardSelector": "a[href*='/careers/']",
+  "linkPattern": "/careers/\\d+$",
+  "contentSelector": "#comp-l56y3ha0, #comp-l56q6yj3",
+  "detailTitleSelector": "#comp-l56rfbo61",
+  "completeListing": true,
+  "contentAll": true,
+  "locationPattern": "Job #\\s*\\d+\\s*\\|\\s*([^|\\n]+(?:\\|\\s*[^|\\n]+)?)"
  }
 }

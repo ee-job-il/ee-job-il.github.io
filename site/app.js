@@ -69,6 +69,7 @@ function writeState() {
 
 // every filter except experience; the tiles show counts for the other filters
 // Quick topic buttons in the header match the job title only, so a word deep in a description can't pull in unrelated jobs.
+// Board also takes the whole hardware and board field, which the scanner gives only to jobs about electronics.
 const CHIPS = {
   FPGA: /\bfpga\b/i,
   Verification: /verif|\bdv\b|formal|וריפיקציה/i,
@@ -94,7 +95,7 @@ function baseFiltered() {
     if (days && today - israelDay(jobTime(j)) >= days) return false;
     if (cats.size && !j.cat.some(c => cats.has(c))) return false;
     if (co && j.c !== co) return false;
-    if (chip && !CHIPS[chip].test(j.t)) return false;
+    if (chip && !CHIPS[chip].test(j.t) && !(chip === 'Board' && (j.cat || []).includes('Board Design'))) return false;
     if (stat === 'new' && !isToday(j)) return false;
     if (stat === 'junior' && !j.g.includes('student') && !j.g.includes('entry')) return false;
     if (reg && !reg.test(j.l)) return false;
