@@ -18,7 +18,7 @@ for (const c of m.categories) {
   const l = document.createElement('label'), i = document.createElement('input');
   i.type = 'checkbox'; i.value = c.id; l.append(i, ' ' + c.label); $('cats').append(l);
 }
-// The 20 fields stay folded; the line shows what is chosen.
+// The fields stay folded; the line shows what is chosen.
 const catSummary = () => { const n = $('cats').querySelectorAll('input:checked').length; $('catsum').textContent = `בחירת תחומים · כרגע: ${n ? n + ' תחומים נבחרו' : 'כל התחומים'}`; };
 $('cats').addEventListener('change', catSummary);
 const checked = id => [...$(id).querySelectorAll('input:checked')].map(i => i.value);
