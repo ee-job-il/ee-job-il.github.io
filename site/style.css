@@ -273,4 +273,5 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(120,150,200,.16
 .askbar p{margin:0 0 10px;overflow-wrap:anywhere}.askbar div{display:flex;gap:10px}
 .askbar button{flex:1;font-weight:700;border-radius:12px;padding:11px;border:1px solid var(--line);background:none;color:var(--ink)}
 .askbar #askyes{background:#22c55e;border-color:#22c55e;color:#06210f}
-@media (max-width:700px){.compact .card:not(.open) .applybtn{display:none}}
+/* In the short phone rows too, so someone who applies later marks it without unfolding the job; undo stays inside the job. */
+@media (max-width:700px){.compact .card:not(.open) .applybtn{padding:5px 12px;margin-top:4px;font-size:.8rem}.compact .is-applied:not(.open) .applybtn{display:none}}
