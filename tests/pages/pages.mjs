@@ -233,6 +233,7 @@ test('"I applied" is offered only after a job was opened, and stays marked', asy
     assert.equal(await card.locator('.applybtn').isVisible(), true);
     // Later, from the list itself and without unfolding the job; only next to the job that was opened.
     await page.reload();
+    await page.waitForSelector('.applybtn:visible'); // the list is drawn a moment after the page loads
     assert.equal(await page.locator('.applybtn:visible').count(), 1);
     await card.locator('.applybtn').click();
     assert.match(await card.getAttribute('class'), /is-applied/);
