@@ -196,6 +196,26 @@ test('a job that newly opened comes first, also when the company dates it months
     await page.context().close();
   } finally { DATA.jobs = before; }
 });
+test('a wrong job is reported with one tap, and a failed report can be sent again', async () => {
+  let fail = true;
+  const {page, sent, errors} = await counted('#j=' + code('nvidia:1'), {onboarded: '1'}, () => ({json: {ok: !fail}}), {viewport: {width: 360, height: 740}});
+  await page.waitForSelector('.card');
+  assert.equal(await page.isVisible('.report-ask'), false); // folded card on a phone
+  await page.click('.title');
+  assert.equal(await page.isVisible('.report-choices'), false);
+  await page.click('.report-ask');
+  await page.click('[data-reason=level]');
+  await page.waitForFunction(() => /לא נשלח/.test(document.querySelector('.report').textContent));
+  fail = false;
+  await page.click('[data-reason=level]');
+  await page.waitForFunction(() => /תודה/.test(document.querySelector('.report').textContent));
+  const reports = sent.filter(s => s[0] === '/report').map(s => s[1]);
+  assert.equal(reports.length, 2);
+  assert.deepEqual({...reports[1], v: 0}, {v: 0, job: 'nvidia:1', reason: 'level'});
+  assert.equal(reports[0].v, reports[1].v);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+  assert.deepEqual(errors, []);
+});
 test('"I applied" is offered only after a job was opened, and stays marked', async () => {
   for (const viewport of [{width: 1000, height: 800}, {width: 360, height: 700}]) {
     const {page, errors, count} = await open('', {options: {viewport}}), card = page.locator('.card', {hasText: 'RF Engineer'}), phone = viewport.width < 700;

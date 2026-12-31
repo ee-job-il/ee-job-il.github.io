@@ -2,6 +2,7 @@
 // every table is keyed by it, so a device that visits many times, or opens a job twice, is counted once.
 // Kept in one Durable Object: its database handles simultaneous visits correctly, unlike KV.
 const DAY = 86400000, KEEP_DAYS = 400, NEW_PER_HOUR = 100, OPENS_PER_DAY = 200;
+const REASONS = ['closed', 'link', 'level', 'field', 'location', 'unrelated'], FLAGS_PER_DAY = 20, FLAGS_PER_HOUR = 40, FLAGS_KEPT = 3000, FLAG_DAYS = 30;
 export const LEVELS = ['student', 'entry', 'oneTwo', 'threePlus', 'all'];
 const VISITOR_LEVELS = ['student', 'entry', 'oneTwo', 'threePlus', 'unspecified', 'unknown', 'blocked'];
 const KINDS = ['app', 'phone', 'computer'];
@@ -24,6 +25,7 @@ export class Stats {
       'devices (id TEXT PRIMARY KEY, first TEXT, last TEXT, kind TEXT, source TEXT, level TEXT)',
       'visits (day TEXT, id TEXT, PRIMARY KEY (day, id))',
       'opens (id TEXT, job TEXT, day TEXT, PRIMARY KEY (id, job))',
+      'flags (job TEXT, reason TEXT, id TEXT, at TEXT, PRIMARY KEY (job, reason, id))', // visitors' reports that something is wrong with a job
     ]) this.sql.exec(`CREATE TABLE IF NOT EXISTS ${table} WITHOUT ROWID`);
     this.sql.exec('CREATE TABLE IF NOT EXISTS tries (at INTEGER)');
     // Added on 28.12.2026. A device without a country was counted before visitors had to touch the page, so it may be a robot:
@@ -34,7 +36,7 @@ export class Stats {
   number(query, ...values) { return this.rows(query, ...values)[0].n; }
   async fetch(request) {
     const {action, ...data} = await request.json();
-    return Response.json(this[{visit: 'visit', open: 'open', report: 'report', forget: 'forget', tryPin: 'tryPin', pinOk: 'pinOk', pinReset: 'pinReset'}[action]](data, Date.now()) ?? {ok: true});
+    return Response.json(this[{visit: 'visit', open: 'open', report: 'report', flag: 'flag', flags: 'flags', forget: 'forget', tryPin: 'tryPin', pinOk: 'pinOk', pinReset: 'pinReset'}[action]](data, Date.now()) ?? {ok: true});
   }
   visit({v, level, kind, source, ip, country}, now) {
     const day = israelDay(now), known = this.rows('SELECT last, level, country FROM devices WHERE id = ?', v)[0];
@@ -64,6 +66,21 @@ export class Stats {
     if (!this.rows('SELECT id FROM devices WHERE id = ?', v).length) return {ok: false};
     if (this.number('SELECT COUNT(*) n FROM opens WHERE id = ? AND day = ?', v, day) >= OPENS_PER_DAY) return {ok: false};
     this.sql.exec('INSERT OR IGNORE INTO opens VALUES (?, ?, ?)', v, job, day);
+  }
+  // Limited per device, per address and in total, so made-up reports can't flood the daily check.
+  flag({v, job, reason, ip}, now) {
+    const hour = Math.floor(now / 3600000), at = new Date(now).toISOString();
+    if (this.flagHour !== hour) { this.flagHour = hour; this.flagsBy = new Map(); }
+    const n = (this.flagsBy.get(ip) || 0) + 1;
+    this.flagsBy.set(ip, n);
+    this.sql.exec('DELETE FROM flags WHERE at < ?', new Date(now - FLAG_DAYS * DAY).toISOString());
+    if (n > FLAGS_PER_HOUR || this.number('SELECT COUNT(*) n FROM flags') >= FLAGS_KEPT
+      || this.number('SELECT COUNT(*) n FROM flags WHERE id = ? AND at > ?', v, new Date(now - DAY).toISOString()) >= FLAGS_PER_DAY) return {ok: false};
+    this.sql.exec('INSERT OR REPLACE INTO flags (job, reason, id, at) VALUES (?, ?, ?, ?)', job, reason, v, at);
+  }
+  // For the scan: how many devices reported each thing, without the devices themselves.
+  flags(_, now) {
+    return {until: new Date(now).toISOString(), reports: this.rows('SELECT job, reason, COUNT(*) n, MAX(at) last FROM flags GROUP BY job, reason ORDER BY last DESC')};
   }
   // A device that turns out to be the admin's own is taken out of the numbers.
   forget({v}) { for (const table of ['devices', 'visits', 'opens']) this.sql.exec(`DELETE FROM ${table} WHERE id = ?`, v); }
@@ -109,12 +126,18 @@ export function alertNumbers(subs) {
   };
 }
 
+export const flaggedJobs = env => ask(env, 'flags');
 const ask = async (env, action, data = {}) => (await env.STATS.get(env.STATS.idFromName('site')).fetch('https://stats/', {method: 'POST', body: JSON.stringify({action, ...data})})).json();
 
 // Returns [body, status] for the routes here, or null for any other address.
 export async function statsRoute(path, request, env, {origin, sha256, allSubs}) {
-  if (request.method !== 'POST' || !['/visit', '/open', '/stats', '/pin'].includes(path)) return null;
+  if (request.method !== 'POST' || !['/visit', '/open', '/report', '/stats', '/pin'].includes(path)) return null;
   const body = await request.json(), v = ID.test(body.v) ? body.v : null;
+  if (path === '/report') {
+    if (request.headers.get('Origin') !== origin || BOT.test(request.headers.get('User-Agent') || 'bot') || CLOUDS.has(request.cf?.asn)) return [{ok: false}, 200];
+    if (!v || typeof body.job !== 'string' || !JOB.test(body.job) || !REASONS.includes(body.reason)) return [{error: 'bad request'}, 400];
+    return [await ask(env, 'flag', {v, job: body.job, reason: body.reason, ip: await sha256('ip:' + (request.headers.get('CF-Connecting-IP') || ''))}), 200];
+  }
   if (path === '/visit' || path === '/open') {
     if (request.headers.get('Origin') !== origin || BOT.test(request.headers.get('User-Agent') || 'bot')) return [{ok: false}, 200];
     if (!v || (path === '/open' && !JOB.test(body.job))) return [{error: 'bad request'}, 400];

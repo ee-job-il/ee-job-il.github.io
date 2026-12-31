@@ -21,8 +21,9 @@ import {locationWithCity, englishLocation} from './lib/city.mjs';
 import {markDuplicates} from './lib/job-tools.mjs';
 import {categories} from './lib/categories.mjs';
 import {quietNow} from './notify.mjs';
-import {pushAll, jobMessages, matches, newsFor, readPending, savePending} from './push.mjs';
+import {pushAll, jobMessages, matches, newsFor, readReports, readPending, savePending} from './push.mjs';
 import {collectorSignature, boardWasKnown, newlyOpened, reopenedJobs, oldDate} from './lib/opened.mjs';
+import {openReports} from './lib/reports.mjs';
 import {workdayGraduateIds} from './lib/workday-graduate.mjs';
 import {isWorkday} from './lib/workday.mjs';
 import {runWorkdayLane, workdayOrder, workdayRetryAt} from './lib/workday-lane.mjs';
@@ -390,6 +391,14 @@ writeJSON(join(SITE_DIR, 'data', 'details.json'), Object.fromEntries(publicJobs.
 writeJSON(join(SITE_DIR, 'data', 'sources.json'), publicSources);
 writeJSON(join(SITE_DIR, 'data', 'meta.json'), meta, true);
 console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)}s. listed=${publicJobs.length} stored=${all.length}`, counts);
+
+// ---------- visitors' reports about jobs, for the daily check ----------
+if (args.notify) {
+  try {
+    const handled = readJSON(new URL('./data/reports-handled.json', import.meta.url), {});
+    writeJSON(join(STATE_DIR, 'reports.json'), openReports(await readReports(), publicJobs, jobs, handled?.until), true);
+  } catch (e) { console.log('reports not read, will try again on the next run', String(e)); }
+}
 
 // ---------- phone alerts (Web Push from the site) ----------
 if (args.notify) {
