@@ -121,7 +121,9 @@ async function worker() {
     if (deferred) { results.set(source.id, deferred); continue; }
     const gapMin = scanGapMin(source);
     let quickSeen = null;
-    if (gapMin && now - (Date.parse(previous.checkedAt || 0) || 0) < gapMin * 60000) {
+    // The hourly gap is for successful visits; after a refusal Qualcomm waits only until its retry time, checked above.
+    const retryDue = source.id === 'qualcomm' && previous.state === 'error';
+    if (gapMin && !retryDue && now - (Date.parse(previous.checkedAt || 0) || 0) < gapMin * 60000) {
       // Between full scans, an Eightfold board is checked with a single request for its newest postings;
       // only an unknown posting there triggers a full scan now.
       // Microsoft's board answers 429 to a request every 5 minutes, so only NVIDIA gets the quick check.
