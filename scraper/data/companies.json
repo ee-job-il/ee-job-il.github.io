@@ -393,6 +393,7 @@
   "name": "Rafael",
   "sector": "ביטחון ואלקטרוניקה",
   "url": "https://career.rafael.co.il/",
+  "linkOnly": true,
   "type": "discover",
   "color": "#b58053"
  },
@@ -401,6 +402,7 @@
   "name": "Israel Aerospace Industries",
   "sector": "תעופה וחלל",
   "url": "https://jobs.iai.co.il/",
+  "linkOnly": true,
   "type": "discover",
   "color": "#7864b3"
  },

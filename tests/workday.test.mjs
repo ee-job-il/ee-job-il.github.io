@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {collectWorkday, isWorkday} from '../scraper/lib/workday.mjs';
 import {runWorkdayLane, workdayOrder, workdayRetryAt} from '../scraper/lib/workday-lane.mjs';
-import {collectIAIPublic} from '../scraper/lib/rafael.mjs';
+import {sources} from '../scraper/lib/sources.mjs';
 
 const NOW = Date.parse('2026-12-31T08:00:00Z');
 const source = {id: 'x', host: 'https://x.wd1.myworkdayjobs.com', tenant: 'x', board: 'B'};
@@ -62,15 +62,6 @@ test('Workday lane: boards wait their turn, and boards with open jobs come soone
   assert.equal(workdayRetryAt({retryAt: new Date(NOW + 5 * 3600000).toISOString()}, NOW), new Date(NOW + 5 * 3600000).toISOString());
   assert.equal(isWorkday({type: 'workday', url: 'https://nvidia.wd5.myworkdayjobs.com/x', resolved: {kind: 'eightfold'}}), false);
 });
-test('IAI: suitable jobs from its public Drushim page, and a changed page is an error', async () => {
-  const page = props => `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({props: {pageProps: props}})}</script>`;
-  const name = 'התעשייה האווירית';
-  const jobs = [{id: '1', title: 'מהנדס/ת אלקטרוניקה', companyName: name, jobUrl: '/job/1/a/'}, {id: '2', title: 'מרכיב/ה מערכות מכאניות', companyName: name, jobUrl: '/job/2/b/'}];
-  const read = async url => url.includes('/job/')
-    ? page({job: {...jobs[url.includes('/job/1') ? 0 : 1], description: [url.includes('/job/1') ? 'תכנון כרטיסים אלקטרוניים ובדיקות מעבדה למערכות מוטסות' : 'הרכבה מכאנית של חלקי מטוס לפי שרטוט בקו הייצור'], requirements: ['תואר ראשון בהנדסת חשמל ואלקטרוניקה']}})
-    : page({profile: {name, jobs}});
-  const r = await collectIAIPublic(read);
-  assert.ok(r.jobs.some(j => j.id === 'iai:drushim-1' && j.url === 'https://www.drushim.co.il/job/1/a/'));
-  assert.equal(r.complete, false); assert.equal(r.seenIds.length, 2);
-  await assert.rejects(collectIAIPublic(async () => page({profile: {name: 'אחר', jobs: []}})), /השתנה/);
+test('Rafael and IAI are linked, never scanned', () => {
+  assert.deepEqual(sources.filter(s => s.linkOnly).map(s => s.id).sort(), ['iai', 'rafael']);
 });
