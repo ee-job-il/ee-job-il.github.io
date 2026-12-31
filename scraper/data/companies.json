@@ -1962,5 +1962,61 @@
   "url": "https://raicol.com/careers",
   "type": "discover",
   "color": "#356fa8"
+ },
+ {
+  "id": "astronautics",
+  "name": "Astronautics C.A.",
+  "sector": "אוויוניקה ומחשבי משימה",
+  "url": "https://www.astronautics.co.il/careers",
+  "type": "discover",
+  "color": "#356fa8"
+ },
+ {
+  "id": "commtact",
+  "name": "Commtact",
+  "sector": "תקשורת אלחוטית, FPGA ו-RF",
+  "url": "https://commtact-systems.com/career/",
+  "type": "discover",
+  "color": "#a8485f"
+ },
+ {
+  "id": "hermonlabs",
+  "name": "Hermon Laboratories",
+  "sector": "מעבדת בדיקות חשמל ואלקטרוניקה",
+  "url": "https://hermonlabs.com/careers/",
+  "type": "discover",
+  "color": "#28615c"
+ },
+ {
+  "id": "rhtech",
+  "name": "R-H Technologies",
+  "sector": "ייצור ובדיקות כרטיסים אלקטרוניים",
+  "url": "https://rh-global.com/jobs-available/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "rtlta",
+  "name": "RT LTA Systems",
+  "sector": "מערכות אוויריות ואלקטרוניקה",
+  "url": "https://www.rt.co.il/career/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "readygroup",
+  "name": "Ready Group",
+  "sector": "שירותי הנדסה: חומרה ו-Embedded",
+  "url": "https://readygroup.co.il/careers/",
+  "type": "discover",
+  "color": "#356fa8"
+ },
+ {
+  "id": "tsg",
+  "name": "TSG",
+  "sector": "מערכות ביטחוניות ותעופה",
+  "url": "https://www.tsg.tech/careers/",
+  "type": "discover",
+  "color": "#a8485f"
  }
 ]
