@@ -62,9 +62,12 @@ export function classify(job) {
  const ee=/electrical|electical|electronics|electronic engineering|computer engineering|(?:B\.?Sc|B\.?S\.?|Bachelor|degree)[^\n]{0,35}\b(?:EE|ECE)\b|הנדסת חשמל|הנדסת אלקטרוניקה/i.test(text);
  const conditionalGraduate=/(?:M\.?Sc|master.?s?|תואר שני)[^\n.;]{0,140}?(?:graduates?[^\n.;]{0,70})?(?:may be considered|without (?:prior )?(?:industry|professional)?\s*experience|ללא ניסיון)/i.test(mandatory)&&!/(?:B\.?Sc|Bachelor)[^\n.;]{0,100}(?:no (?:prior )?experience|without (?:prior )?experience)/i.test(mandatory);
  let fit='uncertain',reason='לא נמצאה דרישת ניסיון מפורשת. יש לבדוק את דרישות המשרה במקור.';
+ // Embedded jobs that ask only for a computer science or software degree are shown too, under the Embedded field alone.
+ const softwareEmbedded=degree==='other'&&fieldSource==='title'&&tags.includes('Embedded')&&/computer science|software engineering|מדעי המחשב|הנדסת תוכנה/i.test(plain(job.requirements||'')+'\n'+text);
+ if(softwareEmbedded){tags=['Embedded'];relatedFields=[];}
  if(!tags.length){fit='irrelevant';reason='לא זוהה תחום רלוונטי להנדסת חשמל.';}
  // The site lists only jobs that accept an EE / electronics background (or name no specific degree).
- else if(degree==='other'){fit='irrelevant';reason='התואר הנדרש אינו הנדסת חשמל, אלקטרוניקה או הנדסת מחשבים.';}
+ else if(degree==='other'&&!softwareEmbedded){fit='irrelevant';reason='התואר הנדרש אינו הנדסת חשמל, אלקטרוניקה או הנדסת מחשבים.';}
  else if(student){fit='student';reason='מיועדת לסטודנטים או להתמחות.';}
  // The employer's own tag (Workday "New College Graduate") wins over wording like "proven experience".
  else if(taggedGraduate&&!senior){fit='entry';reason='המעסיק סימן את המשרה כמשרה לבוגרים חדשים (New College Graduate).';}

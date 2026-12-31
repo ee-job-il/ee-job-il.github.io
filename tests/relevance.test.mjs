@@ -144,3 +144,11 @@ test('a command and control systems engineer belongs to Systems; a data automati
   assert.ok(classify({title: 'מהנדס/ת מערכות שו"ב', description: EE, detailComplete: true}).fields.includes('Systems'));
   assert.ok(!classify({title: 'מפתח/ת לצוות DATA ואוטומציה', description: EE, detailComplete: true}).fields.includes('Control / Robotics'));
 });
+test('embedded jobs that ask only for a computer science degree are listed under Embedded alone', () => {
+  const cs = (title, degree = 'B.Sc. in Computer Science') => classify({title, description: `${degree}\n3+ years of experience in RF, FPGA and firmware`, detailComplete: true});
+  const job = cs('Embedded Software Engineer - Wireless Test Automation');
+  assert.deepEqual([job.fit, job.fields, job.relatedFields], ['experienced', ['Embedded'], []]);
+  assert.equal(cs('FPGA Design Engineer').fit, 'irrelevant');
+  assert.equal(cs('Simulator Engineer').fit, 'irrelevant');
+  assert.equal(cs('Embedded Engineer', 'B.Sc. in Mechanical Engineering').fit, 'irrelevant');
+});
