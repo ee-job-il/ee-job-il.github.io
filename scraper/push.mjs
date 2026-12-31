@@ -29,6 +29,8 @@ async function api(path, body) {
   return r.json();
 }
 
+export const readReports = () => api('/admin/reports');
+
 // messagesFor(sub) returns the notifications for one device: [{title, body, url}].
 // Messages that could not be delivered come back in `undelivered`; pass them as `retry` on the next run.
 // Throws if the list of devices can't be read, so the caller keeps everything for the next run.

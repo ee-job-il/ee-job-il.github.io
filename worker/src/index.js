@@ -6,7 +6,7 @@
 import {buildPushPayload} from '@block65/webcrypto-web-push';
 import {isScanRun} from './github.js';
 import {deviceExists, tooManySignups, validSubscription} from './signup.js';
-import {statsRoute} from './stats.js';
+import {flaggedJobs, statsRoute} from './stats.js';
 export {Stats} from './stats.js';
 
 const ORIGIN = 'https://ee-job-il.github.io';
@@ -132,6 +132,7 @@ export default {
       if (url.pathname.startsWith('/admin/')) {
         if (!await isScanRun((request.headers.get('Authorization') || '').replace(/^Bearer /, ''))) return json({error: 'unauthorized'}, 401);
         if (url.pathname === '/admin/subs') return json({vapid: await vapidKeys(env), subs: await allSubs(env)});
+        if (url.pathname === '/admin/reports') return json(await flaggedJobs(env));
         if (url.pathname === '/admin/remove' && request.method === 'POST') {
           const {ids = []} = await request.json();
           for (const id of ids) await removeSub(env, String(id));

@@ -1,6 +1,7 @@
 import './admin-nav.js';
 import {countOpen, countVisit} from './count.js';
 import {loadData} from './data-source.js';
+import {setupReport} from './report.js';
 import {REGIONS, haystack, queryTest} from './search.js';
 // All text is inserted with textContent; nothing from the data is parsed as HTML.
 const $ = id => document.getElementById(id);
@@ -171,6 +172,7 @@ function card(j) {
     // Text ends with a blank line and the link goes as the shared URL: WhatsApp then shows the site's preview card.
     navigator.share({text: msg + '\n\n', url: share}).catch(() => {});
   });
+  setupReport(n.querySelector('.report'), j.id);
   n.querySelector('.fold').addEventListener('click', e => { e.stopPropagation(); n.classList.remove('open'); n.scrollIntoView({block: 'nearest'}); });
   n.addEventListener('click', e => {
     if (!document.body.classList.contains('compact') || !matchMedia('(max-width:700px)').matches || n.classList.contains('open') || e.target.closest('button,.wa,summary')) return;
