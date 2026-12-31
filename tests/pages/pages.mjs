@@ -216,3 +216,46 @@ test('a wrong job is reported with one tap, and a failed report can be sent agai
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
   assert.deepEqual(errors, []);
 });
+test('"I applied" is offered only after a job was opened, and stays marked', async () => {
+  for (const viewport of [{width: 1000, height: 800}, {width: 360, height: 700}]) {
+    const {page, errors, count} = await open('', {options: {viewport}}), card = page.locator('.card', {hasText: 'RF Engineer'}), phone = viewport.width < 700;
+    await page.context().route(/example\.com/, r => r.fulfill({body: 'ad'}));
+    const comeBack = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    const openAd = async () => { const ad = page.waitForEvent('popup'); await card.locator('.title').click(); await (await ad).close(); };
+    if (phone) await card.locator('.title').click(); // unfolds the row only
+    await comeBack();
+    assert.equal(await page.isVisible('#askbar'), false);
+    assert.equal(await page.locator('.applybtn:visible').count(), 0);
+    await openAd(); await comeBack();
+    assert.match(await page.textContent('#askbar'), /RF Engineer.*Intel/);
+    await page.click('#askno'); await comeBack();
+    assert.equal(await page.isVisible('#askbar'), false);
+    assert.equal(await card.locator('.applybtn').isVisible(), true);
+    await openAd();
+    await page.reload(); // a phone may drop the page while the ad is open
+    await page.click('#askyes');
+    assert.match(await card.getAttribute('class'), /is-applied/);
+    await page.reload();
+    await page.check('#applied');
+    assert.equal(await count(), 1);
+    assert.equal(await page.isVisible('#askbar'), false);
+    if (phone) await card.locator('.loc').click();
+    await card.locator('.applybtn').click(); // undo
+    assert.equal(await count(), 4);
+    assert.equal(await page.isVisible('#appliedbox'), false);
+    assert.deepEqual(errors, []);
+    await page.context().close();
+  }
+});
+test('several quick fields together, also with a level', async () => {
+  const {page, count, errors} = await open(), press = q => page.click(`#qc [data-${q}]`);
+  await press('q=RF'); assert.equal(await count(), 1);
+  await press('q=FPGA'); assert.equal(await count(), 4);
+  assert.match(await page.textContent('#fsum'), /RF \+ FPGA/);
+  await press('exp=student'); assert.equal(await count(), 1);
+  assert.match(await page.textContent('#qcshow'), /1/);
+  await press('exp=student'); await press('q=FPGA'); assert.equal(await count(), 1);
+  await page.click('#qcclear'); assert.equal(await count(), 4);
+  assert.equal(await page.isVisible('#qcgo'), false);
+  assert.deepEqual(errors, []);
+});

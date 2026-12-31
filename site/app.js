@@ -18,6 +18,25 @@ function storedList(key) { try { const v = JSON.parse(localStorage.getItem(key))
 const saved = new Set(storedList('saved'));
 // Jobs whose ad was opened on this device; kept on this device only.
 const opened = new Set(storedList('opened'));
+// Jobs the visitor said they applied to; kept on this device only. The option appears only after the job's ad was opened.
+const applied = new Set(storedList('applied'));
+const appliedPainters = new Map(); // job id -> redraws its card
+function setApplied(id, on) {
+  on ? applied.add(id) : applied.delete(id);
+  localStorage.setItem('applied', JSON.stringify([...applied]));
+  if (localStorage.getItem('askApplied') === id) { localStorage.removeItem('askApplied'); $('askbar').hidden = true; }
+  appliedPainters.get(id)?.();
+  if (!applied.size && $('applied').checked) { $('applied').checked = false; render(); }
+  $('appliedbox').hidden = !applied.size;
+}
+// Back from the company's site: ask once about the job opened last. The phone may have reloaded the page meanwhile, so its id is stored.
+function askApplied() {
+  const j = jobs.find(x => x.id === localStorage.getItem('askApplied'));
+  $('askbar').hidden = !j;
+  if (!j) return;
+  $('askjob').textContent = j.t;
+  $('askco').textContent = companies.get(j.c)?.name || j.c;
+}
 
 function israelDay(t) {
   const [d, m, y] = fmt.format(t).split('.').map(Number);
@@ -85,7 +104,9 @@ const CHIPS = {
   Optics: /optic|photonic|\blaser|אופטי|לייזר/i,
   Tech: /technician|טכנאי|הנדסאי/i,
 };
-let chip = '', stat = '';
+const chips = new Set(); // several fields together: a job that fits any of them is shown
+let stat = '', picking = false;
+const fitsChip = (j, chip) => chip === 'Board' ? (j.cat || []).includes('Board Design') : CHIPS[chip].test(j.t);
 function baseFiltered() {
   const query = $('q').value.trim(), matchesQuery = queryTest(query);
   const co = $('co').value, reg = REGIONS[$('reg').value], days = Number(age);
@@ -95,11 +116,12 @@ function baseFiltered() {
     if (days && today - israelDay(jobTime(j)) >= days) return false;
     if (cats.size && !j.cat.some(c => cats.has(c))) return false;
     if (co && j.c !== co) return false;
-    if (chip && !(chip === 'Board' ? (j.cat || []).includes('Board Design') : CHIPS[chip].test(j.t))) return false;
+    if (chips.size && ![...chips].some(c => fitsChip(j, c))) return false;
     if (stat === 'new' && !isToday(j)) return false;
     if (stat === 'junior' && !j.g.includes('student') && !j.g.includes('entry')) return false;
     if (reg && !reg.test(j.l)) return false;
     if ($('saved').checked && !saved.has(j.id)) return false;
+    if ($('applied').checked && !applied.has(j.id)) return false;
     if (query && !matchesQuery(j._hay ||= haystack(j, companies.get(j.c)?.name))) return false;
     return true;
   });
@@ -148,10 +170,20 @@ function card(j) {
   const ul = n.querySelector('.evidence');
   for (const line of j.e || []) { const li = document.createElement('li'); li.textContent = line; li.dir = 'auto'; ul.append(li); }
   const ex = n.querySelector('.excerpt'); ex.textContent = j.d || ''; ex.dir = 'auto';
-  const markOpened = () => { n.classList.add('is-opened'); n.querySelector('.seenbadge').hidden = false; };
-  if (opened.has(j.id)) markOpened();
+  const applyBtn = n.querySelector('.applybtn');
+  const markOpened = () => {
+    const on = applied.has(j.id);
+    n.classList.add('is-opened'); n.classList.toggle('is-applied', on);
+    const badge = n.querySelector('.seenbadge'); badge.hidden = false; badge.textContent = on ? '✓ הגשתי' : '✓ כבר פתחת';
+    applyBtn.hidden = false; applyBtn.textContent = on ? 'ביטול הסימון "הגשתי"' : '✓ סימון: הגשתי למשרה';
+  };
+  if (opened.has(j.id) || applied.has(j.id)) markOpened();
+  appliedPainters.set(j.id, markOpened);
+  applyBtn.addEventListener('click', () => setApplied(j.id, !applied.has(j.id)));
   const onOpen = () => {
-    if (opened.has(j.id) || document.body.classList.contains('compact') && !n.classList.contains('open') && matchMedia('(max-width:700px)').matches) return;
+    if (document.body.classList.contains('compact') && !n.classList.contains('open') && matchMedia('(max-width:700px)').matches) return;
+    if (!applied.has(j.id)) localStorage.setItem('askApplied', j.id);
+    if (opened.has(j.id)) return;
     opened.add(j.id); markOpened(); countOpen(j.id);
     const ids = new Set(jobs.map(x => x.id));
     localStorage.setItem('opened', JSON.stringify([...opened].filter(id => ids.has(id))));
@@ -209,9 +241,14 @@ function render(resetPaging = true) {
   const tile = TILES.find(t => t[0] === exp);
   $('lvsum').textContent = `${tile?.[1] || 'כל הרמות'} · ${list.length.toLocaleString('he-IL')} משרות`;
   const ageTxt = age ? $('ages').querySelector(`[data-age="${age}"]`)?.textContent : '';
-  for (const b of $('qc').querySelectorAll('[data-q]')) b.classList.toggle('on', b.dataset.q === chip);
+  for (const b of $('qc').querySelectorAll('button')) {
+    const on = b.dataset.exp ? b.dataset.exp === exp : chips.has(b.dataset.q);
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  }
+  $('qcgo').hidden = !(picking && (chips.size || exp));
+  $('qcshow').textContent = `הצגת ${list.length.toLocaleString('he-IL')} משרות ▾`;
   for (const b of $('hstats').querySelectorAll('button')) b.classList.toggle('on', !!stat && b.dataset.stat === stat);
-  $('fsum').textContent = [stat === 'new' && 'חדשות היום', stat === 'junior' && 'סטודנטים ובוגרים', chip && $('qc').querySelector(`[data-q="${chip}"]`)?.textContent, $('q').value.trim() && `"${$('q').value.trim()}"`, catText(), $('co').value && $('co').selectedOptions[0]?.textContent.replace(/ \(\d+\)$/, ''), $('reg').value && $('reg').selectedOptions[0]?.textContent, ageTxt].filter(Boolean).join(' · ') || 'הכל';
+  $('fsum').textContent = [stat === 'new' && 'חדשות היום', stat === 'junior' && 'סטודנטים ובוגרים', [...chips].map(c => $('qc').querySelector(`[data-q="${c}"]`).textContent).join(' + '), $('q').value.trim() && `"${$('q').value.trim()}"`, catText(), $('co').value && $('co').selectedOptions[0]?.textContent.replace(/ \(\d+\)$/, ''), $('reg').value && $('reg').selectedOptions[0]?.textContent, ageTxt].filter(Boolean).join(' · ') || 'הכל';
   $('summary').textContent = [TILES.find(t => t[0] === exp)?.[1], $('reg').selectedOptions[0]?.textContent, catText()].filter(Boolean).join(' · ');
   const frag = document.createDocumentFragment();
   for (const j of list.slice(0, shown)) frag.append(card(j));
@@ -304,15 +341,21 @@ async function main() {
   $('lvtoggle').addEventListener('click', () => setLevels($('tiles').hidden));
   setFilters((localStorage.getItem('fopen') ?? (matchMedia('(min-width:701px)').matches ? '1' : '0')) === '1');
   $('ftoggle').addEventListener('click', () => { const open = $('ftoggle').getAttribute('aria-expanded') !== 'true'; setFilters(open); localStorage.setItem('fopen', open ? '1' : '0'); });
+  $('appliedbox').hidden = !applied.size;
   render();
   askLevel();
+  askApplied();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') askApplied(); });
+  addEventListener('focus', askApplied); // the ad opened in another window, so this page was never hidden
+  $('askyes').addEventListener('click', () => setApplied(localStorage.getItem('askApplied'), true));
+  $('askno').addEventListener('click', () => { localStorage.removeItem('askApplied'); $('askbar').hidden = true; });
   // Someone who asked for alerts on iPhone must first add the site to the home screen; remind them there.
   if (localStorage.getItem('wantAlerts') && !localStorage.getItem('alertsOn') && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) {
     $('alertbar').hidden = false; $('alertbar').querySelector('a').href = 'alerts.html#levels=' + localStorage.getItem('wantAlerts');
   }
   $('showall').addEventListener('click', () => { leaveShared(); render(); });
   // A shared link opened while the site is already open in this tab.
-  addEventListener('hashchange', () => { chip = stat = ''; readState(); render(); });
+  addEventListener('hashchange', () => { chips.clear(); stat = ''; readState(); render(); });
   // Excerpts and evidence arrive after the list is on screen.
   loadData('details').then(details => {
     for (const j of jobs) { const x = details[j.id]; if (x) { j.d = x[0]; j.e = x[1]; j._hay = null; } }
@@ -327,20 +370,25 @@ async function main() {
   $('qc').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     leaveShared(); $('q').value = $('hq').value = '';
-    if (b.dataset.exp) { exp = b.dataset.exp; chip = ''; stat = ''; } else chip = chip === b.dataset.q ? '' : b.dataset.q;
-    render(); toResults();
+    // Stay at the buttons, so more can be chosen; the line below them leads to the results.
+    picking = true;
+    if (b.dataset.exp) { exp = exp === b.dataset.exp ? '' : b.dataset.exp; stat = ''; }
+    else if (!chips.delete(b.dataset.q)) chips.add(b.dataset.q);
+    render();
   });
+  $('qcshow').addEventListener('click', toResults);
+  $('qcclear').addEventListener('click', () => { chips.clear(); exp = ''; render(); });
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') render(); });
   // The number cards are filters too: all jobs, new today, or student and graduate jobs.
   $('hstats').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     leaveShared(); stat = b.dataset.stat;
-    if (!stat) { chip = ''; $('q').value = $('hq').value = ''; }
+    if (!stat) { chips.clear(); $('q').value = $('hq').value = ''; }
     exp = ''; render(); toResults();
   });
-  for (const id of ['co', 'reg', 'sort', 'saved']) $(id).addEventListener('change', () => { if (id !== 'sort') leaveShared(); render(); });
+  for (const id of ['co', 'reg', 'sort', 'saved', 'applied']) $(id).addEventListener('change', () => { if (id !== 'sort') leaveShared(); render(); });
   $('ages').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { leaveShared(); age = b.dataset.age; render(); } });
-  $('reset').addEventListener('click', () => { leaveShared(); for (const id of ['q', 'co', 'reg']) $(id).value = ''; cats.clear(); for (const b of $('catlist').querySelectorAll('input')) b.checked = false; exp = ''; chip = ''; stat = ''; age = ''; $('sort').value = 'new'; $('saved').checked = false; render(); });
+  $('reset').addEventListener('click', () => { leaveShared(); for (const id of ['q', 'co', 'reg']) $(id).value = ''; cats.clear(); for (const b of $('catlist').querySelectorAll('input')) b.checked = false; exp = ''; chips.clear(); picking = false; stat = ''; age = ''; $('sort').value = 'new'; $('saved').checked = $('applied').checked = false; render(); });
   document.addEventListener('click', e => { if (!$('catbox').contains(e.target)) $('catbox').open = false; });
   // Share the whole site (not one job) with friends.
   // A link of its own, so WhatsApp builds a fresh preview with the logo instead of an old cached one.

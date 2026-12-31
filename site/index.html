@@ -33,6 +33,7 @@
     <h1>המשרה הראשונה שלך <br><em>בהנדסת חשמל</em> מתחילה כאן</h1>
     <form class="hsearch" id="hsearch" role="search"><span aria-hidden="true">🔍</span><input id="hq" type="search" placeholder="תפקיד, חברה או תחום" autocomplete="off" aria-label="חיפוש משרה"><button type="submit">חיפוש</button></form>
     <div class="qc" id="qc"><button type="button" data-exp="student">🎓 סטודנטים</button><button type="button" data-exp="entry">🌱 ללא ניסיון</button><button type="button" data-q="FPGA">FPGA</button><button type="button" data-q="Verification">Verification</button><button type="button" data-q="Board">Board Design</button><button type="button" data-q="RF">RF</button><button type="button" data-q="ASIC">ASIC / RTL</button><button type="button" data-q="Physical">Physical Design</button><button type="button" data-q="Embedded">Embedded / FW</button><button type="button" data-q="Analog">Analog</button><button type="button" data-q="DFT">DFT</button><button type="button" data-q="Validation">בדיקות וולידציה</button><button type="button" data-q="Algo">אלגוריתמים / DSP</button><button type="button" data-q="Optics">אופטיקה</button><button type="button" data-q="Tech">🔧 טכנאים והנדסאים</button></div>
+    <div class="qcgo" id="qcgo" hidden><button type="button" id="qcshow"></button><button type="button" id="qcclear">ניקוי הבחירה</button></div>
     <div class="hstats" id="hstats"><button type="button" data-stat=""><b id="hs-total">–</b><span>משרות פתוחות</span></button><button type="button" data-stat="new"><b id="hs-new">–</b><span>חדשות היום</span></button><button type="button" data-stat="junior"><b id="hs-entry">–</b><span>לסטודנטים ובוגרים</span></button></div>
   </div>
 </header>
@@ -71,6 +72,7 @@
     <div class="bar-actions">
       <button type="button" id="viewtoggle" class="viewtoggle">☰ תצוגה מלאה</button>
       <label class="check"><input type="checkbox" id="saved"> רק שמורות</label>
+      <label class="check" id="appliedbox" hidden><input type="checkbox" id="applied"> רק שהגשתי</label>
       <label class="inline">מיון <select id="sort"><option value="new">פורסמו לאחרונה</option><option value="company">לפי חברה</option></select></label>
       <a id="share" class="wa" target="_blank" rel="noopener" href="#">שתפו את האתר</a>
       <button type="button" id="reset">✕ איפוס מסננים</button>
@@ -81,6 +83,11 @@
   <ol id="list" class="list"></ol>
   <button type="button" id="more" class="more" hidden>הצג עוד משרות</button>
 </main>
+
+<div id="askbar" class="askbar" role="status" hidden>
+  <p>הגשת מועמדות? <b><bdi id="askjob"></bdi></b> · <bdi id="askco"></bdi></p>
+  <div><button type="button" id="askyes">✓ כן, הגשתי</button><button type="button" id="askno">עוד לא</button></div>
+</div>
 
 <dialog id="onboard" aria-labelledby="ob-title">
   <h2 id="ob-title">כמה ניסיון יש לך?</h2>
@@ -115,6 +122,7 @@
       <p class="reason"></p>
       <details><summary>מה כתוב במודעה</summary><ul class="evidence"></ul><p class="excerpt"></p></details>
     </div>
+    <button type="button" class="applybtn" hidden></button>
     <div class="report"></div>
     <button type="button" class="fold">▴ סגירה</button>
   </li>
