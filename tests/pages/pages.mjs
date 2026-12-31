@@ -231,6 +231,14 @@ test('"I applied" is offered only after a job was opened, and stays marked', asy
     await page.click('#askno'); await comeBack();
     assert.equal(await page.isVisible('#askbar'), false);
     assert.equal(await card.locator('.applybtn').isVisible(), true);
+    // Later, from the list itself and without unfolding the job; only next to the job that was opened.
+    await page.reload();
+    assert.equal(await page.locator('.applybtn:visible').count(), 1);
+    await card.locator('.applybtn').click();
+    assert.match(await card.getAttribute('class'), /is-applied/);
+    assert.equal(await card.evaluate(c => c.classList.contains('open')), false);
+    if (phone) { assert.equal(await card.locator('.applybtn').isVisible(), false); await card.locator('.loc').click(); }
+    await card.locator('.applybtn').click(); // undo
     await openAd();
     await page.reload(); // a phone may drop the page while the ad is open
     await page.click('#askyes');
