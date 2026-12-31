@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {classify, experienceGroups, jobExcerpt, plain} from '../scraper/lib/matching.mjs';
+import {parseToga} from '../scraper/lib/company-adapters.mjs';
 import {extractExperience, mandatoryRequirements} from '../scraper/lib/experience.mjs';
 import {degreeStatus} from '../scraper/lib/degree.mjs';
 
@@ -118,4 +119,15 @@ test('a job is sorted by what its ad is about, not by every field it mentions', 
   assert.equal(fields('Senior VLSI Engineer', passing).length, 1);
   assert.ok(!fields('Quality Automation Engineer', 'Test plans and validation.').includes('Control / Robotics'));
   assert.ok(fields('Automation Engineer', 'PLC and motion control.').includes('Control / Robotics'));
+});
+test('NPI, production quality and calibration roles for electrical people are listed; mechanical and legal ones are not', () => {
+  for (const title of ['New Product Introduction (NPI) Engineer', 'Production Quality Engineer', 'Assembly & Calibration Technician', 'טכנאי/ת ציוד']) assert.deepEqual(classify({title, description: EE, detailComplete: true}).fields, ['Electronics Lab'], title);
+  for (const title of ['Mechanical NPI Engineer', 'Structural Engineer', 'יועץ.ת משפטי.ת בתחום האנרגיה', 'Site Reliability Engineer']) assert.equal(listed(title, EE), false, title);
+});
+test('Toga: open jobs from its careers page; an ad left untouched for a year is dropped', () => {
+  const row = {jobId: 354, jobTitle: 'Senior HW Architect', openDate: '2026-11-24T14:37:00', updateDate: '2026-12-30T09:38:00', locationAddress: 'Hod Hasharon \\ Haifa', requirements: '&lt;div&gt;BSc in Electrical Engineering&lt;/div&gt;', skills: 'Design of networking chips and hardware architecture for the next generation of our products.'};
+  const {jobs, total} = parseToga([row, {...row, jobId: 9, updateDate: '2024-10-14T00:00:00'}], Date.parse('2026-12-31'));
+  assert.equal(total, 2);
+  assert.deepEqual(jobs.map(j => [j.id, j.location, j.requirements]), [['toga:354', 'Hod Hasharon / Haifa, Israel', 'BSc in Electrical Engineering']]);
+  assert.throws(() => parseToga({}));
 });

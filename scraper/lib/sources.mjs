@@ -1,4 +1,4 @@
-import {collectWindRiver,collectSiemens,collectTalemetry,scanCompany,collectAbra,collectQuantumSource,collectGoogle,collectMicrosoft,collectNess,collectEthernity,scanInuitive,scanMaris} from './company-adapters.mjs';
+import {collectWindRiver,collectSiemens,collectTalemetry,scanCompany,collectAbra,collectQuantumSource,collectToga,collectGoogle,collectMicrosoft,collectNess,collectEthernity,scanInuitive,scanMaris} from './company-adapters.mjs';
 import { plain } from './matching.mjs';
 import {isTechnicalTitle} from './categories.mjs';
 import {collectYael,collectLogica,collectRST} from './engineering-services.mjs';
@@ -97,6 +97,7 @@ async function scanSourceInner(source) {
  if(source.id==='siemens')return scanCompany(source,collectSiemens);
  if(['synaptics','sanmina'].includes(source.id))return scanCompany(source,()=>collectTalemetry(source));
  if(source.id==='abra')return scanCompany(source,collectAbra);
+ if(source.id==='toga')return scanCompany(source,collectToga);
  if(source.id==='quantumsource')return scanCompany(source,collectQuantumSource);
  if(source.id==='maristech')return scanMaris(source);
  if(source.id==='inuitive')return scanInuitive(source);
