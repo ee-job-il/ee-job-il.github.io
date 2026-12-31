@@ -2,7 +2,7 @@ import {loadData} from './data-source.js';
 import {REASONS} from './report.js';
 // Visitors' reports about jobs, with what was done about each one. The counts come from the server; the answers of the daily
 // check (scraper/data/reports-handled.json) and the jobs' names come from the scan.
-const RESULTS = {fixed: '✅ תוקן', correct: '👍 נבדק, הפרטים היו נכונים', closed: '✅ נבדק, המשרה נסגרה וירדה'};
+const RESULTS = {fixed: '✅ תוקן', correct: '👍 נבדק, הפרטים היו נכונים', closed: '✅ נבדק, המשרה נסגרה וירדה', test: '🧪 דיווח בדיקה, לא נעשה שינוי'};
 const el = (tag, cls, ...content) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...content); return e; };
 const when = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit'});
 export function reportStatus(f, {until, log = [], jobs = {}} = {}) {

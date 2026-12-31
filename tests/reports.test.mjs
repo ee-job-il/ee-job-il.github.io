@@ -40,11 +40,14 @@ test('the daily list holds only listed jobs reported after the last check', () =
   const job = id => ({id, t: 'T', u: 'https://x', l: 'Haifa', g: ['entry'], cat: ['FPGA']});
   const reports = [{job: 'a:1', reason: 'level', n: 2, last: '2026-12-31T10:00:00.000Z'}, {job: 'a:1', reason: 'field', n: 1, last: '2026-12-31T11:00:00.000Z'},
     {job: 'a:2', reason: 'closed', n: 1, last: '2026-12-30T10:00:00.000Z'}, {job: 'gone:1', reason: 'closed', n: 1, last: '2026-12-31T10:00:00.000Z'}];
-  const r = openReports({until: '2026-12-31T12:00:00.000Z', reports}, [job('a:1'), job('a:2')], new Map([['a:1', {title: 'T'}]]), '2026-12-31T05:00:00.000Z');
+  const r = openReports({until: '2026-12-31T12:00:00.000Z', reports}, [job('a:1'), job('a:2')], new Map([['a:1', {title: 'T'}]]), {until: '2026-12-31T05:00:00.000Z'});
   assert.equal(r.until, '2026-12-31T12:00:00.000Z');
   assert.deepEqual(r.reports.map(x => [x.id, x.reasons]), [['a:1', {level: 2, field: 1}]]);
   assert.match(r.reports[0].fingerprint, /^[0-9a-f]+$/);
   assert.equal(openReports({until: 'x', reports}, [job('a:2')], new Map(), null).reports.length, 1);
+  // A test report is closed by its own line, and the other reports keep waiting.
+  const test = {until: null, log: [{id: 'a:1', reasons: ['level'], result: 'test', until: '2026-12-31T10:00:00.000Z'}]};
+  assert.deepEqual(openReports({until: 'x', reports}, [job('a:1'), job('a:2')], new Map(), test).reports.map(x => x.reasons), [{field: 1}, {closed: 1}]);
 });
 test('each report gets its own answer, and a report sent again after the check waits again', async () => {
   const {reportStatus} = await import('../site/admin-reports.js');
@@ -62,7 +65,7 @@ test('the answers file that the daily check edits is well formed', async () => {
   assert.ok(until === null || new Date(until).toISOString() === until);
   for (const x of log) {
     assert.ok(typeof x.id === 'string' && Array.isArray(x.reasons) && x.reasons.length && new Date(x.until).toISOString() === x.until, JSON.stringify(x));
-    assert.ok(['fixed', 'correct', 'closed'].includes(x.result), JSON.stringify(x));
+    assert.ok(['fixed', 'correct', 'closed', 'test'].includes(x.result), JSON.stringify(x));
   }
 });
 test('the admin page also gets the names of reported jobs that left the site', () => {

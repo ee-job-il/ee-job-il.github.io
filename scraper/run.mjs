@@ -397,7 +397,7 @@ if (args.notify) {
   const adminPath = join(SITE_DIR, 'data', 'reports.json');
   try {
     const handled = readJSON(new URL('./data/reports-handled.json', import.meta.url), {}), reported = await readReports();
-    writeJSON(join(STATE_DIR, 'reports.json'), openReports(reported, publicJobs, jobs, handled?.until), true);
+    writeJSON(join(STATE_DIR, 'reports.json'), openReports(reported, publicJobs, jobs, handled), true);
     writeJSON(adminPath, reportsForAdmin(reported, publicJobs, jobs, handled));
   } catch (e) {
     console.log('reports not read, will try again on the next run', String(e));
