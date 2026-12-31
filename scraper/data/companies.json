@@ -1898,5 +1898,69 @@
   "url": "https://www.opsys-tech.com/careers",
   "type": "discover",
   "color": "#7864b3"
+ },
+ {
+  "id": "risco",
+  "name": "RISCO Group",
+  "sector": "אלקטרוניקה ומערכות אבטחה",
+  "url": "https://riscogroup.com/en/careers/",
+  "type": "discover",
+  "color": "#28615c"
+ },
+ {
+  "id": "netline",
+  "name": "Netline Communications",
+  "sector": "RF, FPGA והגנה מרחפנים",
+  "url": "https://netlinetech.com/careers",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "toga",
+  "name": "Toga Networks (Huawei)",
+  "sector": "ארכיטקטורת חומרה ומעבדים",
+  "url": "https://toga-jobs.hunterhrms.com/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "sequans",
+  "name": "Sequans",
+  "sector": "שבבי תקשורת סלולרית",
+  "url": "https://sequans.com/careers/",
+  "type": "discover",
+  "color": "#a8485f"
+ },
+ {
+  "id": "opcenergy",
+  "name": "OPC Energy",
+  "sector": "חשמל, מכשור ובקרה",
+  "url": "https://opc-energy.com/%d7%a7%d7%a8%d7%99%d7%99%d7%a8%d7%94/",
+  "type": "discover",
+  "color": "#28615c"
+ },
+ {
+  "id": "nanomotion",
+  "name": "Nanomotion",
+  "sector": "מנועים פיאזו-אלקטריים ובקרת תנועה",
+  "url": "https://nanomotion.com/careers/",
+  "type": "discover",
+  "color": "#7864b3"
+ },
+ {
+  "id": "odysight",
+  "name": "Odysight.ai",
+  "sector": "חומרה, מצלמות ומערכות תעופה",
+  "url": "https://www.odysight.ai/careers/",
+  "type": "discover",
+  "color": "#b58053"
+ },
+ {
+  "id": "raicol",
+  "name": "Raicol Crystals",
+  "sector": "אופטיקה ופוטוניקה",
+  "url": "https://raicol.com/careers",
+  "type": "discover",
+  "color": "#356fa8"
  }
 ]

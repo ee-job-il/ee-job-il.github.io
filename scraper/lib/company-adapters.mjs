@@ -57,6 +57,18 @@ export function parseQuantumSource(rows){
 }
 export async function collectQuantumSource(){const {text}=await fetchText('https://hibob-wb-suf4.vercel.app/api/jobs');return parseQuantumSource(JSON.parse(text));}
 
+// Toga Networks: its careers page (toga-jobs.hunterhrms.com) loads all open jobs in one request. An ad not touched for a year is dropped.
+export function parseToga(rows,now=Date.now()){
+ if(!Array.isArray(rows)||rows.some(j=>!j.jobId||!j.jobTitle))throw new Error('מבנה לוח Toga השתנה');
+ const text=v=>plain(plain(v||''));
+ const jobs=rows.filter(j=>now-Date.parse(j.updateDate||j.openDate)<365*86400000).map(j=>{const requirements=text(j.requirements);const description=[text(j.description),text(j.skills),'Requirements',requirements].filter(Boolean).join('\n');
+  return {id:'toga:'+j.jobId,sourceId:'toga',title:text(j.jobTitle),location:(j.locationAddress||'Hod Hasharon').replace(/\s*\\\s*/g,' / ')+', Israel',url:'https://toga-jobs.hunterhrms.com/#'+j.jobId,description,requirements,publishedAt:j.openDate||null,detailComplete:description.length>100};});
+ return {jobs,total:rows.length,complete:true,seenIds:jobs.map(j=>j.id)};
+}
+export async function collectToga(){
+ const response=await collectionFetch('https://niloo-server-staging-3c42ff48f81a.herokuapp.com/actions-toga',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd:'get-jobs'}),signal:AbortSignal.timeout(20000)});
+ if(!response.ok)throw new Error('לוח Toga החזיר HTTP '+response.status);return parseToga(await response.json());
+}
 export function parseAbraPage(payload){
  const data=payload?.data;
  if(payload?.success!==true||typeof data?.html!=='string'||!Number.isFinite(data.total)||!Number.isFinite(data.loaded)||typeof data.has_more!=='boolean')throw new Error('מבנה לוח Abra השתנה');

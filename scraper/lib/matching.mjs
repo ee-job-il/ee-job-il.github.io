@@ -24,9 +24,9 @@ export function classify(job) {
  const degree=degreeStatus(title+'\n'+plain(job.requirements||'')+'\n'+text);
  let {fields:tags,relatedFields,fieldSource}=roleFields(title,text,degree);
  // Generic employer descriptions and words such as "control" are not role evidence.
- const unrelatedTitle=/כלכל[ןנ]|חשב(?:ת|[\/\.].?ת)? שכר|הנהלת חשבונות|bookkeep|accountant|financial analyst|\bSAP\b|Salesforce|Mobile Automation Engineer|תרמודינמיקה|thermodynamics|בתחום מכניקה|מהנדס[.\/ת ]*מכונות|(?<!electro.?)mechanical engineer/i.test(title);
+ const unrelatedTitle=/יועצ?[ץת./]*\S* משפטי|legal counsel|כלכל[ןנ]|חשב(?:ת|[\/\.].?ת)? שכר|הנהלת חשבונות|bookkeep|accountant|financial analyst|\bSAP\b|Salesforce|Mobile Automation Engineer|תרמודינמיקה|thermodynamics|בתחום מכניקה|מהנדס[.\/ת ]*מכונות|(?<!electro.?)mechanical engineer/i.test(title);
  const commercialTitle=/רכש|ייבוא|יבוא|שיווק|הנהלת חשבונות|procurement|purchasing|marketing|\bGRC Engineer\b|Intelligence Analyst|\bRPAi?\b/i.test(title);
- const unrelatedEngineering=/\bcivil engineer(?:ing)?\b|\bfull[ -]?stack (?:software )?(?:developer|engineer)\b/i.test(title)&&!/embedded|firmware|hardware|electrical/i.test(title);
+ const unrelatedEngineering=/\b(?:civil|structural) engineer(?:ing)?\b|\bfull[ -]?stack (?:software )?(?:developer|engineer)\b/i.test(title)&&!/embedded|firmware|hardware|electrical/i.test(title);
  // Office, warehouse and operations roles whose ad merely mentions the company's technology.
  const nonTechnical=/מחסנ|מלגז|רווחה|משאבי אנוש|גיוס(?!.*מהנדס)|נהג|טבח|מזכיר|לוגיסטיקה|warehouse|forklift|logistics|\bHR(?:BP)?\b|recruit|talent acquisition|human resources|\bpayroll\b|legal counsel|account executive|\bIT (?:and|infrastructure|manager|administrator|helpdesk|support|specialist)|help ?desk|system administrator|הגנת הסייבר|מומחה.*סייבר|social media|\bbuyer\b/i.test(title);
  // Machining, purchasing, planning, contracts, construction and safety: not electrical engineering, whatever the ad mentions.
@@ -84,7 +84,7 @@ export function classify(job) {
  if(fit==='entry'&&job.careerLevel==='graduate')classificationEvidence.unshift('סיווג המעסיק: New College Graduate');
  if(fit==='entry'&&!classificationEvidence.length){const line=text.split('\n').find(line=>/no .*experience|without .*experience|ללא ניסיון|looking for.*(?:junior|graduate)|recent graduates?|new graduates?|פתוחה גם לבוגרים/i.test(line));if(line)classificationEvidence.push(line.slice(0,450));}
  const careerStage=fit==='student'?'student':fit==='entry'?'graduate':fit==='experienced'?(senior?'senior':'experienced'):'uncertain';
- return reviewedClassification(job,{classificationVersion:'2026-12-31.3',careerStage,classificationEvidence:classificationEvidence.slice(0,4),fields:tags,relatedFields,fieldSource,fit,reason,minYears,maxYears,experienceConflict,evidence:[...new Set(evidence)].slice(0,4),degreeMatch:ee,degreeStatus:degree,student,detailComplete:full});
+ return reviewedClassification(job,{classificationVersion:'2026-12-31.4',careerStage,classificationEvidence:classificationEvidence.slice(0,4),fields:tags,relatedFields,fieldSource,fit,reason,minYears,maxYears,experienceConflict,evidence:[...new Set(evidence)].slice(0,4),degreeMatch:ee,degreeStatus:degree,student,detailComplete:full});
 }
 
 export function experienceGroup(job){if(job.fit==='student')return 'student';if(job.fit==='entry')return 'entry';if(job.minYears!==null&&job.minYears!==undefined&&job.minYears>=1&&job.minYears<=2)return 'oneTwo';if(job.minYears>=3)return 'threePlus';if(job.fit==='experienced')return 'unspecified';return 'unknown';}

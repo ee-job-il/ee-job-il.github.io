@@ -985,5 +985,81 @@
   "completeListing": true,
   "contentAll": true,
   "locationPattern": "Job #\\s*\\d+\\s*\\|\\s*([^|\\n]+(?:\\|\\s*[^|\\n]+)?)"
+ },
+ "risco": {
+  "kind": "html",
+  "url": "https://riscogroup.com/en/careers/",
+  "cardSelector": ".rscm-careers-loop__item",
+  "linkSelector": "a[href*='/rscm_career/']",
+  "titleSelector": ".rscm-careers-loop__title",
+  "contentSelector": ".rscm-career-single__content",
+  "detailTitleSelector": "h1",
+  "locationSelector": ".rscm-career-single__badges",
+  "completeListing": true
+ },
+ "netline": {
+  "kind": "html",
+  "url": "https://netlinetech.com/careers",
+  "cardSelector": "article.elementor-post .elementor-post__title a, article.elementor-post h3 a",
+  "linkPattern": "^https://netlinetech\\.com/[a-z0-9-]+/$",
+  "contentSelector": "[data-elementor-type='single-post']",
+  "detailTitleSelector": "[data-elementor-type='single-post'] h1",
+  "verifiedLocation": "Israel",
+  "completeListing": true
+ },
+ "sequans": {
+  "kind": "html",
+  "url": "https://sequans.com/careers/",
+  "cardSelector": "article.career-item",
+  "titleSelector": "h2",
+  "contentSelector": ".wysiwyg-container",
+  "detailTitleSelector": ".no-title-on-job-page",
+  "cardLocationSelector": "p.text-neon-sky",
+  "completeListing": true,
+  "linkSelector": "a[href*='/job/']",
+  "contentAll": true
+ },
+ "opcenergy": {
+  "kind": "html",
+  "inline": true,
+  "url": "https://opc-energy.com/%d7%a7%d7%a8%d7%99%d7%99%d7%a8%d7%94/",
+  "cardSelector": "li.loop-career",
+  "idAttribute": "data-order_id",
+  "dateAttribute": "data-pub_date",
+  "titleSelector": "h3",
+  "contentSelector": ".loop-career-content",
+  "verifiedLocation": "Israel",
+  "completeListing": true
+ },
+ "nanomotion": {
+  "kind": "html",
+  "url": "https://nanomotion.com/careers/",
+  "cardSelector": "article a[href*='/jobs/']",
+  "linkPattern": "/jobs/[a-z0-9-]+/$",
+  "contentSelector": "main, [data-elementor-type='single-post'], [data-elementor-type='single']",
+  "detailTitleSelector": "h2.elementor-heading-title",
+  "verifiedLocation": "Yokneam, Israel",
+  "completeListing": true
+ },
+ "odysight": {
+  "kind": "html",
+  "url": "https://www.odysight.ai/careers/",
+  "cardSelector": "a[href*='/career/']",
+  "linkPattern": "/career/[a-z0-9-]+/$",
+  "contentSelector": "main, [data-elementor-type='single-post'], [data-elementor-type='single']",
+  "detailTitleSelector": "h1",
+  "verifiedLocation": "Israel",
+  "completeListing": true
+ },
+ "raicol": {
+  "kind": "html",
+  "url": "https://raicol.com/careers",
+  "cardSelector": ".job-posts-item",
+  "linkSelector": "a[href*='/jobs/']",
+  "titleSelector": ".job-posts-item__title",
+  "contentSelector": "main",
+  "detailTitleSelector": "h1",
+  "verifiedLocation": "Rosh HaAyin, Israel",
+  "completeListing": true
  }
 }

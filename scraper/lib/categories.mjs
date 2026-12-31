@@ -138,8 +138,12 @@ const DESIGN_TITLE=/hardware (?:system |design |development )?engineer\b|\bHW (?
 const LAB_TITLE=/technician|practical|\btest(?:er|ing|s)?\b|validation|characteri[sz]ation|quality|reliability|\bQA\b|\bNPI\b|manufactur|production|integrat|operator|assembl|wiring|solder|\bSMT\b|\bPWA\b|\bATE\b|certification|configuration|sales|applications? engineer|application|customer|maintenance|sustaining|(?:program|project) manager|product engineer|הנדסאי|טכנאי|בודק|בדיקות|אופרטור|איכות|ייצור|אינטגרטור|מלחימ|מדידות|מבדק|פרויקט|רכיבים|ניסויים|צב\s*["״']?\s*ד/i;
 const ALWAYS_LAB=/validation|characteri[sz]ation|\bquality\b|\bATE\b|failure analysis|\bNPI\b|test (?:and|&)|technician|practical|הנדסאי|טכנאי/i;
 const designsHardware=title=>!ALWAYS_LAB.test(title)&&(!LAB_TITLE.test(title)||DESIGN_TITLE.test(title));
+// Bringing products into production, testing or calibrating them, for people with an electrical degree or diploma, whose ad names no narrower field.
+const PRODUCTION_ROLE=/\bNPI\b|new product introduction|production (?:quality )?(?:engineer|technician)|(?:testing|test) (?:engineer|technician)|calibration|equipment technician|field technician|טכנאי\S* (?:ציוד|בדיקות|שדה)|הנדסאי\S* ייצור|כיול/i;
+const productionRole=(title,degree)=>degree==='ee'&&PRODUCTION_ROLE.test(title)&&!SOFTWARE_TITLE.test(title)&&!/mechanic|מכונ|מכאנ|composite|פירוטכנ/i.test(title);
 export function roleFields(title,description,degree='ee'){
  const result=rawFields(title,description,degree);
+ if(!result.fields.length&&productionRole(title,degree))return {...result,fields:['Electronics Lab'],fieldSource:'title'};
  return designsHardware(title)?result:{...result,fields:result.fields.map(id=>id==='Board Design'?'Electronics Lab':id)};
 }
 function rawFields(title,description,degree='ee'){const mentioned=categoryMatches(title+' '+description);let primary=titleFields(title,description);if(/\bqa\b|test automation/i.test(title)&&/electrical|electronics|hardware|silicon|asic|fpga|semiconductor|embedded|networking|הנדסת חשמל/i.test(title+' '+description)&&!primary.includes('Validation'))primary.push('Validation');// A plain "Electrical Engineer" / "Electronics Technician" names no narrower domain, but it is the core of this site.
