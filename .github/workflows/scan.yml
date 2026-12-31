@@ -104,7 +104,12 @@ jobs:
           others=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/scan.yml/runs?per_page=20" \
             --jq "[.workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | select(.status == \"queued\" or .status == \"waiting\" or .status == \"pending\" or (.status == \"in_progress\" and .created_at > \"${mine}\"))] | length")
           if [ "$others" = "0" ]; then
-            gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/scan.yml/dispatches" -f ref=main
+            # GitHub sometimes answers 500 here; retry so one error doesn't stop the chain for hours.
+            for i in 1 2 3 4 5 6; do
+              gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/scan.yml/dispatches" -f ref=main && exit 0
+              sleep $((i * 30))
+            done
+            exit 1
           else
             echo "another scan is already queued or running"
           fi
