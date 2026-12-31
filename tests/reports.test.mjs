@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {randomUUID} from 'node:crypto';
 import {Stats, statsRoute, flaggedJobs} from '../worker/src/stats.js';
 import worker from '../worker/src/index.js';
-import {openReports} from '../scraper/lib/reports.mjs';
+import {openReports, reportsForAdmin} from '../scraper/lib/reports.mjs';
 
 const origin = 'https://ee-job-il.github.io';
 function fakeEnv() {
@@ -45,4 +45,27 @@ test('the daily list holds only listed jobs reported after the last check', () =
   assert.deepEqual(r.reports.map(x => [x.id, x.reasons]), [['a:1', {level: 2, field: 1}]]);
   assert.match(r.reports[0].fingerprint, /^[0-9a-f]+$/);
   assert.equal(openReports({until: 'x', reports}, [job('a:2')], new Map(), null).reports.length, 1);
+});
+test('each report gets its own answer, and a report sent again after the check waits again', async () => {
+  const {reportStatus} = await import('../site/admin-reports.js');
+  const until = '2026-12-31T07:00:00.000Z', early = '2026-12-31T06:00:00.000Z', late = '2026-12-31T08:00:00.000Z';
+  const info = {until, log: [{id: 'a:1', reasons: ['level'], result: 'fixed', note: 'סטודנטים', until}], jobs: {'a:1': {t: 'T', listed: true}, 'a:2': {t: 'T', listed: false}}};
+  const status = (job, reason, last) => reportStatus({job, reason, last}, info);
+  assert.deepEqual(status('a:1', 'level', early), {done: true, text: '✅ תוקן: סטודנטים'});
+  assert.equal(status('a:1', 'level', late).done, false);
+  assert.equal(status('a:1', 'field', early).text, '✅ נבדק');
+  assert.match(status('a:2', 'closed', late).text, /לא מופיעה/);
+  assert.equal(reportStatus({job: 'a:1', reason: 'level', last: late}).done, false);
+});
+test('the answers file that the daily check edits is well formed', async () => {
+  const {default: {until, log}} = await import('../scraper/data/reports-handled.json', {with: {type: 'json'}});
+  assert.ok(until === null || new Date(until).toISOString() === until);
+  for (const x of log) {
+    assert.ok(typeof x.id === 'string' && Array.isArray(x.reasons) && x.reasons.length && new Date(x.until).toISOString() === x.until, JSON.stringify(x));
+    assert.ok(['fixed', 'correct', 'closed'].includes(x.result), JSON.stringify(x));
+  }
+});
+test('the admin page also gets the names of reported jobs that left the site', () => {
+  const r = reportsForAdmin({reports: [{job: 'a:1'}, {job: 'a:2'}, {job: 'fake:9'}]}, [{id: 'a:1'}], new Map([['a:1', {title: 'A'}], ['a:2', {title: 'B'}]]), {until: null, log: []});
+  assert.deepEqual(r.jobs, {'a:1': {t: 'A', listed: true}, 'a:2': {t: 'B', listed: false}});
 });

@@ -166,6 +166,6 @@ export async function statsRoute(path, request, env, {origin, sha256, allSubs}) 
     await env.SUBS.put('adminTokens', JSON.stringify([await sha256('tok:' + adminToken), ...tokens].slice(0, 10)));
   } else if (!signedIn) return [{error: 'unauthorized'}, 401];
   if (v) await ask(env, 'forget', {v});
-  const [report, subs] = await Promise.all([ask(env, 'report'), allSubs(env)]);
-  return [{...report, alerts: alertNumbers(subs), ...(adminToken ? {adminToken} : {})}, 200];
+  const [report, subs, flags] = await Promise.all([ask(env, 'report'), allSubs(env), ask(env, 'flags')]);
+  return [{...report, alerts: alertNumbers(subs), flags: flags.reports, ...(adminToken ? {adminToken} : {})}, 200];
 }
