@@ -1061,5 +1061,67 @@
   "detailTitleSelector": "h1",
   "verifiedLocation": "Rosh HaAyin, Israel",
   "completeListing": true
+ },
+ "commtact": {
+  "kind": "html",
+  "inline": true,
+  "titleSelector": ".elementor-tab-title",
+  "contentSelector": ".elementor-tab-content",
+  "completeListing": true,
+  "url": "https://commtact-systems.com/career/",
+  "cardSelector": ".elementor-toggle-item",
+  "verifiedLocation": "Israel"
+ },
+ "hermonlabs": {
+  "kind": "html",
+  "inline": true,
+  "titleSelector": ".elementor-tab-title",
+  "contentSelector": ".elementor-tab-content",
+  "completeListing": true,
+  "url": "https://hermonlabs.com/careers/",
+  "cardSelector": ".elementor-accordion-item",
+  "verifiedLocation": "Israel"
+ },
+ "rhtech": {
+  "kind": "html",
+  "inline": true,
+  "titleSelector": ".elementor-tab-title",
+  "contentSelector": ".elementor-tab-content",
+  "completeListing": true,
+  "url": "https://rh-global.com/jobs-available/",
+  "cardSelector": ".elementor-toggle-item",
+  "verifiedLocation": "Israel"
+ },
+ "rtlta": {
+  "kind": "html",
+  "inline": true,
+  "titleSelector": ".e-n-accordion-item-title-header",
+  "contentSelector": "[role='region']",
+  "completeListing": true,
+  "url": "https://www.rt.co.il/career/",
+  "cardSelector": "details.e-n-accordion-item",
+  "verifiedLocation": "Israel"
+ },
+ "readygroup": {
+  "kind": "html",
+  "url": "https://readygroup.co.il/careers/",
+  "cardSelector": ".premium-blog-post-container",
+  "linkSelector": "a[href*='readygroup.co.il/']",
+  "titleSelector": "h2, h3",
+  "contentSelector": ".elementor-element-0de760f",
+  "detailTitleSelector": "h1",
+  "verifiedLocation": "Israel",
+  "completeListing": true
+ },
+ "tsg": {
+  "kind": "html",
+  "url": "https://www.tsg.tech/careers/",
+  "cardSelector": ".e-loop-item",
+  "linkSelector": "a[href*='/careers/']",
+  "linkPattern": "/careers/[^/]+-?\\d+/$",
+  "contentSelector": "[data-elementor-type='single-post'], [data-elementor-type='single-page'], [data-elementor-type='single'], main",
+  "detailTitleSelector": "h1",
+  "verifiedLocation": "Israel",
+  "completeListing": true
  }
 }

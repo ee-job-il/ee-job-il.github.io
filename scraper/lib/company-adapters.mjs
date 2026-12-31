@@ -69,6 +69,18 @@ export async function collectToga(){
  const response=await collectionFetch('https://niloo-server-staging-3c42ff48f81a.herokuapp.com/actions-toga',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd:'get-jobs'}),signal:AbortSignal.timeout(20000)});
  if(!response.ok)throw new Error('לוח Toga החזיר HTTP '+response.status);return parseToga(await response.json());
 }
+// Astronautics C.A. writes all its open jobs in one text on its careers page: a title, "תיאור התפקיד:", the ad, and an address to apply to.
+export function parseAstronautics(html){
+ const $=load(html);$('script,style,noscript').remove();
+ const lines=plain($('body').html()||'').split('\n').map(l=>l.replace(/[\u200b\u00a0]/g,' ').trim()).filter(Boolean);
+ const starts=lines.flatMap((l,i)=>/^תיאור התפקיד/.test(l)&&i?[i-1]:[]);
+ if(!starts.length)throw new Error('לא זוהו משרות בעמוד הקריירה של Astronautics');
+ const jobs=starts.map((from,k)=>{const end=lines.findIndex((l,i)=>i>from&&/^להגשת מועמדות|^jobs@/i.test(l)),title=lines[from];
+  const description=lines.slice(from+1,Math.min(end<0?lines.length:end,starts[k+1]??lines.length)).join('\n');
+  return {id:'astronautics:'+title,sourceId:'astronautics',title,location:'Israel',url:'https://www.astronautics.co.il/careers#'+encodeURIComponent(title),description,requirements:null,publishedAt:null,detailComplete:description.length>100};}).filter(j=>j.title.length<80);
+ return {jobs,total:starts.length,complete:jobs.length===starts.length,seenIds:jobs.map(j=>j.id)};
+}
+export async function collectAstronautics(){return parseAstronautics((await fetchText('https://www.astronautics.co.il/careers')).text);}
 export function parseAbraPage(payload){
  const data=payload?.data;
  if(payload?.success!==true||typeof data?.html!=='string'||!Number.isFinite(data.total)||!Number.isFinite(data.loaded)||typeof data.has_more!=='boolean')throw new Error('מבנה לוח Abra השתנה');

@@ -33,7 +33,7 @@ categories.find(c=>c.id==='RF / Communications').patterns.push(/עיבוד או�
 const TECHNICAL_TITLE=/algorithm|אלגורית|\bstudents?\b|\bintern(?:s|ship)?\b|סטודנט|technician|טכנאי|הנדסאי|\b(?:RF|DSP|DFT|ASIC|SoC|VLSI|RTL|IC|HW|PCB|EMC|EMI|EDA|FW)\b|analog|antenna|radar|electro|silicon|\bchips?\b|embedded|photonic|\blaser|integrator|אינטגרטור|חומרה|קושחה|אנטנ|לייזר|מכ"מ/i;
 export const isTechnicalTitle=title=>TECHNICAL_TITLE.test(title||'');
 export const fieldIds=categories.map(c=>c.id);
-export function categoryMatches(text){const matches=categories.filter(c=>c.patterns.some(re=>re.test(text))).map(c=>c.id);if(/(?:design|test|qa|quality|security|layout|\bcad\b|software|verification|network|infrastructure).{0,25}automation|automation.{0,20}(?:test|qa|software)|(?:test|qa|בדיקות|בודק).{0,15}אוטומ/i.test(text)&&!/robotics?|motion control|industrial automation|control systems?|mechatronic|בקרה תעשייתית/i.test(text))return matches.filter(id=>id!=='Control / Robotics');return matches;}
+export function categoryMatches(text){const matches=categories.filter(c=>c.patterns.some(re=>re.test(text))).map(c=>c.id);if(/(?:design|test|qa|quality|security|layout|\bcad\b|\bdata\b|software|verification|network|infrastructure).{0,25}automation|automation.{0,20}(?:test|qa|software)|(?:test|qa|data|בדיקות|בודק).{0,15}אוטומ/i.test(text)&&!/robotics?|motion control|industrial automation|control systems?|mechatronic|בקרה תעשייתית/i.test(text))return matches.filter(id=>id!=='Control / Robotics');return matches;}
 // Titles that name a domain the general patterns miss. Titles only: in an ad's body these words prove little.
 const TITLE_FIELDS=[
  ['Validation',/characteri[sz]ation/i],
@@ -42,6 +42,7 @@ const TITLE_FIELDS=[
  ['RF / Communications',/electronic warfare|\bEW\b|\bradar\b|לוחמה אלקטרונית/i],
  ['System Integration',/\bintegrators?\b/i],
  ['Power / Energy',/חי?שמול/],
+ ['Systems',/מהנדס\S* מערכות(?! (?:בקרה|מידע|תקשורת|מחשוב))/],
 ];
 // Hardware words in a title: the job is about electronics even when its other words sound like software or IT.
 const HARDWARE_TITLE=/embedded|firmware|\bFW\b|hardware|\bHW\b|electr|silicon|\bchips?\b|\bSoC\b|\bVLSI\b|\bASIC\b|\bFPGA\b|\bRF|\bPCB\b|\bIC\b|serdes|\b[CGN]PU\b|wi-?fi|\bBT\b|bluetooth|\bBLE\b|cellular|wireless|real.?time|\bRT\b|drone|\bUAV\b|robot|autonom|radar|sensor|signal|image|imaging|camera|vision|video|audio|optic|laser|photon|analog|layout|telecom|kernel|drivers?\b|חומרה|אלקטרו|חי?שמ[ו]?ל|קושחה|משובצ|מכ"מ|לייזר/i;

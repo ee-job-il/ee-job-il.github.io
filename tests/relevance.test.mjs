@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {classify, experienceGroups, jobExcerpt, plain} from '../scraper/lib/matching.mjs';
-import {parseToga} from '../scraper/lib/company-adapters.mjs';
+import {parseAstronautics, parseToga} from '../scraper/lib/company-adapters.mjs';
 import {extractExperience, mandatoryRequirements} from '../scraper/lib/experience.mjs';
 import {degreeStatus} from '../scraper/lib/degree.mjs';
 
@@ -130,4 +130,17 @@ test('Toga: open jobs from its careers page; an ad left untouched for a year is 
   assert.equal(total, 2);
   assert.deepEqual(jobs.map(j => [j.id, j.location, j.requirements]), [['toga:354', 'Hod Hasharon / Haifa, Israel', 'BSc in Electrical Engineering']]);
   assert.throws(() => parseToga({}));
+});
+test('Astronautics: every job in the one text of its careers page is read apart', () => {
+  const html = '<body><p>Careers</p><h2>מהנדס חומרה</h2><p>תיאור התפקיד:</p><p>Board Design, פיתוח אינטגרציה ובדיקות לכרטיסים אלקטרוניים מרובי שכבות במערכות אוויוניקה, מהאפיון ועד הייצור.</p><p>תואר ראשון בהנדסת אלקטרוניקה - חובה</p><p>להגשת מועמדות:</p><p>jobs@example.com</p><h2>מהנדס מכאניקה</h2><p>תיאור התפקיד:</p><p>תכן מכני</p><p>להגשת מועמדות:</p><p>About us</p></body>';
+  const {jobs, complete} = parseAstronautics(html);
+  assert.equal(complete, true);
+  assert.deepEqual(jobs.map(j => j.title), ['מהנדס חומרה', 'מהנדס מכאניקה']);
+  assert.match(jobs[0].description, /^תיאור התפקיד:[\s\S]*חובה$/);
+  assert.ok(classify(jobs[0]).fields.includes('Board Design'));
+  assert.throws(() => parseAstronautics('<body>no jobs</body>'));
+});
+test('a command and control systems engineer belongs to Systems; a data automation developer is not a control engineer', () => {
+  assert.ok(classify({title: 'מהנדס/ת מערכות שו"ב', description: EE, detailComplete: true}).fields.includes('Systems'));
+  assert.ok(!classify({title: 'מפתח/ת לצוות DATA ואוטומציה', description: EE, detailComplete: true}).fields.includes('Control / Robotics'));
 });
