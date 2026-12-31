@@ -66,7 +66,7 @@ const seedFirstSeen = readJSON(new URL('./data/seed-first-seen.json', import.met
 
 // ---------- choose what to scan ----------
 const queue = sources
-  .filter(s => !ONLY || ONLY.has(s.id))
+  .filter(s => !s.linkOnly && (!ONLY || ONLY.has(s.id)))
   // the least recently checked first, so a time-limited run is fair to everyone
   .sort((a, b) => (Date.parse(prevSources[a.id]?.checkedAt || 0) || 0) - (Date.parse(prevSources[b.id]?.checkedAt || 0) || 0));
 
@@ -252,6 +252,12 @@ for (const source of sources) {
     for (const job of stored) if (job.status === 'missing' && !seen.has(job.id)) jobs.set(job.id, {...jobs.get(job.id), missedScans: (job.missedScans ?? 3) + 1});
   }
 }
+
+// Rafael and IAI do not allow automated collection, and job boards that carry their ads forbid copying them.
+// They are not read at all: visitors get a link to the company's own careers page.
+for (const s of sources) if (s.linkOnly) sourceState[s.id] = {state: 'link', message: 'החברה לא מאפשרת איסוף אוטומטי. המשרות נמצאות באתר הקריירה שלה, בלחיצה על השם.'};
+const linkOnly = new Set(sources.filter(s => s.linkOnly).map(s => s.id));
+for (const [id, job] of jobs) if (linkOnly.has(job.sourceId)) jobs.delete(id);
 
 // forget jobs that have been gone for a long time
 for (const [id, job] of jobs) {

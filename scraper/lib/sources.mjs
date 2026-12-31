@@ -11,14 +11,12 @@ import {collectAeronautics} from './aeronautics.mjs';
 import {collectIEC} from './iec.mjs';
 import {collectMatrix} from './matrix.mjs';
 import {collectMDA} from './mda.mjs';
-import {scanRafael,collectIAIPublic} from './rafael.mjs';
 import {collectDiscovered,isIsraeli} from './discovery.mjs';
 import extra from '../data/companies.json' with {type:'json'};
 import connections from '../data/connections.json' with {type:'json'};
 import archived from '../data/archived-sources.json' with {type:'json'};
 import {droneSources,restoredDroneSources,droneConnections} from './drone-coverage.mjs';
 import {collectOfek,collectPropeller} from './drone-boards.mjs';
-import {iaiBoard,iaiFeedURL} from './iai-feed.mjs';
 export const sources = [
 {id:'nvidia',name:'NVIDIA',sector:'שבבים ומחשוב',type:'workday',url:'https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite',host:'https://nvidia.wd5.myworkdayjobs.com',tenant:'nvidia',board:'NVIDIAExternalCareerSite',color:'#76b900'},
 {id:'intel',name:'Intel',sector:'שבבים ומעבדים',type:'workday',url:'https://intel.wd1.myworkdayjobs.com/External',host:'https://intel.wd1.myworkdayjobs.com',tenant:'intel',board:'External',color:'#0875c7'},
@@ -67,16 +65,7 @@ const NO_PUBLIC_BOARD={
  storedot:'עמוד הקריירה של StoreDot מפנה לכתובת שלא עובדת.',
  lidwave:'עמוד הקריירה של Lidwave מפנה רק ל-LinkedIn ולמייל, בלי רשימת משרות באתר.',
 };
-async function scanIAI(source,now=Date.now()){
- const checkedAt=new Date(now).toISOString();
- // The company's own site is still tried about every two and a half hours, in case it opens to us.
- if(Math.floor(now/1500000)%6===0){const own=await scanSourceInner({...source,type:'iai'});if(own.state==='ok')return own;}
- try{
-  return {...await collectIAIPublic(),sourceId:source.id,checkedAt,state:'partial',message:'אתר הקריירה של התעשייה האווירית חוסם איסוף אוטומטי. מוצגות רק משרות מתאימות שהחברה מפרסמת גם בלוח דרושים, ולכן ייתכן שחסרות משרות.'};
- }catch(e){return {sourceId:source.id,checkedAt,state:'error',jobs:[],complete:false,message:String(e.message||e)};}
-}
 export async function scanSource(source) {
- if(source.id==='iai')return scanIAI(source);
  if(NO_PUBLIC_BOARD[source.id]){const r=await scanSourceInner(source);if(r.state!=='pending'&&!(r.state==='error'&&!r.retryAt&&!/HTTP (?:403|429)/.test(r.message||'')))return r;return {...r,state:'noboard',message:NO_PUBLIC_BOARD[source.id]+' החברה לא מפרסמת משרות ברשת, ולכן אין מה לחבר. בודקים שוב כל כמה שעות, ואם יופיע לוח משרות הוא יתחבר אוטומטית.'};}
  return scanSourceInner(source);
 }
@@ -87,7 +76,6 @@ async function scanSourceInner(source) {
  if(source.id==='logica')return scanCompany(source,collectLogica);
  if(source.id==='rst')return scanCompany(source,collectRST);
  if(source.type==='apple')return scanCompany(source,()=>collectApple(source));
- if(source.id==='rafael')return scanRafael(source);
  if(source.id==='matrix')return scanCompany(source,collectMatrix);
  if(source.id==='satixfy')return scanCompany(source,collectMDA);
  if(source.id==='iec')return scanCompany(source,collectIEC);
@@ -166,13 +154,12 @@ async function scanSourceInner(source) {
    return {id:'solaredge:'+j.clean_pid,sourceId:source.id,title:j.pname,location:j.city+', Israel',url,description:desc,publishedAt:null,detailComplete:!!desc};
   });
  }
- if(source.type==='elbit'||source.type==='iai'){
- const elbit=source.type==='elbit';
- const rows=await getJSON(elbit?'https://elbitsystemscareer.com/cron/jobs.json':iaiFeedURL(await (await get(iaiBoard)).text()));
- if(!Array.isArray(rows)||!rows.length||rows.some(j=>elbit?!j.jobId||!j.jobTitle:!j.id||!j.tl))throw new Error('מבנה קובץ המשרות הרשמי השתנה');
- total=rows.length;seenIds=rows.map(j=>source.id+':'+(elbit?j.jobId:j.id));
+ if(source.type==='elbit'){
+ const rows=await getJSON('https://elbitsystemscareer.com/cron/jobs.json');
+ if(!Array.isArray(rows)||!rows.length||rows.some(j=>!j.jobId||!j.jobTitle))throw new Error('מבנה קובץ המשרות הרשמי השתנה');
+ total=rows.length;seenIds=rows.map(j=>source.id+':'+j.jobId);
  const decode=s=>plain(plain(String(s||'')).replace(/&lt;/g,'<').replace(/&gt;/g,'>'));
- jobs=rows.map(j=>({id:source.id+':'+(elbit?j.jobId:j.id),sourceId:source.id,title:elbit?j.jobTitle:j.tl,location:elbit?(j.locationAddress||'ישראל - מיקום מפורט בתיאור המשרה'):(j.ct+' , ישראל'),url:elbit?'https://elbitsystemscareer.com/jobs/?jobId='+j.jobId:'https://jobs.iai.co.il/job/'+j.id+'/',description:decode(elbit?[j.description,j.requirements,j.skills].filter(Boolean).join('\n'):j.dc),publishedAt:elbit?j.openDate?.slice(0,10)||null:null,detailComplete:true}));
+ jobs=rows.map(j=>({id:source.id+':'+j.jobId,sourceId:source.id,title:j.jobTitle,location:j.locationAddress||'ישראל - מיקום מפורט בתיאור המשרה',url:'https://elbitsystemscareer.com/jobs/?jobId='+j.jobId,description:decode([j.description,j.requirements,j.skills].filter(Boolean).join('\n')),publishedAt:j.openDate?.slice(0,10)||null,detailComplete:true}));
  }
  if(source.type==='qualcomm'){
  const d=await getJSON('https://careers.qualcomm.com/api/apply/v2/jobs?domain=qualcomm.com&location=Israel&start=0&num=100');
