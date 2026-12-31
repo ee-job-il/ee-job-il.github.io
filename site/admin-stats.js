@@ -1,4 +1,5 @@
 import {loadData} from './data-source.js';
+import {reportsPart} from './admin-reports.js';
 import {PUSH_URL} from './push-config.js';
 // Usage numbers on the admin page. Only a device with the admin code (or its saved key) gets them from the server.
 const box = document.getElementById('stats');
@@ -45,6 +46,7 @@ async function show(s) {
   const [jobs, sources, meta] = await Promise.all(['jobs', 'sources', 'meta'].map(n => loadData(n).catch(() => null)));
   const company = new Map((sources || []).map(x => [x.id, x.name])), title = new Map((jobs || []).map(j => [j.id, j.t]));
   const field = new Map((meta?.categories || []).map(c => [c.id, c.label])), a = s.alerts;
+  const reports = s.flags ? await reportsPart(s.flags).catch(() => null) : null; // a problem here must not hide the numbers
   const share = n => s.month ? ` (${Math.round(n / s.month * 100)}%)` : '';
   box.replaceChildren(
     el('h2', '', 'מבקרים באתר'),
@@ -54,6 +56,7 @@ async function show(s) {
     ...(s.recent?.length ? [el('details', 'alog-now', el('summary', '', 'המכשירים האחרונים, אחד אחד'), el('ul', 'alog-lines', ...s.recent.map(visitor)))] : []),
     ...(s.daily.length ? [section('מבקרים בכל יום', '', daily(s.daily))] : []),
     section('מה עשו ב-30 הימים האחרונים', '', el('ul', 'alog-lines', el('li', '', `חזרו לאתר ביותר מיום אחד: ${he(s.returning)}${share(s.returning)}`), el('li', '', `עברו לפחות פעם אחת למודעה באתר של חברה: ${he(s.openers)}${share(s.openers)}`))),
+    ...(reports ? [reports] : []),
     el('h2', '', 'התראות לטלפון'),
     el('div', 'st-tiles', tile('מכשירים שמקבלים התראות', a.total, a.admins ? `ועוד ${he(a.admins)} של המנהל, לא נספרים כאן` : '')),
     section('לפי רמת ניסיון', a.several ? `${he(a.several)} מכשירים בחרו כמה רמות ומופיעים בכל אחת מהן, ולכן סכום השורות גדול מהסך הכול.` : '', bars(['student', 'entry', 'oneTwo', 'threePlus', 'all'].map(k => [LEVELS[k], a.levels[k]]))),

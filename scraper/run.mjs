@@ -23,7 +23,7 @@ import {categories} from './lib/categories.mjs';
 import {quietNow} from './notify.mjs';
 import {pushAll, jobMessages, matches, newsFor, readReports, readPending, savePending} from './push.mjs';
 import {collectorSignature, boardWasKnown, newlyOpened, reopenedJobs, oldDate} from './lib/opened.mjs';
-import {openReports} from './lib/reports.mjs';
+import {openReports, reportsForAdmin} from './lib/reports.mjs';
 import {workdayGraduateIds} from './lib/workday-graduate.mjs';
 import {isWorkday} from './lib/workday.mjs';
 import {runWorkdayLane, workdayOrder, workdayRetryAt} from './lib/workday-lane.mjs';
@@ -394,10 +394,16 @@ console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)}s. listed=${p
 
 // ---------- visitors' reports about jobs, for the daily check ----------
 if (args.notify) {
+  const adminPath = join(SITE_DIR, 'data', 'reports.json');
   try {
-    const handled = readJSON(new URL('./data/reports-handled.json', import.meta.url), {});
-    writeJSON(join(STATE_DIR, 'reports.json'), openReports(await readReports(), publicJobs, jobs, handled?.until), true);
-  } catch (e) { console.log('reports not read, will try again on the next run', String(e)); }
+    const handled = readJSON(new URL('./data/reports-handled.json', import.meta.url), {}), reported = await readReports();
+    writeJSON(join(STATE_DIR, 'reports.json'), openReports(reported, publicJobs, jobs, handled?.until), true);
+    writeJSON(adminPath, reportsForAdmin(reported, publicJobs, jobs, handled));
+  } catch (e) {
+    console.log('reports not read, will try again on the next run', String(e));
+    const last = readJSON(join(STATE_DIR, 'public', 'reports.json'), null);
+    if (last) writeJSON(adminPath, last);
+  }
 }
 
 // ---------- phone alerts (Web Push from the site) ----------

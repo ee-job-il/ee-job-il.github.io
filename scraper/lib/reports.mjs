@@ -13,3 +13,9 @@ export function openReports({reports = [], until}, publicJobs, stored, handledUn
   }
   return {until, reports: [...out.values()]};
 }
+// For the admin page: what the daily checks answered, and the names of the reported jobs, also of jobs that left the site.
+export function reportsForAdmin({reports = []}, publicJobs, stored, handled) {
+  const shown = new Set(publicJobs.map(j => j.id));
+  const jobs = Object.fromEntries([...new Set(reports.map(r => r.job))].filter(id => stored.has(id)).map(id => [id, {t: stored.get(id).title, listed: shown.has(id)}]));
+  return {until: handled?.until || null, log: handled?.log || [], jobs};
+}

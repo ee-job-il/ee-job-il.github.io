@@ -259,3 +259,16 @@ test('several quick fields together, also with a level', async () => {
   assert.equal(await page.isVisible('#qcgo'), false);
   assert.deepEqual(errors, []);
 });
+test('the admin page shows how many reports came, what each says and whether it was handled', async () => {
+  const until = new Date(Date.now() - 3600000).toISOString(), before = new Date(Date.now() - 7200000).toISOString();
+  DATA.reports = {until, log: [{id: 'intel:3', reasons: ['field'], result: 'fixed', note: 'הועבר ל-RF', until}], jobs: {'intel:3': {t: 'RF Engineer', listed: true}, 'nvidia:1': {t: 'FPGA Student', listed: true}}};
+  const flags = [{job: 'nvidia:1', reason: 'level', n: 2, last: now}, {job: 'intel:3', reason: 'field', n: 1, last: before}];
+  const {page, errors} = await counted('admin.html', {adminToken: 'key'}, () => ({json: {...NUMBERS, flags}}), {viewport: {width: 320, height: 640}});
+  await page.waitForSelector('text=דיווחים על משרות');
+  const text = await page.textContent('#stats');
+  assert.match(text, /דיווחים3ממתינים לבדיקה2טופלו1/);
+  assert.match(text, /FPGA Student · NVIDIAרמת הניסיון לא נכונה \(2 גולשים\) · ⏳ ממתין.*RF Engineer · Intelהתחום לא נכון · ✅ תוקן: הועבר ל-RF/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+  if (process.env.SHOT) { await page.setViewportSize({width: 390, height: 844}); await page.locator('#stats > div', {hasText: 'דיווחים על משרות'}).screenshot({path: process.env.SHOT}); }
+  assert.deepEqual(errors, []);
+});
