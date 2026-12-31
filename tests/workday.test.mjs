@@ -56,9 +56,9 @@ test('Workday lane: one board at a time, and it stops after two refusals', async
 });
 test('Workday lane: boards wait their turn, and boards with open jobs come sooner', () => {
   const ago = m => new Date(NOW - m * 60000).toISOString();
-  const prev = {fresh: {state: 'ok', checkedAt: ago(40)}, empty: {state: 'ok', checkedAt: ago(120)}, jobs: {state: 'error', checkedAt: ago(60)}, asked: {state: 'error', checkedAt: ago(200), nextRetryAt: ago(-5)}};
+  const prev = {fresh: {state: 'ok', checkedAt: ago(40)}, empty: {state: 'ok', checkedAt: ago(120), lastSuccessAt: ago(120)}, jobs: {state: 'error', checkedAt: ago(60), lastSuccessAt: ago(300)}, stuck: {state: 'error', checkedAt: ago(30), lastSuccessAt: ago(2000)}, asked: {state: 'error', checkedAt: ago(200), nextRetryAt: ago(-5)}};
   const order = workdayOrder(Object.keys(prev).map(id => ({id})), prev, id => id === 'jobs', NOW).map(s => s.id);
-  assert.deepEqual(order, ['jobs', 'empty']);
+  assert.deepEqual(order, ['stuck', 'jobs', 'empty']);
   assert.equal(workdayRetryAt({retryAt: new Date(NOW + 5 * 3600000).toISOString()}, NOW), new Date(NOW + 5 * 3600000).toISOString());
   assert.equal(isWorkday({type: 'workday', url: 'https://nvidia.wd5.myworkdayjobs.com/x', resolved: {kind: 'eightfold'}}), false);
 });

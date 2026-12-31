@@ -14,8 +14,9 @@ export function workdayOrder(list,previous,openJobs,now){
   if(time(p.nextRetryAt)>now)return false;
   const worked=['ok','partial'].includes(p.state)&&!p.pendingDetails;
   return now-time(p.checkedAt)>=(worked?55:25)*MIN;
- // Boards with open jobs in Israel first count their waiting time three times, so they are read more often.
- }).map(s=>({s,wait:(now-time(previous[s.id]?.checkedAt))*(openJobs(s.id)?3:1)}))
+ // Longest since a successful read goes first (counted up to three days), so no board is left behind by bad luck.
+ // Boards with open jobs in Israel count that time three times.
+ }).map(s=>({s,wait:Math.min(now-time(previous[s.id]?.lastSuccessAt),3*24*60*MIN)*(openJobs(s.id)?3:1)}))
   .sort((a,b)=>b.wait-a.wait).map(x=>x.s);
 }
 export async function runWorkdayLane(order,scan,{sleep=ms=>new Promise(r=>setTimeout(r,ms)),stop=()=>false}={}){
