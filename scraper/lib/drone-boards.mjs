@@ -38,6 +38,7 @@ export async function collectOfek(read=fetchText){
 export function parsePropeller(text){
  const $=load(text),cards=$('section.elementor-inner-section:has(h2)').toArray();
  if(!cards.length&&$('section:has(ul.ruled) .kicker').length)return parsePropellerV2($);
+ if(!cards.length&&$('.mc-mlist-copy').length)return parsePropellerV3($);
  if(!cards.length)throw Error('לא זוהו כרטיסי משרה בלוח פרופלור');
  const jobs=[],seen=new Set();let complete=true;
  for(const el of cards){
@@ -68,6 +69,23 @@ function parsePropellerV2($){
   const id='propeller:'+title.replace(/\s+/g,'-');seen.push(id);
   if(!isEngineeringTitle(title))continue;
   const description=[sec.find('p.body').map((_,e)=>clean($(e).text())).get().join('\n'),...sec.find('ul.ruled li').map((_,e)=>'• '+clean($(e).text())).get()].join('\n');
+  const place=description.match(/במרכז הארץ|בצפון|בדרום|פריסה ארצית/)?.[0]?.replace(/^ב/,'')||'';
+  jobs.push({id,sourceId:'propeller',title,location:(place?place+', ':'')+'ישראל',url:propeller,description,requirements:null,publishedAt:null,detailComplete:true});
+ }
+ if(!seen.length)throw Error('לא זוהו כרטיסי משרה בלוח פרופלור');
+ return {jobs,seenIds:seen,complete:true,total:seen.length};
+}
+// The late-December 2026 redesign: each opening is a ".mc-mlist-copy" block whose lead sentence
+// says who is hired ("... מגייסת מדריך/ה להטסת רחפנים, ...") and a list of requirements.
+function parsePropellerV3($){
+ const jobs=[],seen=[];
+ for(const el of $('.mc-mlist-copy').toArray()){
+  const sec=$(el),lead=clean(sec.find('p.lead').first().text());
+  const title=clean(lead.match(/מגייס(?:ת|ים)\s+([^,.]+)/)?.[1]||'');
+  if(!title)continue;
+  const id='propeller:'+title.replace(/\s+/g,'-');seen.push(id);
+  if(!isEngineeringTitle(title))continue;
+  const description=[lead,...sec.find('ul li').map((_,e)=>'• '+clean($(e).text())).get()].join('\n');
   const place=description.match(/במרכז הארץ|בצפון|בדרום|פריסה ארצית/)?.[0]?.replace(/^ב/,'')||'';
   jobs.push({id,sourceId:'propeller',title,location:(place?place+', ':'')+'ישראל',url:propeller,description,requirements:null,publishedAt:null,detailComplete:true});
  }
