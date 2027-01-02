@@ -1,0 +1,121 @@
+{
+ "generatedAt": "2027-01-02T12:28:38.683Z",
+ "scanned": 105,
+ "jobs": 1507,
+ "companies": 156,
+ "sourceStates": {
+  "ok": 194,
+  "limited": 9,
+  "error": 13,
+  "alias": 1,
+  "link": 2,
+  "partial": 1
+ },
+ "categories": [
+  {
+   "id": "Physical Design",
+   "label": "תכנון פיזי ותזמונים",
+   "short": "PD / STA"
+  },
+  {
+   "id": "Logic Design",
+   "label": "תכנון דיגיטלי ושבבים",
+   "short": "RTL / ASIC / SoC"
+  },
+  {
+   "id": "Design Verification",
+   "label": "וריפיקציה ופורמל",
+   "short": "DV / Formal"
+  },
+  {
+   "id": "DFT",
+   "label": "תכנון לבדיקת שבבים",
+   "short": "DFT / ATPG"
+  },
+  {
+   "id": "Analog / Mixed-Signal",
+   "label": "תכנון אנלוגי ומשולב",
+   "short": "Analog / Mixed-Signal"
+  },
+  {
+   "id": "Board Design",
+   "label": "תכנון חומרה וכרטיסים",
+   "short": "Hardware / Board Design"
+  },
+  {
+   "id": "Electronics Lab",
+   "label": "אלקטרוניקה: בדיקות, ייצור וטכנאים",
+   "short": "Electronics Test / Production"
+  },
+  {
+   "id": "FPGA",
+   "label": "תכנון ופיתוח FPGA",
+   "short": "FPGA"
+  },
+  {
+   "id": "Embedded",
+   "label": "מערכות משובצות וקושחה",
+   "short": "Embedded / Firmware"
+  },
+  {
+   "id": "RF / Communications",
+   "label": "תקשורת, RF ועיבוד אותות",
+   "short": "RF / Wireless / DSP"
+  },
+  {
+   "id": "Control / Robotics",
+   "label": "בקרה, רובוטיקה ואוטומציה",
+   "short": "Control / Robotics"
+  },
+  {
+   "id": "Power / Energy",
+   "label": "הספק, חשמל ואנרגיה",
+   "short": "Power / Energy"
+  },
+  {
+   "id": "Validation",
+   "label": "בדיקות, ולידציה ואינטגרציה",
+   "short": "Validation / Test"
+  },
+  {
+   "id": "Systems",
+   "label": "מערכות, אלגוריתמים וחיישנים",
+   "short": "Systems / Algorithms"
+  },
+  {
+   "id": "Semiconductor Process",
+   "label": "תהליכים ומוצר בתעשיית השבבים",
+   "short": "Process / Product"
+  },
+  {
+   "id": "EDA / CAD",
+   "label": "כלי תכנון ואוטומציית שבבים",
+   "short": "EDA / CAD"
+  },
+  {
+   "id": "Optics / Electro-Optics",
+   "label": "אופטיקה ואלקטרואופטיקה",
+   "short": "Optics / Electro-Optics"
+  },
+  {
+   "id": "System Integration",
+   "label": "אינטגרציה ושילוב מערכות",
+   "short": "System Integration"
+  },
+  {
+   "id": "Power Test",
+   "label": "בדיקות הספק וספקי כוח",
+   "short": "Power Test / Validation"
+  },
+  {
+   "id": "Computer Vision / Navigation",
+   "label": "ראייה ממוחשבת, תפיסה וניווט",
+   "short": "Computer Vision / Navigation"
+  },
+  {
+   "id": "Post-Silicon",
+   "label": "בדיקות ואימות שבב לאחר ייצור",
+   "short": "Post-Silicon / Bring-up"
+  }
+ ]
+}
